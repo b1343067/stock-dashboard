@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "sample": false,
+  "week": "2026-11-23",
+  "basedOn": [
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30"
+  ],
+  "generatedAt": "2026-11-30T00:27:27Z",
+  "summary": {
+    "zh": "美台股整週都在恐慌狀態，半導體大起大落，週五普遍反彈",
+    "en": "US and Taiwan stayed in a panic regime all week; chips swung sharply before a broad Friday rally"
+  },
+  "points": [
+    {
+      "text": {
+        "zh": "VOO 與 0050 整週都在高波動（恐慌）狀態，到週五 0050 已 15 天、VOO 5 天",
+        "en": "VOO and 0050 stayed in a high-volatility (panic) regime all week; by Friday 0050 had lasted 15 days and VOO 5"
+      },
+      "refs": [
+        {
+          "symbol": "VOO"
+        },
+        {
+          "symbol": "0050.TW"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "半導體大起大落：週一 NVDA +31.48%、SMH +15.03%，隔天 AMD -8.86%、SMH -7.26%",
+        "en": "Chips swung sharply: on Monday NVDA +31.48% and SMH +15.03%, the next day AMD -8.86% and SMH -7.26%"
+      },
+      "refs": [
+        {
+          "symbol": "NVDA"
+        },
+        {
+          "symbol": "SMH"
+        },
+        {
+          "symbol": "AMD"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "台股分歧大：2330.TW、2317.TW 一天大漲近 10%，之後 2454.TW 下跌 10%",
+        "en": "Taiwan was split: 2330.TW and 2317.TW jumped nearly 10% in one day, later 2454.TW fell 10%"
+      },
+      "refs": [
+        {
+          "symbol": "2330.TW"
+        },
+        {
+          "symbol": "2317.TW"
+        },
+        {
+          "symbol": "2454.TW"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "關注股 AMZN、TSLA 週中跌破 200 日線，週五又重新站上",
+        "en": "Watch-list names AMZN and TSLA broke below the 200-day MA midweek, then moved back above it on Friday"
+      },
+      "refs": [
+        {
+          "symbol": "AMZN"
+        },
+        {
+          "symbol": "TSLA"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "超賣反彈訊號每天都出現，過去之後 20 天平均 3.16%，高於平常",
+        "en": "Oversold rebound signals appeared every day; historically they averaged 3.16% over 20 days, above normal"
+      },
+      "refs": []
+    },
+    {
+      "text": {
+        "zh": "週五普遍反彈，漲跌家數 41 比 7，但 QQQ 30 天報酬仍為負",
+        "en": "Broad rally on Friday with 41 up vs 7 down, but QQQ's 30-day return is still negative"
+      },
+      "refs": [
+        {
+          "symbol": "QQQ"
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "heading": {
+        "zh": "本週新聞主題",
+        "en": "News themes this week"
+      },
+      "items": [
+        {
+          "text": {
+            "zh": "黃仁勳回歸 Nvidia 是週初焦點，帶動 AI 題材",
+            "en": "Jensen Huang's return to Nvidia was the early-week focus, lifting AI themes"
+          },
+          "refs": [
+            {
+              "symbol": "NVDA"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "中東衝突消息密集，包括沙烏地阿美煉油廠遇襲、胡塞組織攻擊吉達港",
+            "en": "Dense Middle East conflict news, including an attack on a Saudi Aramco refinery and a Houthi attack on Jeddah port"
+          },
+          "refs": [
+            {
+              "symbol": "XLE"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "Fed 的 Williams 暗示利率可能走高；OPEC+ 對 2027 年決策出現分歧",
+            "en": "Fed's Williams hinted rates could go higher; OPEC+ showed rifts over 2027 decisions"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "Tesla 與 SpaceX 合併傳聞受關注",
+            "en": "Rumors of a Tesla–SpaceX merger drew attention"
+          },
+          "refs": [
+            {
+              "symbol": "TSLA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "下週觀察",
+        "en": "To watch next week"
+      },
+      "items": [
+        {
+          "text": {
+            "zh": "恐慌狀態是否在週五反彈後解除",
+            "en": "Whether the panic regime eases after Friday's rally"
+          },
+          "refs": [
+            {
+              "symbol": "VOO"
+            },
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "INTC、NVDA、VXUS 出現死亡交叉後的走勢；本週有 Tesla 股東會",
+            "en": "How INTC, NVDA and VXUS move after their death cross; Tesla's annual meeting is this week"
+          },
+          "refs": [
+            {
+              "symbol": "INTC"
+            },
+            {
+              "symbol": "NVDA"
+            },
+            {
+              "symbol": "VXUS"
+            },
+            {
+              "symbol": "TSLA"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
