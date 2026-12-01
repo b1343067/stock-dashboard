@@ -1,0 +1,715 @@
+{
+  "version": 1,
+  "sample": false,
+  "date": "2026-12-01",
+  "generatedAt": "2026-12-01T00:26:43Z",
+  "dataDates": {
+    "us": "2026-11-30",
+    "tw": "2026-11-30",
+    "news": "2026-11-30"
+  },
+  "staleNote": null,
+  "roles": {
+    "tech": {
+      "status": "done",
+      "dataDate": "2026-11-30",
+      "summary": {
+        "zh": "VOO、2330.TW 突破 200 日線，8 檔出現超賣反彈；INTC、NVDA 仍有死亡交叉",
+        "en": "VOO and 2330.TW crossed above the 200-day MA and 8 names showed oversold rebounds; INTC and NVDA still show a death cross"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "關注股票",
+            "en": "Watch list"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "TSLA 上漲 3.43%，RSI 60.0、MACD 偏多，均線盤整",
+                "en": "TSLA rose 3.43%; RSI 60.0, MACD bullish, MAs range-bound"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 3.43
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN 上漲 1.82%，RSI 51.5、MACD 偏空，均線多頭排列",
+                "en": "AMZN rose 1.82%; RSI 51.5, MACD bearish, MAs in bullish alignment"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1.82
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST 下跌 1.65%，RSI 從超買區回落到 64.0，MACD 偏空、均線多頭排列",
+                "en": "COST fell 1.65%; RSI eased to 64.0 from overbought territory, MACD bearish, MAs in bullish alignment"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -1.65
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLE 上漲 0.89%（RSI 45.5）、LLY 上漲 0.14%（RSI 56.7），兩檔 MACD 偏空、均線盤整",
+                "en": "XLE rose 0.89% (RSI 45.5) and LLY 0.14% (RSI 56.7); both MACD bearish, MAs range-bound"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.89
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.14
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "危險訊號",
+            "en": "Warning signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "INTC、NVDA、VXUS 出現 50／200 日線死亡交叉，三檔當天都上漲",
+                "en": "INTC, NVDA and VXUS showed a 50/200-day death cross, though all three rose on the day"
+              },
+              "refs": [
+                {
+                  "symbol": "INTC",
+                  "changePct": 3.14
+                },
+                {
+                  "symbol": "NVDA",
+                  "changePct": 1.37
+                },
+                {
+                  "symbol": "VXUS",
+                  "changePct": 0.7
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "WMT 下跌 2.33%，出現 MACD 死亡交叉，同時也有 50／200 日線黃金交叉",
+                "en": "WMT fell 2.33% with a MACD death cross, while also showing a 50/200-day golden cross"
+              },
+              "refs": [
+                {
+                  "symbol": "WMT",
+                  "changePct": -2.33
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "過去 5 年這兩種死亡交叉之後 20 天的表現，和平常差不多",
+                "en": "Over the past 5 years, performance in the 20 days after both death-cross types was about the same as usual"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "偏多訊號",
+            "en": "Bullish signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "VOO 上漲 0.46%、2330.TW 上漲 4.59%，兩檔突破 200 日線",
+                "en": "VOO rose 0.46% and 2330.TW 4.59%; both crossed above the 200-day MA"
+              },
+              "refs": [
+                {
+                  "symbol": "VOO",
+                  "changePct": 0.46
+                },
+                {
+                  "symbol": "2330.TW",
+                  "changePct": 4.59
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "GOOGL 上漲 7.35%，與 QQQ、SMH、NVDA、INTC、CAT、2317.TW、PLTR 出現超賣反彈",
+                "en": "GOOGL rose 7.35%; it, QQQ, SMH, NVDA, INTC, CAT, 2317.TW and PLTR showed oversold rebounds"
+              },
+              "refs": [
+                {
+                  "symbol": "GOOGL",
+                  "changePct": 7.35
+                },
+                {
+                  "symbol": "QQQ",
+                  "changePct": 1.1
+                },
+                {
+                  "symbol": "SMH",
+                  "changePct": 2.08
+                },
+                {
+                  "symbol": "2317.TW",
+                  "changePct": 3.88
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "超賣反彈過去 5 年後 20 天平均 3.19%，高於平常 1.73%，程式判斷有參考價值",
+                "en": "Over 5 years, oversold rebounds averaged 3.19% over the next 20 days vs 1.73% normally; the program rates it as informative"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "突破 200 日線、黃金交叉過去之後 20 天的表現和平常差不多",
+                "en": "Crossing above the 200-day MA and golden crosses were followed by roughly normal 20-day performance"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "news": {
+      "status": "done",
+      "dataDate": "2026-11-30",
+      "summary": {
+        "zh": "黑色星期五銷售強勁、晶片股延續反彈，科技股經歷 18 年來最差的 11 月",
+        "en": "Strong Black Friday sales and a continued chip rebound, as tech stocks had their worst November in 18 years"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "重大財經新聞",
+            "en": "Major financial news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "CNBC：黑色星期五銷售數據顯示零售業假期旺季表現強勁",
+                "en": "CNBC: Black Friday sales point to a strong holiday season for retailers"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "CNBC：資安股大漲，晶片股延續反彈",
+                "en": "CNBC: cybersecurity stocks surged and chip names extended their rebound"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "CNBC：曾打贏「解放日」關稅訴訟的律所，考慮對新提議的關稅提告",
+                "en": "CNBC: the law firm that beat the 'liberation day' tariffs is weighing a suit against newly proposed duties"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：伊拉克否認打算暫停 OPEC 會員資格；美國玩具價格罕見上漲",
+                "en": "Reuters: Iraq denied plans to suspend OPEC membership; US toy prices are seeing rare increases"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "關注股票新聞",
+            "en": "Watch-list news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "Yahoo：美國科技股經歷 18 年來最差的 11 月",
+                "en": "Yahoo: Wall Street tech stocks suffered their worst November in 18 years"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1.82
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST 新聞：再度發放特別股利；另有文章討論 WMT、COST 本益比是 GOOGL 的 3 倍以上",
+                "en": "COST news: another special dividend paid; an article notes WMT and COST trade at over 3x GOOGL's multiple"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -1.65
+                },
+                {
+                  "symbol": "WMT",
+                  "changePct": -2.33
+                },
+                {
+                  "symbol": "GOOGL",
+                  "changePct": 7.35
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY 新聞：UBS 認為減重藥以外的產品線有 500 億美元成長機會",
+                "en": "LLY news: UBS sees a $50B growth opportunity in the pipeline beyond obesity drugs"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.14
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA 新聞：持有的比特幣抵銷上季 98% 的收益；XLE 新聞：OPEC+ 產量配額維持不變",
+                "en": "TSLA news: its Bitcoin position gave back 98% of last quarter's gain; XLE news: OPEC+ output quotas stay flat"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 3.43
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.89
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "7 天內財報",
+            "en": "Earnings in 7 days"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "素材中沒有觀察清單股票在 7 天內公布財報",
+                "en": "The materials list no watch-list earnings within the next 7 days"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "fundamental": {
+      "status": "done",
+      "dataDate": "2026-11-30",
+      "summary": {
+        "zh": "TSLA 本益比 454.65 最高、GS 11.77 最低；SGOV、PG、AAPL、COST 接近 52 週高點",
+        "en": "TSLA has the highest P/E at 454.65 and GS the lowest at 11.77; SGOV, PG, AAPL and COST are near 52-week highs"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "本益比",
+            "en": "P/E ratio"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "本益比最高：TSLA 454.65、PLTR 118.58、AMD 91.41、2454.TW 64.23",
+                "en": "Highest P/E: TSLA 454.65, PLTR 118.58, AMD 91.41, 2454.TW 64.23"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 3.43
+                },
+                {
+                  "symbol": "PLTR",
+                  "changePct": -2.2
+                },
+                {
+                  "symbol": "AMD"
+                },
+                {
+                  "symbol": "2454.TW",
+                  "changePct": 8.56
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "本益比最低：GS 11.77、JPM 13.26、2317.TW 13.86、VXUS 14.73、GOOGL 15.31",
+                "en": "Lowest P/E: GS 11.77, JPM 13.26, 2317.TW 13.86, VXUS 14.73, GOOGL 15.31"
+              },
+              "refs": [
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "JPM"
+                },
+                {
+                  "symbol": "2317.TW",
+                  "changePct": 3.88
+                },
+                {
+                  "symbol": "VXUS",
+                  "changePct": 0.7
+                },
+                {
+                  "symbol": "GOOGL",
+                  "changePct": 7.35
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股 COST 本益比 51.49、預估 43.09；LLY 45.26、預估 27.3；AMZN 20.92",
+                "en": "Watch-list: COST P/E 51.49 (forward 43.09); LLY 45.26 (forward 27.3); AMZN 20.92"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -1.65
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.14
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1.82
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "殖利率",
+            "en": "Dividend yield"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "殖利率最高：006208.TW 4.15%、BND 4.14%、SGOV 3.62%、VNQ 3.58%、CVX 3.36%",
+                "en": "Highest yields: 006208.TW 4.15%, BND 4.14%, SGOV 3.62%, VNQ 3.58%, CVX 3.36%"
+              },
+              "refs": [
+                {
+                  "symbol": "006208.TW"
+                },
+                {
+                  "symbol": "BND"
+                },
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "VNQ"
+                },
+                {
+                  "symbol": "CVX"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股 COST 殖利率 3.31%、XLE 2.45%",
+                "en": "Watch-list: COST yields 3.31% and XLE 2.45%"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -1.65
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.89
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "52 週高低點",
+            "en": "52-week high/low"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "接近 52 週高點：SGOV -0.01%、PG -0.92%、AAPL -1.89%、COST -1.96%",
+                "en": "Near 52-week highs: SGOV -0.01%, PG -0.92%, AAPL -1.89%, COST -1.96%"
+              },
+              "refs": [
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "PG"
+                },
+                {
+                  "symbol": "AAPL"
+                },
+                {
+                  "symbol": "COST",
+                  "changePct": -1.65
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMD 距 52 週高點 -35.04%，2454.TW -27.1%，GOOGL -27.67%，GS -27.68%",
+                "en": "AMD is 35.04% below its 52-week high, 2454.TW 27.1%, GOOGL 27.67%, GS 27.68%"
+              },
+              "refs": [
+                {
+                  "symbol": "AMD"
+                },
+                {
+                  "symbol": "2454.TW",
+                  "changePct": 8.56
+                },
+                {
+                  "symbol": "GOOGL",
+                  "changePct": 7.35
+                },
+                {
+                  "symbol": "GS"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股 TSLA 距高點 -17.06%、XLE -11.3%、AMZN -9.91%、LLY -5.49%",
+                "en": "Watch-list: TSLA is 17.06% below its 52-week high, XLE 11.3%, AMZN 9.91%, LLY 5.49%"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 3.43
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.89
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1.82
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.14
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "debate": {
+      "status": "done",
+      "dataDate": "2026-11-30",
+      "summary": {
+        "zh": "VOO、2330.TW 站回 200 日線，但美台股仍處於恐慌狀態",
+        "en": "VOO and 2330.TW moved back above the 200-day MA, but both markets remain in a panic regime"
+      },
+      "bull": [
+        {
+          "text": {
+            "zh": "VOO 上漲 0.46%、2330.TW 上漲 4.59%，兩檔都突破 200 日線",
+            "en": "VOO rose 0.46% and 2330.TW 4.59%; both crossed above the 200-day MA"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.46
+            },
+            {
+              "symbol": "2330.TW",
+              "changePct": 4.59
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "8 檔出現超賣反彈，過去 5 年後 20 天平均 3.19%，高於平常 1.73%",
+            "en": "8 names showed oversold rebounds; over 5 years these averaged 3.19% over 20 days vs 1.73% normally"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "2454.TW 上漲 8.56%、GOOGL 上漲 7.35%，新聞提到晶片股延續反彈",
+            "en": "2454.TW rose 8.56% and GOOGL 7.35%; news noted chip names extending their rebound"
+          },
+          "refs": [
+            {
+              "symbol": "2454.TW",
+              "changePct": 8.56
+            },
+            {
+              "symbol": "GOOGL",
+              "changePct": 7.35
+            }
+          ]
+        }
+      ],
+      "bear": [
+        {
+          "text": {
+            "zh": "VOO 恐慌狀態已 6 天、0050 已 16 天；0050 回檔 -16.8%、20 天波動 69.3%",
+            "en": "VOO has been in a panic regime for 6 days and 0050 for 16; 0050's drawdown is -16.8% with 20-day volatility of 69.3%"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.46
+            },
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "QQQ 近 30 天仍下跌 8.38%，新聞指科技股經歷 18 年來最差的 11 月",
+            "en": "QQQ is still down 8.38% over 30 days, and news says tech had its worst November in 18 years"
+          },
+          "refs": [
+            {
+              "symbol": "QQQ",
+              "changePct": 1.1
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "漲跌家數 26 比 21，上漲比例 54.17%，反彈範圍不算廣；INTC、NVDA、VXUS 仍有死亡交叉",
+            "en": "Breadth was only 26 up vs 21 down (54.17% advancing); INTC, NVDA and VXUS still show a death cross"
+          },
+          "refs": [
+            {
+              "symbol": "INTC",
+              "changePct": 3.14
+            },
+            {
+              "symbol": "NVDA",
+              "changePct": 1.37
+            },
+            {
+              "symbol": "VXUS",
+              "changePct": 0.7
+            }
+          ]
+        }
+      ],
+      "sections": []
+    },
+    "lead": {
+      "status": "done",
+      "dataDate": "2026-11-30",
+      "summary": {
+        "zh": "VOO、2330.TW 站回 200 日線，但上漲家數僅 26 比 21，恐慌狀態未解除",
+        "en": "VOO and 2330.TW moved back above the 200-day MA, but breadth was just 26 vs 21 and the panic regime persists"
+      },
+      "points": [
+        {
+          "text": {
+            "zh": "VOO 上漲 0.46%、2330.TW 上漲 4.59%，兩檔都突破 200 日線",
+            "en": "VOO rose 0.46% and 2330.TW 4.59%; both crossed above the 200-day MA"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.46
+            },
+            {
+              "symbol": "2330.TW",
+              "changePct": 4.59
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "美股、台股仍在高波動（恐慌）狀態：VOO 6 天、0050 16 天",
+            "en": "US and Taiwan stocks remain in a high-volatility (panic) regime: VOO for 6 days, 0050 for 16"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.46
+            },
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "8 檔出現超賣反彈，含 GOOGL 上漲 7.35%；這條規則過去之後 20 天表現比平常好",
+            "en": "8 names showed oversold rebounds, including GOOGL up 7.35%; historically this rule was followed by better-than-usual 20-day returns"
+          },
+          "refs": [
+            {
+              "symbol": "GOOGL",
+              "changePct": 7.35
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "INTC、NVDA、VXUS 出現死亡交叉；QQQ 近 30 天下跌 8.38%",
+            "en": "INTC, NVDA and VXUS show a death cross; QQQ is down 8.38% over 30 days"
+          },
+          "refs": [
+            {
+              "symbol": "INTC",
+              "changePct": 3.14
+            },
+            {
+              "symbol": "NVDA",
+              "changePct": 1.37
+            },
+            {
+              "symbol": "VXUS",
+              "changePct": 0.7
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 1.1
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "新聞：黑色星期五銷售強勁，科技股經歷 18 年來最差的 11 月",
+            "en": "News: strong Black Friday sales, while tech stocks had their worst November in 18 years"
+          },
+          "refs": []
+        }
+      ],
+      "sections": []
+    }
+  }
+}
