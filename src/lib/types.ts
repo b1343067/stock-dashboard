@@ -47,12 +47,23 @@ export interface Fundamentals {
   industry: string | null;
   /** "EQUITY"、"ETF" 等 */
   quoteType: string | null;
+  /** ETF 的資產規模（原幣）；個股沒有 */
+  totalAssets?: number | null;
   infoDate: string | null;
+}
+
+/** 公司行動（scripts/indicators.py 的 corporate_events）：分割與現金股利；舊資料沒有 */
+export interface CorporateEvents {
+  /** ratio = 新股數 ÷ 舊股數（1 拆 10 = 10） */
+  splits: { date: string; ratio: number }[];
+  /** 每股現金股利（原幣，除息日） */
+  dividends: { date: string; amount: number }[];
 }
 
 export interface TickerData {
   /** 基本面；舊資料可能沒有 */
   fundamentals?: Fundamentals;
+  events?: CorporateEvents;
   symbol: string;
   name: string;
   /** 英文名稱（設定檔有填才有；英文模式顯示用） */

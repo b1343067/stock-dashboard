@@ -96,6 +96,11 @@ def load_watchlist() -> dict:
         return normalize_watchlist(json.load(f))
 
 
+def long_path(symbol: str) -> Path:
+    """約 10 年的每日收盤價（public/data/long/<代號>.json，資產配置用）"""
+    return DATA_DIR / "long" / f"{symbol}.json"
+
+
 def ticker_path(symbol: str) -> Path:
     """每檔股票一個檔案，例如 public/data/BRK-B.json、public/data/0050.TW.json"""
     return DATA_DIR / f"{symbol}.json"

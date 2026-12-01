@@ -174,6 +174,17 @@ def main() -> None:
     assert wl["tickers"][0]["nameEn"] == "Yuanta Taiwan 50"
     assert "nameEn" not in wl["tickers"][1]
 
+    # ---- 公司行動事件、長期收盤價、ETF 資產規模 ----
+    from indicators import corporate_events, long_close
+    ev_df = pd.DataFrame({"Close": [10.0, 11.0, 1.2, 1.3], "Dividends": [0.0, 0.25, 0.0, float("nan")], "Stock Splits": [0.0, 0.0, 10.0, 0.0]},
+                         index=pd.DatetimeIndex(["2024-06-07", "2024-06-10", "2024-06-11", "2024-06-12"]))
+    ev = corporate_events(ev_df)
+    assert ev == {"splits": [{"date": "2024-06-11", "ratio": 10.0}], "dividends": [{"date": "2024-06-10", "amount": 0.25}]}, f"公司行動事件：{ev}"
+    assert corporate_events(ev_df[["Close"]]) == {"splits": [], "dividends": []}, "沒有事件欄位 → 空的"
+    lc = long_close(ev_df)
+    assert lc["time"][0] == "2024-06-07" and lc["close"] == [10.0, 11.0, 1.2, 1.3], "長期收盤價"
+    assert clean_info({"totalAssets": 5.6e11, "quoteType": "ETF"})["totalAssets"] == 560000000000, "ETF 資產規模"
+
     print(f"全部通過（RSI 與參考實作最大差異 {diff:.6f}）")
 
 

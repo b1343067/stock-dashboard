@@ -215,11 +215,40 @@ def live_base(close: pd.Series, period: int = 14) -> dict:
     return out
 
 
+def corporate_events(df: pd.DataFrame) -> dict:
+    """
+    公司行動事件（yfinance 的 history 會附 Dividends、Stock Splits 欄位）：
+      splits：股票分割／反分割，ratio = 新股數 ÷ 舊股數（例如 1 拆 10 = 10、10 合 1 = 0.1）
+      dividends：現金股利（每股、原幣，除息日）
+    為什麼要存？價格是「還原價格」（已含除權息調整），只有一個價格欄位分不出價格報酬和總報酬；
+    分割則會讓使用者輸入的持股股數過時。網站用這些事件提醒調整股數、算「不含息」的價格報酬。
+    """
+    out = {"splits": [], "dividends": []}
+    idx = pd.DatetimeIndex(df.index).tz_localize(None) if getattr(df.index, "tz", None) is not None else pd.DatetimeIndex(df.index)
+    if "Stock Splits" in df.columns:
+        for t, r in zip(idx, df["Stock Splits"].fillna(0)):
+            if r and r > 0 and r != 1:
+                out["splits"].append({"date": t.strftime("%Y-%m-%d"), "ratio": round(float(r), 6)})
+    if "Dividends" in df.columns:
+        for t, d in zip(idx, df["Dividends"].fillna(0)):
+            if d and d > 0:
+                out["dividends"].append({"date": t.strftime("%Y-%m-%d"), "amount": round(float(d), 6)})
+    return out
+
+
+def long_close(daily: pd.DataFrame) -> dict:
+    """完整的每日收盤價（還原價格，約 10 年）：資產配置估計報酬與風險用；只放收盤價，檔案才小"""
+    c = daily["Close"].dropna().sort_index()
+    idx = pd.DatetimeIndex(c.index).tz_localize(None) if getattr(c.index, "tz", None) is not None else pd.DatetimeIndex(c.index)
+    return {"time": [t.strftime("%Y-%m-%d") for t in idx], "close": _clean(c.values)}
+
+
 def build_ticker_payload(daily: pd.DataFrame, meta: dict) -> dict:
     """
     輸入：完整的日線 OHLCV（建議 10 年，讓月線 MA 有足夠資料）
     輸出：要寫進 public/data/<代號>.json 的完整內容
     """
+    events = corporate_events(daily)
     daily = daily[["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Close"]).sort_index()
     daily.index = pd.DatetimeIndex(daily.index).tz_localize(None).normalize()
 
@@ -241,4 +270,5 @@ def build_ticker_payload(daily: pd.DataFrame, meta: dict) -> dict:
         "daily": frame_to_series_json(d),
         "weekly": frame_to_series_json(w),
         "monthly": frame_to_series_json(m),
+        "events": events,
     }

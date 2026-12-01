@@ -33,7 +33,7 @@ import urllib.request
 import pandas as pd
 import yfinance as yf
 
-from data_io import FX_PATH, STATUS_PATH, load_watchlist, read_json, rebuild_index, ticker_path, write_json_atomic
+from data_io import FX_PATH, STATUS_PATH, load_watchlist, long_path, read_json, rebuild_index, ticker_path, write_json_atomic
 from data_quality import (
     drop_incomplete_today,
     exchange_tz,
@@ -46,7 +46,7 @@ from data_quality import (
     TZ_NEW_YORK,
 )
 from fundamentals import clean_info, merge_fundamentals, price_stats
-from indicators import build_ticker_payload
+from indicators import build_ticker_payload, long_close
 
 HISTORY_PERIOD = "10y"   # 抓 10 年，月線的均線才算得出來
 MIN_ROWS = 60            # 少於這個筆數視為資料異常
@@ -213,6 +213,12 @@ def process_symbol(t: dict) -> str:
         fundamentals = merge_fundamentals(price_stats(df), fetch_info(symbol), previous, today)
         payload = build_ticker_payload(df, {**t, "sample": False, "fundamentals": fundamentals})
         write_json_atomic(ticker_path(symbol), payload)
+        # 長期收盤價（資產配置用）：寫不出來不影響主要資料
+        try:
+            long_path(symbol).parent.mkdir(parents=True, exist_ok=True)
+            write_json_atomic(long_path(symbol), long_close(df))
+        except Exception as e:  # noqa: BLE001
+            print(f"  [{symbol}] 長期收盤價寫入失敗：{e}")
         print(f"  [{symbol}] 完成，最後日期 {payload['lastDate']} 收盤 {payload['lastClose']}")
         STATUS[symbol] = {"result": "ok", "lastDate": payload["lastDate"], "rows": len(df), "repaired": notes}
         if blank_latest:

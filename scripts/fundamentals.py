@@ -24,6 +24,8 @@ INFO_FIELDS = {
     "forwardPE": "forwardPe",
     "priceToBook": "pb",
     "marketCap": "marketCap",
+    # ETF 沒有市值，用資產規模（資產配置的市值權重用）
+    "totalAssets": "totalAssets",
     "sector": "sector",
     "industry": "industry",
     "quoteType": "quoteType",
@@ -77,7 +79,7 @@ def clean_info(info: dict | None) -> dict:
         v = info.get(src)
         if dst in ("sector", "industry", "quoteType"):
             out[dst] = v if isinstance(v, str) and v.strip() else None
-        elif dst == "marketCap":
+        elif dst in ("marketCap", "totalAssets"):
             n = _num(v, 0)
             out[dst] = int(n) if n and n > 0 else None
         else:
