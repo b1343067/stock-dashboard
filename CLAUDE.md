@@ -74,6 +74,7 @@
 - 投資組合：`lib/portfolio.ts`（`computePortfolio`、`toUsd`、`stopStatus`、`sanitizeHoldings`、`parseImport`／`buildExport`、`sampleHoldings`）、`lib/portfolioStore.ts`（讀 localStorage，分析頁共用）、`pages/PortfolioPage.tsx`、`components/portfolio/`
 - 多語系（加碼 C-2）：`lib/i18n.ts`（`t(中文原文, [參數])` 依 `{0}{1}` 代入、`getLang`／`setLang`／`useLang`、`locale()` 給數字與圖表日期格式）、`lib/i18n-en.ts` 英文對照表（key = 中文原文，查不到就顯示中文）。**模組最上層的常數不能呼叫 t()**（載入時就決定了），要在顯示的地方 `t(常數)`；`i18n.test.ts` 會檢查所有 `t("…")`、條件名稱、分類名稱都有英文。App 用 `key={lang}` 讓切換語言時整個畫面重建；`data.ts` 的 `localizeName` 在英文模式把 `name` 換成設定檔的 `nameEn`。E2E 固定 `locale: "zh-TW"`，英文版在 `e2e/i18n.spec.ts`（用英文瀏覽器打開每一頁、確認沒有中文殘留）。少數依語言不同的格式直接判斷 `getLang()`：市值單位（兆億／T B）、K 線週期按鈕（日週月／D W M）、漲跌色按鈕（漲跌／▲▼）
 - 交易紀錄（加碼 C）：`lib/transactions.ts`（`buildLedger` 移動平均成本法、`positionsToHoldings`、`xirr` 牛頓＋二分、`positionStats`、`totals` 台股每筆依當天 `fxAt` 匯率換美元、`sanitizeTransactions`、`sampleTransactions`）、`components/portfolio/TransactionsPanel.tsx`／`TransactionForm.tsx`；`portfolioStore.loadHoldings()` 依 `portfolio:mode` 回傳交易計算出的持股（分析頁共用），交易模式下 `portfolio:holdings` 只當「類型／停利停損」設定用（HoldingForm `metaOnly`）
+- 資產配置（`#/allocation`，從 managemoney. 儲存庫的 Flask「智能理財機器人」搬過來，全部在瀏覽器算；入口在投資組合頁「🧭 資產配置」，`navActive` 亮「組合」）：`lib/riskProfile.ts`（KYC 5 題計分 0–2 保守／3–4 穩健／5 激進、`analyzeBehavior` 關鍵字判斷心態（害怕類 → 降成保守）、`PROFILE_LAMBDA` 10／5／2）、`lib/linalg.ts`（反矩陣、Jacobi 特徵值，不加套件）、`lib/robo.ts`（`alignCloses`＝pandas concat→ffill→dropna、`estimate` 年化報酬與樣本共變異數、`MARKET_CAP`（2023 年底，和原版一致）＋`capFor`（加入的個股用基本面市值、ETF 由使用者填）、`blackLitterman`（Π=δΣw_mkt、Ω=(1−c)/c·τPΣPᵀ、δ 2.5、τ 0.05、絕對觀點 Q 要扣 rf）、`meanVarianceOpt`（投影梯度，步長用最大特徵值，和原版同步驟）、`efficientFrontier`（λ 10^2.3→10^-0.7 共 25 點、暖啟動）、`summarize`、`runAllocation`、`allocationInsights`）、`lib/allocationStore.ts`（localStorage 讀回來的 sanitize）、`pages/AllocationPage.tsx`＋`components/allocation/`（RiskForm、ViewsEditor、WeightsBars（市值 s1／MVO s2／BL s3）、AllocFrontier（標籤自動避開重疊；`.alloc-frontier` 限寬 760px，否則 viewBox 放大字會很大）、TargetEditor）。價格用各檔日線（台股用 `convertToUsd` 換美元），估計期近 3／5 年，無風險利率用 index.json 的 riskFree（沒有就 2%）。**和 Python 比對**：`scripts/robo_reference.py <managemoney./api/index.py>` 把 Flask／plotly／yfinance 換成空殼、直接載入原本的程式，用 data 分支最近 500 天價格產生 `src/lib/__fixtures__/robo-reference.json`；`robo.test.ts` 比對估計 1e-12、BL 1e-9（Ω 原版只輸出 6 位小數）、權重 1e-4、前緣 1e-6；`riskProfile.test.ts` 比對 analyze_nlp。蒙地卡羅、rebalance_plan、交易日誌的基準也已產生（第二、三階段用）
 - 組合分析：`lib/analytics.ts`（`convertToUsd`、`alignSeries`、`analyze`、`maxSharpe`、`buyAndHold`、`backtestStats`）、`pages/AnalysisPage.tsx`、`components/analysis/`
 - 趨勢外推：`lib/trend.ts`（線性回歸、`nextTradingDays`、`backtestAccuracy`）。**`NYSE_HOLIDAYS` 寫死到 2027 年，每年要補下一年**
 
@@ -99,6 +100,7 @@
 - 分析：`analysis:period`、`analysis:source`
 - 介面：`lang`（zh｜en）、`overlays`（含 ma10/20/50/200、bb、macd、rsi）、`showTrend`、`redUp`、`theme`、`watchlist:collapsed`、`market:period`
 - 畫圖：`drawings:<代號>:<daily|weekly|monthly>`（`[{id,type:"hline",price}|{id,type:"trend",p1:{time,price},p2}]`，最多 50 條）
+- 資產配置：`allocation:kyc`（{answers, texts}）、`allocation:views`（最多 3 個 BL 觀點）、`allocation:settings`（{extra 加入的資產, caps ETF 規模（十億美元）, years 3|5}）、`allocation:target`（{weights 代號→0～1, source bl|mvo|market|manual, profile, savedAt}）。**個人資料，只在 localStorage，不可寫進 repo 或送到伺服器**
 - 價格提醒：`alerts:list`（`[{id,symbol,kind,value,repeat,createdAt,ackDate,disabled}]`）
 
 ## 視覺設計（改版後，使用者選定）
@@ -141,6 +143,9 @@
 - [x] AI 投研辦公室 第一階段（像素辦公室＋範例報告）、第二階段（每日報告的素材、發布、檢查工具與任務說明；排程由使用者在 Claude Code 建立）
 - [x] README 辦公室動圖＋架構圖、辦公室氣氛跟著市場狀態、訊號回測（篩選器／Discord／AI 報告）
 - [x] 人物偶爾說話、台灣時間天色、效能與無障礙（Lighthouse 手機 94／100／100／100、桌機全 100）、Discord AI 主管重點、AI 週報
+- [x] 資產配置 第一階段（風險屬性問卷、Black–Litterman、MVO、效率前緣、目標配置；和原本 Python 版比對）；觀察清單加 TLT、VWO（51 檔）
+- [ ] 資產配置 第二階段：再平衡（核心持股、只用新資金／完整、國泰複委託手續費、容忍區間、成本控制、紀錄、四種方式回測）
+- [ ] 資產配置 第三階段：蒙地卡羅目標試算、交易日誌分析（先進先出配對）
 - [x] 組合分析自我檢查（VOO 對自己 = 1）、資料品質防護；觀察清單擴充到 49 檔＋分類＋搜尋＋篩選器分類範圍
 
 ### 已知事實（不要當成 bug 重查）

@@ -1416,6 +1416,56 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .hud-mood { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
 .hud-mood i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
 .hud-mood:hover { color: var(--accent); }
+/* ---- 資產配置（#/allocation）---- */
+.alloc { display: flex; flex-direction: column; gap: 16px; }
+.alloc > .card { margin: 0; }
+.alloc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.alloc-title { font-size: 20px; font-weight: 800; margin: 0 0 4px; }
+.alloc-sub { font-size: 14px; font-weight: 800; margin: 18px 0 8px; }
+.alloc-text { margin-top: 10px; }
+.alloc-text textarea { resize: vertical; min-height: 52px; font: inherit; }
+.alloc-profile { margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2); display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: 14px; }
+.alloc-profile-main { display: flex; flex-direction: column; gap: 2px; }
+.alloc-profile-name { font-size: 24px; font-weight: 800; color: var(--accent); }
+.alloc-profile-detail { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 13.5px; }
+.alloc-profile-detail dt { color: var(--text-3); }
+.alloc-profile-detail dd { margin: 0; }
+.alloc-profile .hint { grid-column: 1 / -1; margin: 0; }
+.alloc-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.alloc-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); font-size: 13px; font-weight: 700; }
+.alloc-chip button { border: 0; background: none; color: var(--text-3); cursor: pointer; font-size: 15px; line-height: 1; padding: 0 0 0 2px; min-width: 24px; min-height: 24px; }
+.alloc-caps { margin-top: 12px; }
+.alloc-years { margin-top: 14px; }
+.alloc-lead { margin: 0 0 10px; }
+.alloc-view { display: grid; grid-template-columns: 90px repeat(5, minmax(0, 1fr)); gap: 10px; align-items: end; padding: 10px 0; border-top: 1px solid var(--border); }
+.alloc-view.is-off .field { opacity: 0.55; }
+.alloc-view-on { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; min-height: 36px; }
+.alloc-view-warn { grid-column: 1 / -1; margin: 0; }
+.alloc-scroll { overflow-x: auto; }
+.alloc-insights { margin: 12px 0 0; padding-left: 20px; font-size: 13.5px; line-height: 1.7; }
+.alloc-details { margin-top: 14px; }
+.alloc-details summary { cursor: pointer; font-weight: 700; font-size: 13.5px; }
+.alloc-saved { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; font-size: 13.5px; }
+.alloc-src { margin: 4px 0 12px; }
+.alloc-target-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.alloc-foot { text-align: center; }
+/* 圖是用 viewBox 縮放的：太寬時字會跟著變很大，限制寬度 */
+.alloc-frontier { max-width: 760px; }
+/* 權重比較：每一檔一列、三條細長條 */
+.wbars-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 6px; color: var(--text-2); }
+.wbars-table { width: 100%; border-collapse: collapse; }
+.wbars-table tr + tr th, .wbars-table tr + tr td { border-top: 1px solid var(--border); }
+.wbars-sym { width: 64px; text-align: left; font-size: 13px; font-weight: 700; padding: 6px 8px 6px 0; vertical-align: middle; }
+.wbars-bars { padding: 6px 0; }
+.wbars-row { display: flex; align-items: center; gap: 6px; height: 11px; margin: 2px 0; }
+.wbars-bar { display: block; height: 7px; border-radius: 0 4px 4px 0; min-width: 1px; }
+.wbars-val { font-size: 11px; color: var(--text-2); white-space: nowrap; }
+@media (max-width: 860px) {
+  .alloc-view { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alloc-view-on { grid-column: 1 / -1; min-height: 0; }
+  .alloc-profile { grid-template-columns: 1fr; }
+}
+
 /* 週報卡片（主管重點下面） */
 .office-weekly {
   width: min(100%, 720px); margin: 10px auto 0; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;

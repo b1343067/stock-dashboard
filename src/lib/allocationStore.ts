@@ -1,0 +1,78 @@
+// 資產配置頁存在瀏覽器裡的東西（localStorage，key 都有 stockdash: 前綴）：問卷、觀點、設定、目標配置
+// ⚠️ 這些是個人資料：只存在使用者自己的瀏覽器，不會送到伺服器、也不會寫進 GitHub。
+// 讀回來的資料可能是舊版或被改壞的，所以每一種都有 sanitize 函式檢查（測試在 allocationStore.test.ts）。
+
+import { KYC, type KycAnswers } from "./riskProfile";
+
+export const KEY_KYC = "allocation:kyc";
+export const KEY_VIEWS = "allocation:views";
+export const KEY_SETTINGS = "allocation:settings";
+export const KEY_TARGET = "allocation:target";
+
+export interface KycState {
+  answers: KycAnswers;
+  texts: [string, string, string];
+}
+
+export function sanitizeKyc(raw: unknown): KycState {
+  const o = (raw ?? {}) as Partial<KycState>;
+  const answers: KycAnswers = {};
+  for (const q of KYC) {
+    const v = (o.answers as Record<string, unknown> | undefined)?.[q.key];
+    if (typeof v === "string" && q.options.includes(v)) answers[q.key] = v;
+  }
+  const texts = [0, 1, 2].map((i) => (Array.isArray(o.texts) && typeof o.texts[i] === "string" ? o.texts[i].slice(0, 500) : "")) as [string, string, string];
+  return { answers, texts };
+}
+
+export interface AllocSettings {
+  /** 除了原本 10 檔以外加進來的資產 */
+  extra: string[];
+  /** 使用者填的 ETF 規模（十億美元） */
+  caps: Record<string, number>;
+  /** 估計期（年） */
+  years: 3 | 5;
+}
+
+export const DEFAULT_SETTINGS: AllocSettings = { extra: [], caps: {}, years: 5 };
+
+export function sanitizeSettings(raw: unknown, known?: Set<string>): AllocSettings {
+  const o = (raw ?? {}) as Partial<AllocSettings>;
+  const extra = Array.isArray(o.extra) ? [...new Set(o.extra.filter((s): s is string => typeof s === "string" && (!known || known.has(s))))] : [];
+  const caps: Record<string, number> = {};
+  for (const [k, v] of Object.entries(o.caps ?? {})) if (typeof v === "number" && Number.isFinite(v) && v > 0) caps[k] = v;
+  return { extra, caps, years: o.years === 3 ? 3 : 5 };
+}
+
+export type TargetSource = "bl" | "mvo" | "market" | "manual";
+
+export interface TargetAllocation {
+  /** 代號 → 權重（0～1，總和 1） */
+  weights: Record<string, number>;
+  source: TargetSource;
+  profile: string | null;
+  savedAt: string;
+}
+
+/** 權重要是非負的有限數字，總和調整成 1；全部是 0 或格式不對 → null */
+export function sanitizeTarget(raw: unknown): TargetAllocation | null {
+  const o = (raw ?? {}) as Partial<TargetAllocation>;
+  const w: Record<string, number> = {};
+  for (const [k, v] of Object.entries(o.weights ?? {})) if (typeof v === "number" && Number.isFinite(v) && v > 0) w[k] = v;
+  const sum = Object.values(w).reduce((a, b) => a + b, 0);
+  if (sum <= 0) return null;
+  for (const k of Object.keys(w)) w[k] /= sum;
+  const source: TargetSource = o.source === "mvo" || o.source === "market" || o.source === "manual" ? o.source : "bl";
+  return { weights: w, source, profile: typeof o.profile === "string" ? o.profile : null, savedAt: typeof o.savedAt === "string" ? o.savedAt : "" };
+}
+
+/**
+ * 手動微調：輸入的是百分比（可能加總不是 100）。回傳總和與是否「差不多 100%」（±0.05 容許四捨五入），
+ * 以及「依比例調整成 100%」後的結果（使用者按按鈕才套用）。
+ */
+export function checkPercents(p: Record<string, number>): { sum: number; ok: boolean; scaled: Record<string, number> } {
+  const clean = Object.fromEntries(Object.entries(p).map(([k, v]) => [k, Number.isFinite(v) && v > 0 ? v : 0]));
+  const sum = Object.values(clean).reduce((a, b) => a + b, 0);
+  const scaled = Object.fromEntries(Object.entries(clean).map(([k, v]) => [k, sum > 0 ? Math.round((v / sum) * 1000) / 10 : 0]));
+  return { sum, ok: Math.abs(sum - 100) < 0.05, scaled };
+}

@@ -40,7 +40,11 @@ test("英文版：自動選英文、各頁沒有漏翻、可以切回中文", as
   await expect(page.locator(".footer")).toContainText("not investment advice");
   await expect(page.locator(".footer")).toContainText("本網站僅供學習參考，非投資建議"); // 規定的中文聲明保留
 
-  for (const hash of ["#/today", "#/market", "#/lab", "#/office", "#/NVDA/daily", "#/compare/VOO,QQQ", "#/screener", "#/portfolio", "#/analysis"]) {
+  // 資產配置頁要先有問卷答案才會顯示結果（答案存的是中文選項，畫面上要翻成英文）
+  await page.addInitScript(() =>
+    localStorage.setItem("stockdash:allocation:kyc", JSON.stringify({ answers: { inc: "穩定正向", ast: "50-300萬", liq: "中 (偶有資金需求)", hor: "10年以上", lia: "無負債" }, texts: ["", "", ""] })),
+  );
+  for (const hash of ["#/today", "#/market", "#/lab", "#/office", "#/NVDA/daily", "#/compare/VOO,QQQ", "#/screener", "#/portfolio", "#/analysis", "#/allocation"]) {
     await page.goto(`/${hash}`);
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(300);

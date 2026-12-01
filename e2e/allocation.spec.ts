@@ -1,0 +1,81 @@
+// 資產配置（#/allocation）：問卷 → 風險屬性 → BL 配置結果 → 儲存目標配置；資料只存在 localStorage
+import { expect, test } from "@playwright/test";
+import { expectNoHorizontalScroll, trackErrors, type Page } from "./helpers";
+
+async function fillKyc(page: Page, aggressive = true) {
+  const pick = { 收入: "穩定正向", 可投資資產: "50-300萬", 流動性需求: "低 (閒置資金)", 投資期限: "10年以上", 負債狀況: aggressive ? "無負債" : "高負債壓力" };
+  for (const [label, value] of Object.entries(pick)) await page.getByRole("combobox", { name: label }).selectOption(value);
+}
+
+test("資產配置：從投資組合頁進入、填問卷、看結果、儲存目標配置，重新整理後還在", async ({ page }) => {
+  const errs = trackErrors(page);
+  await page.goto("/#/portfolio");
+  await page.getByRole("link", { name: /資產配置/ }).click();
+  await expect(page).toHaveURL(/#\/allocation/);
+  await expect(page.getByRole("heading", { name: "資產配置" })).toBeVisible();
+  await expect(page.locator(".bottom-nav a.active, .tabs a.active").first()).toContainText("組合");
+
+  // 還沒填完：不計算
+  await expect(page.getByText("先完成 ① 風險屬性問卷。")).toBeVisible();
+  await fillKyc(page);
+  await expect(page.locator(".alloc-profile-name")).toHaveText("激進型");
+  // 行為問卷寫到「擔心」→ 降成保守型
+  await page.getByLabel(/下跌 20%/).fill("我會很擔心");
+  await expect(page.locator(".alloc-profile-name")).toHaveText("保守型");
+  await expect(page.locator(".alloc-profile")).toContainText("λ = 10");
+
+  // 結果：10 檔資產、三種權重、效率前緣、摘要
+  await expect(page.locator(".wbars-table tbody tr")).toHaveCount(10);
+  await expect(page.locator(".alloc-frontier svg")).toBeVisible();
+  await expect(page.locator(".alloc-insights li")).toHaveCount(3);
+
+  // 關掉所有觀點 → 重點改成「沒有啟用任何觀點」
+  for (const cb of await page.locator(".alloc-view-on input").all()) await cb.uncheck();
+  await expect(page.locator(".alloc-insights")).toContainText("沒有啟用任何觀點");
+
+  // 手動微調：總和不是 100 不能存；按「依比例調成 100%」後可以存
+  await page.getByLabel("VOO 目標權重（%）").fill("80");
+  await expect(page.getByRole("button", { name: "儲存為我的目標配置" })).toBeDisabled();
+  await page.getByRole("button", { name: "依比例調成 100%" }).click();
+  await page.getByRole("button", { name: "儲存為我的目標配置" }).click();
+  await expect(page.locator(".alloc-saved")).toContainText("手動調整");
+
+  // 重新整理：問卷與目標配置都還在（存在 localStorage）
+  await page.reload();
+  await expect(page.locator(".alloc-profile-name")).toHaveText("保守型");
+  await expect(page.locator(".alloc-saved")).toContainText("VOO");
+  const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("stockdash:allocation:")).sort());
+  expect(stored).toEqual(["stockdash:allocation:kyc", "stockdash:allocation:settings", "stockdash:allocation:target", "stockdash:allocation:views"]);
+  await errs.expectNoErrors();
+});
+
+test("資產配置：加入資產、移除資產", async ({ page }) => {
+  const errs = trackErrors(page);
+  await page.goto("/#/allocation");
+  await fillKyc(page);
+  await expect(page.locator(".wbars-table tbody tr")).toHaveCount(10);
+  await page.getByLabel("加入資產").selectOption("AAPL");
+  await expect(page.locator(".wbars-table tbody tr")).toHaveCount(11);
+  await page.getByRole("button", { name: "移除 AAPL" }).click();
+  await expect(page.locator(".wbars-table tbody tr")).toHaveCount(10);
+  await errs.expectNoErrors();
+});
+
+test("資產配置：localStorage 被改壞也不會出錯", async ({ page }) => {
+  const errs = trackErrors(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("stockdash:allocation:kyc", "{壞掉");
+    localStorage.setItem("stockdash:allocation:views", JSON.stringify([{ a: "ZZZ" }, 5]));
+    localStorage.setItem("stockdash:allocation:target", JSON.stringify({ weights: { VOO: "x" } }));
+  });
+  await page.goto("/#/allocation");
+  await expect(page.getByText("先完成 ① 風險屬性問卷。")).toBeVisible();
+  await errs.expectNoErrors();
+});
+
+test("資產配置：手機版沒有橫向捲軸 @mobile", async ({ page }) => {
+  await page.goto("/#/allocation");
+  await fillKyc(page);
+  await expect(page.locator(".wbars-table")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+});

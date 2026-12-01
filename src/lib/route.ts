@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Timeframe } from "./types";
 
-export type Page = "today" | "market" | "lab" | "office" | "chart" | "compare" | "screener" | "portfolio" | "analysis";
+export type Page = "today" | "market" | "lab" | "office" | "chart" | "compare" | "screener" | "portfolio" | "analysis" | "allocation";
 
 export interface Route {
   page: Page;
@@ -31,7 +31,7 @@ export function parseHash(hash: string): Route {
   if (first === "today") return { page: "today", symbol: null, timeframe: "daily" };
   if (first === "market") return { page: "market", symbol: null, timeframe: "daily" };
   if (first === "lab") return { page: "lab", symbol: null, timeframe: "daily" };
-  if (first === "screener" || first === "portfolio" || first === "analysis") return { page: first, symbol: null, timeframe: "daily" };
+  if (first === "screener" || first === "portfolio" || first === "analysis" || first === "allocation") return { page: first, symbol: null, timeframe: "daily" };
   // 比較頁：symbol 欄位放「逗號分隔的代號」（例如 NVDA,AMD），由比較頁自己解析
   if (first === "compare") return { page: "compare", symbol: tf ? decodeURIComponent(tf) : null, timeframe: "daily" };
   return {
@@ -58,6 +58,8 @@ export function compareHref(symbols: string[]): string {
 export const SCREENER_HREF = "#/screener";
 export const PORTFOLIO_HREF = "#/portfolio";
 export const ANALYSIS_HREF = "#/analysis";
+/** 資產配置與再平衡（入口在投資組合頁） */
+export const ALLOCATION_HREF = "#/allocation";
 
 export function useHashRoute() {
   const [route, setRouteState] = useState<Route>(() => parseHash(window.location.hash));
@@ -86,6 +88,8 @@ export function useHashRoute() {
           ? PORTFOLIO_HREF
           : r.page === "analysis"
             ? ANALYSIS_HREF
+            : r.page === "allocation"
+              ? ALLOCATION_HREF
             : chartHref(r.symbol ?? "", r.timeframe);
     if (window.location.hash !== next) window.location.hash = next; // 會觸發 hashchange
   }, []);

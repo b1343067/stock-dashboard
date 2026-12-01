@@ -26,6 +26,7 @@ const ComparePage = lazy(() => import("./pages/ComparePage"));
 const ScreenerPage = lazy(() => import("./pages/ScreenerPage"));
 const PortfolioPage = lazy(() => import("./pages/PortfolioPage"));
 const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
+const AllocationPage = lazy(() => import("./pages/AllocationPage"));
 // 提醒面板只有打開時才需要
 const AlertsPanel = lazy(() => import("./components/AlertsPanel"));
 import { loadIndex } from "./lib/data";
@@ -147,6 +148,8 @@ export default function App() {
             <PortfolioPage index={index} indexError={indexError} redUp={redUp} />
           ) : route.page === "analysis" ? (
             <AnalysisPage index={index} redUp={redUp} />
+          ) : route.page === "allocation" ? (
+            <AllocationPage index={index} indexError={indexError} redUp={redUp} />
           ) : (
             <ChartPage
               index={index}
