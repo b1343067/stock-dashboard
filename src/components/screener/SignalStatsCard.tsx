@@ -3,6 +3,7 @@
 // 每條規則顯示：過去出現幾次、之後 5 天／20 天的平均報酬與上漲機率，和「平常任何一天」比較，
 // 結論文字由數字產生（verdictText），沒有參考價值就照實寫。
 
+import BiasChecklist from "../BiasChecklist";
 import { useState } from "react";
 import { loadSignalStats } from "../../lib/data";
 import { fmtPct, pnlClass } from "../../lib/format";
@@ -95,6 +96,7 @@ export default function SignalStatsCard({ redUp }: { redUp: boolean }) {
             {data.tested ? " " + t("多重試驗：這裡一次檢定了 {0} 條規則，只看「最好的那條」很容易被運氣騙，所以 p 值用 Benjamini–Hochberg 校正；樣本彼此重疊，p 值仍然偏樂觀。", [data.tested]) : ""}
             {data.skipped.length > 0 && " " + t("週線、月線、基本面條件無法回測，略過：{0}。", [data.skipped.map((s) => t(s)).join("、")])}
           </p>
+          <BiasChecklist context="signals" />
         </>
       )}
     </details>

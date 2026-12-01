@@ -11,6 +11,8 @@ import RiskForm from "../components/allocation/RiskForm";
 import TargetEditor from "../components/allocation/TargetEditor";
 import ViewsEditor from "../components/allocation/ViewsEditor";
 import WeightsBars from "../components/allocation/WeightsBars";
+import OosCard from "../components/allocation/OosCard";
+import BiasChecklist from "../components/BiasChecklist";
 import RebalanceView from "../components/allocation/RebalanceView";
 import GoalView from "../components/allocation/GoalView";
 import JournalView from "../components/allocation/JournalView";
@@ -82,17 +84,18 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
     return out;
   }, [tickers, loaded, settings.caps, index?.fx?.USDTWD]);
 
+  const capNumbers = useMemo(() => Object.fromEntries(Object.entries(caps).map(([k, v]) => [k, v.cap])), [caps]);
   const result = useMemo(() => {
     if (!risk || !loaded || loaded.key !== key || loaded.series.length < 2) return null;
     return runAllocation({
       series: loaded.series,
-      caps: Object.fromEntries(Object.entries(caps).map(([k, v]) => [k, v.cap])),
+      caps: capNumbers,
       views: safeViews,
       lambda: risk.lambda,
       rf,
       days: settings.years * 252,
     });
-  }, [risk?.lambda, loaded, key, caps, safeViews, rf, settings.years]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [risk?.lambda, loaded, key, capNumbers, safeViews, rf, settings.years]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const candidates = useMemo(() => (result ? { bl: result.wBl, mvo: result.wMvo, market: result.wMkt } : null), [result]);
   const addable = (index?.tickers ?? []).filter((x) => !tickers.includes(x.symbol));
@@ -324,6 +327,15 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                   </div>
                   <p className="hint">{t("均衡先驗 Π = δΣw_mkt（市值權重反推的市場共識報酬）；BL 後驗 = 依觀點與信心調整後的報酬。數字都是根據歷史資料與假設參數算出的模型結果，不代表未來報酬。")}</p>
                 </details>
+                <OosCard
+                  series={loaded!.series}
+                  caps={capNumbers}
+                  views={safeViews}
+                  lambda={risk.lambda}
+                  rf={rf}
+                  days={settings.years * 252}
+                />
+                <BiasChecklist context="allocation" />
               </>
             )}
           </section>

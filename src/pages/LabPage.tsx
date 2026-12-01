@@ -9,6 +9,7 @@ import RegimeChart from "../components/lab/RegimeChart";
 import { loadMl } from "../lib/data";
 import { t } from "../lib/i18n";
 import { REGIME_COLOR, dirConclusion, fmtP, volConclusion, type MlData } from "../lib/ml";
+import BiasChecklist from "../components/BiasChecklist";
 import { MARKET_HREF, chartHref } from "../lib/route";
 
 // 圖表數值格式（放在模組層級：同一個函式，圖表才不會每次重畫都重建）
@@ -304,6 +305,7 @@ export default function LabPage() {
           <li>{t("所以網站的「短期趨勢外推」只當作示範：它在這裡就是一個輸給基準的對照組。")}</li>
         </ul>
         <p className="hint">{t("本頁是學習用的實驗，不是投資建議。模型和結果每天會隨新資料改變。")}</p>
+        <BiasChecklist context="ml" />
       </section>
     </div>
   );

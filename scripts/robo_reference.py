@@ -111,6 +111,15 @@ def main():
     journal = [{"ticker": r.ticker, "buy": f"{r.buy:%Y-%m-%d}", "sell": f"{r.sell:%Y-%m-%d}", "shares": float(r.shares), "cost": float(r.cost),
                 "px": float(r.px), "pnl": float(r.pnl), "ret": float(r.ret), "days": int(r.days)} for r in trades.itertuples()]
 
+    # 樣本外績效（原本的 perf_metrics）：後 40% 的日子買進持有，比對 BL 與等權重
+    split = int(len(price) * 0.6)
+    test = price.iloc[split:]
+    perf = []
+    for w_ in (w, np.ones(len(tickers)) / len(tickers)):
+        nav = (test[tickers] / test[tickers].iloc[0]) @ w_
+        m = mod.perf_metrics(nav.pct_change().dropna())
+        perf.append({"w": lst(w_), "m": {k: float(m[k]) for k in ("cum", "ann", "vol", "sharpe", "sortino", "mdd", "worst_year")} | {"worstYearLabel": int(m["worst_year_label"])}})
+
     texts = [("我會很擔心，可能會賣掉", "", ""), ("", "覺得是加碼的機會", ""), ("", "", "朋友賺比較多我會換股票"), ("維持紀律", "還好", "不影響我"), ("", "", "")]
     out = {
         "_說明": "scripts/robo_reference.py 用原本的 Python 程式（managemoney. 的 api/index.py）產生，robo.test.ts 用來比對 TypeScript 版的結果",
@@ -122,6 +131,7 @@ def main():
         "rebalance": {"holdings": holdings, "weights": lst(w), "contrib": 1000.0, "fee": 3.0,
                       "rows": [{k: r[k] for k in ("t", "cur", "cur_w", "tgt_w", "buy_a", "buy_b", "after")} for r in reb["rows"]]},
         "journal": {"csv": mod.SAMPLE_JOURNAL, "trades": journal, "open": {k: float(v) for k, v in open_pos.items()}, "warnings": warns},
+        "perf": {"split": split, "cases": perf},
         "nlp": [{"in": list(t), "out": list(mod.analyze_nlp(*t))} for t in texts],
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")

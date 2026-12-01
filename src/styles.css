@@ -1598,3 +1598,12 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .ca-notice { display: flex; flex-direction: column; gap: 10px; border-left: 4px solid var(--accent); }
 .ca-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; line-height: 1.55; }
 .ca-row > span:first-child { flex: 1 1 320px; min-width: 0; }
+
+/* 四大偏誤檢查表 */
+.bias-check { margin-top: 12px; font-size: 13.5px; }
+.bias-check summary { cursor: pointer; color: var(--text-2); }
+.bias-check ul { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.bias-check li { display: flex; gap: 8px; line-height: 1.55; }
+.bias-badge { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; font-weight: 700; border: 1.5px solid var(--border); color: var(--text-2); }
+.bias-ok .bias-badge { border-color: var(--accent); color: var(--accent); }
+.bias-risk .bias-badge { border-style: dashed; }
