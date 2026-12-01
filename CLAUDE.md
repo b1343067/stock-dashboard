@@ -81,6 +81,7 @@
 - **資料正確性與偏誤（課程「公司行動」「四大偏誤」）**：
   - 公司行動：Python `indicators.corporate_events` → 個股檔 `events`（splits／dividends）；`data_io.recent_splits` → index.json 的 `splits`（近 3 年）；`fetch_data` 另存 `public/data/long/<代號>.json`（約 10 年收盤 `{time,close}`）；基本面加 `totalAssets`（ETF 規模）。前端 `lib/corporateActions.ts`：`priceOnlyCloses`（從還原價格推回不含息的價格，交易日誌比 VOO 用）、`splitsToReview`／`applySplit`（持股模式提醒，`portfolio:splitsHandled` 記已處理）、`adjustForSplits`（交易紀錄模式只在計算時調整，存的紀錄不變；PortfolioPage、TransactionsPanel、`portfolioStore.loadHoldings(splits)`、分析／再平衡／目標試算／交易日誌都要傳 `splitsOf(index)`）、`staleTickers`（同幣別落後 > 7 平日 → 可能下市，保留最後價格）。`components/portfolio/CorporateActionsNotice.tsx`；投資組合頁有報酬口徑說明
   - 偏誤：`lib/biases.ts`（`BIAS_CHECKS` 四個功能 × 四項，文字用 t() 顯示，`biases.test.ts` 檢查英文）＋`components/BiasChecklist.tsx`；`lib/outOfSample.ts`（`perfMetrics`＝Python `perf_metrics`、`buyHoldReturns`、`outOfSample` 前 60% 訓練／後 40% 測試，fixture 的 `perf` 由 `robo_reference.py` 產生）＋`components/allocation/OosCard.tsx`（展開才算）；`signalStats.ts` 加 `welch`、`normCdf`、`benjaminiHochberg`，規則有 `test {t,p,pAdj,significant}`、檔案有 `tested`
+  - 滾動回測（老師要求「機器人算的要回測」）：`lib/walkForward.ts`（`walkForward`：每 63 天只用之前 windowDays 天估計 → `decide` 算四種權重與各自相信的預期報酬（BL 後驗／MVO 與等權重用歷史平均／市值用 Π）→ 買進持有到下一季、換倉扣 `costBps`×Σ|Δw| → 和之後 `horizonDays`（252）天實際比：`forecast` 的 predRet／realRet／retMae／retCorr／predVol／realVol／volMae；`assetRankCorr` 資產排名 Spearman；`wfConclusions` 由數字產生結論，最好的是市值權重時要加前視偏誤警告）＋`components/allocation/WalkForwardCard.tsx`（展開才讀 10 年資料並計算，估計窗 3／5 年）。2026-12 結果：報酬誤差 17～66 個百分點、MVO 預測與實際負相關；波動誤差 2～7 個百分點
   - 完整備份：`lib/backup.ts`（`buildBackup`／`parseBackup`／`backupFileName`，檔名在 .gitignore）＋`storage.ts` 的 `listStorage`／`replaceStorage`＋`components/BackupCard.tsx`（投資組合頁最下面；還原前 confirm、完成後重新載入）
   - 目標試算的通膨與匯率：`monteCarloGoal` 的 `inflation`、`fxMu`／`fxSigma`／`fxRho`（**都是 0 時亂數序列不變，和 Python 一致**；開啟匯率才多抽一個亂數）、`fxStats`（fx.json＋目標組合每日美元報酬）；GoalSettings 加 `inflationPct`（預設 2）、`fxRisk`、`fxMuPct`
   - 市值與長歷史：`capFor(…, capSource)`（latest＝個股市值／ETF totalAssets，抓不到退回 2023 常數；"2023"＝原本行為，測試比對用）；AllocSettings 加 `capSource`（預設 latest）、`years` 3｜5｜10；`data.ts` 的 `loadLong`；`useUsdPrices(…, long)`（10 年才讀長歷史，沒有的回報 `shortHistory`）
@@ -161,6 +162,7 @@
 - [x] 再平衡政策升級：規則（日曆／混合／門檻）、目的地（目標／邊界／部分）、現金權重、價差與衝擊成本、週轉率、政策摘要、9 種政策回測、實際成交價紀錄
 - [x] 資產配置 第三階段：蒙地卡羅目標試算、交易日誌分析（先進先出配對）；managemoney. 的功能已全部搬完（原本網址先保留，使用者之後決定要不要關）
 - [x] 資料正確性：公司行動（分割、股利口徑、下市／併購）、四大偏誤（樣本外驗證、多重檢定校正、偏誤檢查表）、完整備份還原、目標試算通膨與匯率、最新市值與 10 年歷史
+- [x] 資產配置滾動回測（機器人的預測 vs 實際）
 - [x] 組合分析自我檢查（VOO 對自己 = 1）、資料品質防護；觀察清單擴充到 49 檔＋分類＋搜尋＋篩選器分類範圍
 
 ### 已知事實（不要當成 bug 重查）

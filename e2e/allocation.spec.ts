@@ -105,3 +105,20 @@ test("資產配置：樣本外驗證、偏誤檢查表、市值來源與 10 年�
   expect(s).toMatchObject({ years: 10, capSource: "2023" });
   await errs.expectNoErrors();
 });
+
+test("資產配置：滾動回測（機器人算的準不準）展開才計算，有實際結果與預測比對", async ({ page }) => {
+  const errs = trackErrors(page);
+  await page.goto("/#/allocation");
+  await fillKyc(page);
+  await expect(page.locator(".wbars-table tbody tr")).toHaveCount(10);
+  await page.getByText(/滾動回測：照機器人每季調整/).click();
+  const wf = page.locator(".wf");
+  await expect(wf.locator("table").first().locator("tbody tr")).toHaveCount(4);
+  await expect(wf.locator("table").nth(1).locator("tbody tr")).toHaveCount(4);
+  await expect(wf.locator(".alloc-insights li").first()).toBeVisible();
+  await expect(wf.locator("canvas").first()).toBeVisible();
+  await wf.getByRole("radio", { name: "近 5 年" }).click();
+  await expect(wf).toContainText("樣本外期間");
+  await expectNoHorizontalScroll(page);
+  await errs.expectNoErrors();
+});

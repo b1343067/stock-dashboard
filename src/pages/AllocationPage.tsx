@@ -12,6 +12,7 @@ import TargetEditor from "../components/allocation/TargetEditor";
 import ViewsEditor from "../components/allocation/ViewsEditor";
 import WeightsBars from "../components/allocation/WeightsBars";
 import OosCard from "../components/allocation/OosCard";
+import WalkForwardCard from "../components/allocation/WalkForwardCard";
 import BiasChecklist from "../components/BiasChecklist";
 import RebalanceView from "../components/allocation/RebalanceView";
 import GoalView from "../components/allocation/GoalView";
@@ -356,6 +357,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                   rf={rf}
                   days={settings.years * 252}
                 />
+                <WalkForwardCard tickers={result.tickers} usdTwd={index?.fx?.USDTWD} caps={capNumbers} views={safeViews} lambda={risk.lambda} rf={rf} />
                 <BiasChecklist context="allocation" />
               </>
             )}
