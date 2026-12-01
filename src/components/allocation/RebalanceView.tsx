@@ -12,6 +12,7 @@ import {
   adviseRebalance,
   applyTradesToHoldings,
   bandOf,
+  bandRange,
   currentDrift,
   legacyRebalancePlan,
   nextCheckDate,
@@ -33,7 +34,7 @@ import { newTxId } from "../../lib/transactions";
 import type { IndexData } from "../../lib/types";
 import BacktestCard from "./BacktestCard";
 import HistoryCard from "./HistoryCard";
-import RebalanceSettingsForm from "./RebalanceSettingsForm";
+import RebalanceSettingsForm, { DEST_LABEL, RULE_LABEL } from "./RebalanceSettingsForm";
 import { useUsdPrices } from "./useUsdPrices";
 
 interface Props {
@@ -94,6 +95,8 @@ export default function RebalanceView({ index, target, years }: Props) {
           priceUsd: priceUsd(k)!,
           shares: core.get(k) ?? 0,
           target: target!.weights[k],
+          // 市場衝擊模型用的流動性（近 20 天）
+          ...(prices?.stats[k] ?? {}),
         })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [targetSyms, quote, core, prices, target, usdTwd],
@@ -101,8 +104,9 @@ export default function RebalanceView({ index, target, years }: Props) {
 
   const contribUsd = s.contributionCurrency === "TWD" ? s.contribution / usdTwd : s.contribution;
   const newCash = contribUsd + s.cashUsd;
-  const plan = useMemo(() => (assets.length ? planRebalance(assets, newCash, s, usdTwd) : null), [assets, newCash, s, usdTwd]);
-  const drift = currentDrift(Object.fromEntries(assets.map((a) => [a.symbol, a.target])), Object.fromEntries(assets.map((a) => [a.symbol, a.shares * a.priceUsd])), s);
+  // 累積的現金已經在帳戶裡：算目前權重時放進分母（現金也是一類資產）
+  const plan = useMemo(() => (assets.length ? planRebalance(assets, newCash, s, usdTwd, s.cashUsd) : null), [assets, newCash, s, usdTwd]);
+  const drift = currentDrift(Object.fromEntries(assets.map((a) => [a.symbol, a.target])), Object.fromEntries(assets.map((a) => [a.symbol, a.shares * a.priceUsd])), s, s.cashUsd);
 
   // 預期報酬與風險（近幾年的歷史資料），用來比較再平衡前後
   const est = useMemo(() => {
@@ -139,8 +143,10 @@ export default function RebalanceView({ index, target, years }: Props) {
   const last = history.length ? history[history.length - 1].date : null;
   const next = nextCheckDate(last, s.frequency, today());
   const due = next <= today();
-  const maxDev = (w: number[]) => Math.max(0, ...assets.map((a, i) => Math.abs(w[i] - a.target))) * 100;
-  const advice = plan && stats ? adviseRebalance({ totalFee: plan.totalFee, totalValue: stats.total, volBefore: stats.before.vol, volAfter: stats.after.vol, tradeCount: plan.trades.length, emergency: drift.emergency }, s) : null;
+  const maxDev = (w: number[]) => Math.max(0, ...assets.map((_, i) => Math.abs(w[i] - (plan?.targets[i] ?? 0)))) * 100;
+  const advice = plan && stats ? adviseRebalance({ totalFee: plan.totalCost, totalValue: stats.total, volBefore: stats.before.vol, volAfter: stats.after.vol, tradeCount: plan.trades.length, emergency: drift.emergency }, s) : null;
+  // 混合式、日曆式只在檢查日交易（超過緊急門檻例外）；門檻式隨時檢查
+  const notDue = s.rule !== "threshold" && !due && !drift.emergency;
   // 原本版本的「方案 A」（依缺口比例分配到每一檔）要交易幾筆、手續費多少：和現在的做法比較
   const legacy = plan
     ? (() => {
@@ -158,7 +164,7 @@ export default function RebalanceView({ index, target, years }: Props) {
       date,
       mode: s.mode,
       trades: plan.trades,
-      totalFeeUsd: plan.totalFee,
+      totalFeeUsd: plan.totalCost,
       totalValueUsd: plan.valuesAfter.reduce((a, b) => a + b, 0) + plan.leftoverCash,
       maxDevBefore: maxDev(plan.before),
       maxDevAfter: maxDev(plan.after),
@@ -204,7 +210,7 @@ export default function RebalanceView({ index, target, years }: Props) {
           </div>
           <div>
             <span className="muted small">{t("核心持股（目標內）")}</span>
-            <b className="num">{usd(drift.total)}</b>
+            <b className="num">{usd(drift.holdings)}</b>
           </div>
           <div>
             <span className="muted small">{t("可投入的新資金")}</span>
@@ -222,6 +228,8 @@ export default function RebalanceView({ index, target, years }: Props) {
         )}
         {noPrice.length > 0 && <p className="warn-text small">{t("沒有價格、無法計算：{0}", [noPrice.join("、")])}</p>}
       </section>
+
+      <PolicyCard s={s} />
 
       <section className="card" aria-labelledby="reb-input">
         <h2 id="reb-input" className="section-title">{t("這次要怎麼做")}</h2>
@@ -278,7 +286,7 @@ export default function RebalanceView({ index, target, years }: Props) {
                 </thead>
                 <tbody>
                   {drift.rows.map((r, i) => {
-                    const b = bandOf(r.symbol, r.target, s);
+                    const b = s.rule === "calendar" ? { abs: 0, rel: 0 } : bandOf(r.symbol, r.target, s);
                     return (
                       <tr key={r.symbol}>
                         <td>{r.symbol}</td>
@@ -286,17 +294,39 @@ export default function RebalanceView({ index, target, years }: Props) {
                         <td className="num">{fmtPct(r.weight * 100, 1)}</td>
                         <td className="num">{fmtPct(r.target * 100, 1)}</td>
                         <td className="num">{pp(r.dev)}</td>
-                        <td className="num">±{(Math.min(b.abs, b.rel) * 100).toFixed(1)}</td>
+                        <td className="num">{bandRange(r.target, b).map((x) => `${(x * 100).toFixed(1)}%`).join(" ～ ")}</td>
                         <td>
                           <span className={`reb-badge reb-${r.status}`}>{r.status === "ok" ? t("區間內") : r.status === "drift" ? t("偏離") : t("緊急")}</span>
                         </td>
                       </tr>
                     );
                   })}
+                  {/* 現金也是一類資產：不可以漏算，Σ 權重 = 100% */}
+                  <tr className="reb-cash-row">
+                    <td>{t("現金（累積）")}</td>
+                    <td className="num">{usd(s.cashUsd)}</td>
+                    <td className="num">{fmtPct(drift.cash.weight * 100, 1)}</td>
+                    <td className="num">{fmtPct(drift.cash.target * 100, 1)}</td>
+                    <td className="num">{pp(drift.cash.dev)}</td>
+                    <td className="num">—</td>
+                    <td></td>
+                  </tr>
                 </tbody>
+                <tfoot>
+                  <tr>
+                    <td>{t("合計")}</td>
+                    <td className="num">{usd(drift.total)}</td>
+                    <td className="num">{fmtPct((drift.rows.reduce((a, r) => a + r.weight, 0) + drift.cash.weight) * 100, 1)}</td>
+                    <td className="num">{fmtPct((drift.rows.reduce((a, r) => a + r.target, 0) + drift.cash.target) * 100, 1)}</td>
+                    <td colSpan={3}></td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
-            <p className="hint">{t("容忍區間取絕對門檻與相對門檻中比較窄的那個（任一超過就算偏離）。")}</p>
+            <p className="hint">
+              {t("實際權重 = 市值 ÷ 組合總市值（核心持股（目標內）＋累積現金），偏離用「百分點」表示。容忍區間取絕對門檻與相對門檻中比較窄的那個（任一超過就算越線）。")}
+              {s.rule === "calendar" && " " + t("日曆式不看容忍區間：到檢查日就調回目標。")}
+            </p>
           </section>
 
           <section className="card" aria-labelledby="reb-plan">
@@ -314,6 +344,7 @@ export default function RebalanceView({ index, target, years }: Props) {
                       <th className="num">{t("價格（美元）")}</th>
                       <th className="num">{t("金額")}</th>
                       <th className="num">{t("手續費")}</th>
+                      <th className="num">{t("價差＋衝擊")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -327,6 +358,7 @@ export default function RebalanceView({ index, target, years }: Props) {
                         <td className="num">{tr.priceUsd.toFixed(2)}</td>
                         <td className="num">{usd(tr.amountUsd)}</td>
                         <td className="num">{usd(tr.feeUsd, 2)}</td>
+                        <td className="num">{usd((tr.spreadUsd ?? 0) + (tr.impactUsd ?? 0), 2)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -335,17 +367,29 @@ export default function RebalanceView({ index, target, years }: Props) {
                       <td colSpan={4}>{t("合計（{0} 筆）", [plan.trades.length])}</td>
                       <td className="num">{usd(plan.trades.reduce((a, x) => a + x.amountUsd, 0))}</td>
                       <td className="num">{usd(plan.totalFee, 2)}</td>
+                      <td className="num">{usd(plan.totalCost - plan.totalFee, 2)}</td>
                     </tr>
                   </tfoot>
                 </table>
               </div>
             )}
+            {plan.trades.length > 0 && (
+              <p className="small reb-turnover">
+                {t("週轉率：單邊 {0}、雙邊 {1}・全部成本 {2}（{3} bps）", [
+                  fmtPct(plan.turnoverOneWay * 100, 2),
+                  fmtPct(plan.turnoverTwoWay * 100, 2),
+                  usd(plan.totalCost, 2),
+                  plan.costBps.toFixed(2),
+                ])}
+              </p>
+            )}
+            {notDue && plan.trades.some((x) => x.side === "sell") && <p className="warn-text small">{t("還沒到檢查日：{0}只在檢查日（{1}）交易，除非超過緊急門檻。這次可以只投入新資金。", [t(RULE_LABEL[s.rule]), next])}</p>}
             <ul className="reb-notes small">
               <li>{t("剩下的現金：{0}（整股無條件捨去後沒用完的錢，會累積到下次）", [usd(plan.leftoverCash, 2)])}</li>
               {plan.skipped
                 .filter((x) => x.reason === "fee")
                 .map((x) => (
-                  <li key={`f${x.symbol}`}>{t("{0}：只需要 {1}，手續費超過 {2}%，累積到下次再{3}", [x.symbol, usd(x.amountUsd), s.minTradeFeePct, x.side === "buy" ? t("買") : t("賣")])}</li>
+                  <li key={`f${x.symbol}`}>{t("{0}：只需要 {1}，交易成本超過 {2}%，累積到下次再{3}", [x.symbol, usd(x.amountUsd), s.minTradeFeePct, x.side === "buy" ? t("買") : t("賣")])}</li>
                 ))}
               {plan.skipped
                 .filter((x) => x.reason === "share")
@@ -396,10 +440,10 @@ export default function RebalanceView({ index, target, years }: Props) {
                   </table>
                 </div>
                 <p className="small">
-                  {t("波動變化 {0} 個百分點・總手續費 {1}（佔總資產 {2}）", [
+                  {t("波動變化 {0} 個百分點・全部成本 {1}（佔總資產 {2}）", [
                     pp(stats.after.vol - stats.before.vol),
-                    usd(plan.totalFee, 2),
-                    fmtPct(stats.total > 0 ? (plan.totalFee / stats.total) * 100 : 0, 3),
+                    usd(plan.totalCost, 2),
+                    fmtPct(stats.total > 0 ? (plan.totalCost / stats.total) * 100 : 0, 3),
                   ])}
                 </p>
                 {advice && (
@@ -409,7 +453,7 @@ export default function RebalanceView({ index, target, years }: Props) {
                         ? t("建議執行：有資產超過緊急門檻。")
                         : t("建議執行：成本在可以接受的範圍內。")
                       : advice === "skip"
-                        ? t("建議這次不動：手續費佔總資產超過 {0}%，但波動只降低不到 {1} 個百分點，可以累積到下次。", [s.costThresholdPct, s.minImprovePct])
+                        ? t("建議這次不動：交易成本佔總資產超過 {0}%，但波動只降低不到 {1} 個百分點，可以累積到下次。", [s.costThresholdPct, s.minImprovePct])
                         : t("這次不需要交易。")}
                   </div>
                 )}
@@ -432,7 +476,7 @@ export default function RebalanceView({ index, target, years }: Props) {
         </>
       )}
 
-      <HistoryCard history={history} onClear={() => setHistory([])} />
+      <HistoryCard history={history} onChange={setHistory} />
 
       {est && assets.length > 0 && (
         <BacktestCard
@@ -446,5 +490,42 @@ export default function RebalanceView({ index, target, years }: Props) {
         />
       )}
     </div>
+  );
+}
+
+/**
+ * 我的再平衡政策：把所有參數寫成一張「政策文件」（課程：單位、檢查頻率、越線判定、交易目的地都要寫清楚）
+ */
+function PolicyCard({ s }: { s: RebalanceSettings }) {
+  const freq = s.frequency === "quarterly" ? t("每季") : t("每月");
+  const rows: [string, string][] = [
+    [t("規則"), `${t(RULE_LABEL[s.rule])}${s.rule === "threshold" ? "" : `・${freq}`}`],
+    [
+      t("越線判定"),
+      s.rule === "calendar"
+        ? t("不看容忍區間，到檢查日就交易")
+        : t("絕對 ±{0} 個百分點、或相對 ±{1}%（目標權重的比例），任一超過就算越線", [s.absPct, s.relPct]),
+    ],
+    [t("緊急門檻"), t("±{0} 個百分點：不管規則，頁面最上方用紅色提醒", [s.emergencyPct])],
+    [t("交易目的地"), t(DEST_LABEL[s.destination], [s.partialPct])],
+    [t("新資金"), t("先買最低於目標的資產；新資金拉不回區間時（完整再平衡）才賣超配最多的")],
+    [t("現金"), t("目標 {0}%；現金也算進組合總市值", [s.cashTargetPct])],
+    [t("成本假設"), t("手續費（美股 ETF 每筆 {0} 美元、個股 {1}%）＋價差與滑價（ETF {2} bps、個股 {3} bps）＋市場衝擊（k = {4}）", [s.fees.usEtfFlat, s.fees.usStockPct, s.spreadBpsEtf, s.spreadBpsStock, s.impactCoef])],
+    [t("成本控制"), t("單筆成本超過金額 {0}% 不交易；全部成本超過總資產 {1}% 且波動改善不到 {2} 個百分點 → 這次不動", [s.minTradeFeePct, s.costThresholdPct, s.minImprovePct])],
+    [t("口徑"), t("權重分母 = 核心持股（目標內）＋累積現金；週轉率：單邊 =（買＋賣）÷ 2 ÷ 總值、雙邊 =（買＋賣）÷ 總值")],
+  ];
+  return (
+    <section className="card" aria-labelledby="reb-policy">
+      <h2 id="reb-policy" className="section-title">{t("📄 我的再平衡政策")}</h2>
+      <dl className="reb-policy">
+        {rows.map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="hint">{t("在下面的「設定」調整；回測可以比較不同規則與目的地的成本和效果。")}</p>
+    </section>
   );
 }

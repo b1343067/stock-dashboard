@@ -12,6 +12,12 @@
 //   5. 同一檔的買賣合併成一筆
 //   6. 成本效益：手續費佔總資產超過 0.1%（可調）而波動改善很小時，建議「這次不動」
 // 新資金一定會投入（只是挑最缺的買）；容忍區間決定的是「要不要賣」。
+//
+// 政策參數（課程「再平衡規則」的框架：什麼時候檢查、什麼條件觸發、觸發後交易到哪裡）：
+//   rule：混合式（定期檢查、越界才交易，預設）／門檻式（隨時檢查、越界就交易）／日曆式（到期就調回，不看區間）
+//   destination：回到目標（交易量最大）／回到容忍帶邊緣（交易量最少）／部分回復（補一定比例）
+//   現金也是一類資產：權重的分母包含現金，現金可以有自己的目標權重（cashTargetPct，預設 0）
+//   成本 = 手續費（含台股交易稅）＋ 價差與滑價（bps）＋ 市場衝擊（平方根模型，個人下單量通常趨近 0）
 
 import { quadForm, type Matrix } from "./linalg";
 import type { Holding } from "./portfolio";
@@ -57,6 +63,18 @@ export interface RebalanceSettings {
   minImprovePct: number;
   frequency: "monthly" | "quarterly";
   fees: FeeSettings;
+  /** 規則：hybrid 混合式／threshold 門檻式／calendar 日曆式 */
+  rule: "hybrid" | "threshold" | "calendar";
+  /** 觸發後交易到哪裡：target 目標／edge 容忍帶邊緣／partial 部分回復（partialPct %） */
+  destination: "target" | "edge" | "partial";
+  partialPct: number;
+  /** 現金的目標權重（%） */
+  cashTargetPct: number;
+  /** 價差＋滑價（bps，每筆成交金額）：ETF、個股 */
+  spreadBpsEtf: number;
+  spreadBpsStock: number;
+  /** 市場衝擊係數 k：衝擊 ≈ k × 日波動 × √(下單金額 ÷ 日均成交金額) */
+  impactCoef: number;
 }
 
 export const DEFAULT_REBALANCE: RebalanceSettings = {
@@ -73,6 +91,13 @@ export const DEFAULT_REBALANCE: RebalanceSettings = {
   minImprovePct: 0.25,
   frequency: "monthly",
   fees: DEFAULT_FEES,
+  rule: "hybrid",
+  destination: "target",
+  partialPct: 50,
+  cashTargetPct: 0,
+  spreadBpsEtf: 2,
+  spreadBpsStock: 5,
+  impactCoef: 1,
 };
 
 const num = (v: unknown, def: number, min = 0, max = Infinity) => (typeof v === "number" && Number.isFinite(v) ? Math.min(Math.max(v, min), max) : def);
@@ -103,6 +128,13 @@ export function sanitizeRebalanceSettings(raw: unknown): RebalanceSettings {
     costThresholdPct: num(o.costThresholdPct, d.costThresholdPct, 0, 100),
     minImprovePct: num(o.minImprovePct, d.minImprovePct, 0, 100),
     frequency: o.frequency === "quarterly" ? "quarterly" : "monthly",
+    rule: o.rule === "threshold" || o.rule === "calendar" ? o.rule : "hybrid",
+    destination: o.destination === "edge" || o.destination === "partial" ? o.destination : "target",
+    partialPct: num(o.partialPct, d.partialPct, 1, 100),
+    cashTargetPct: num(o.cashTargetPct, d.cashTargetPct, 0, 99),
+    spreadBpsEtf: num(o.spreadBpsEtf, d.spreadBpsEtf, 0, 1000),
+    spreadBpsStock: num(o.spreadBpsStock, d.spreadBpsStock, 0, 1000),
+    impactCoef: num(o.impactCoef, d.impactCoef, 0, 10),
     fees: {
       usEtfFlat: num(f.usEtfFlat, DEFAULT_FEES.usEtfFlat, 0, 1000),
       usStockPct: num(f.usStockPct, DEFAULT_FEES.usStockPct, 0, 10),
@@ -129,6 +161,9 @@ export interface RebalanceAsset {
   shares: number;
   /** 目標權重（0～1） */
   target: number;
+  /** 市場衝擊用：近 20 天的日報酬標準差、日均成交金額（美元）；沒有就不算衝擊 */
+  dailyVol?: number;
+  advUsd?: number;
 }
 
 /** 一筆交易的手續費（美元）；賣出台股另加交易稅。usdTwd = 1 美元換多少台幣 */
@@ -140,6 +175,45 @@ export function tradeFee(a: Pick<RebalanceAsset, "currency" | "isEtf">, side: "b
     return fee + tax;
   }
   return a.isEtf ? fees.usEtfFlat : (amountUsd * fees.usStockPct) / 100;
+}
+
+/**
+ * 一筆交易的全部成本（美元）：
+ *   fee：手續費（含台股賣出交易稅），真的從帳戶扣的錢
+ *   spread：價差與滑價（成交金額 × bps），反映在成交價上
+ *   impact：市場衝擊，平方根模型（類似 I-star 的簡化版）：k × 日波動 × √(金額 ÷ 日均成交金額) × 金額
+ *           個人下單量相對日均量非常小，通常趨近 0；這是「簡單的基準模型」，之後有實際成交資料才能驗證
+ */
+export function tradeCost(
+  a: Pick<RebalanceAsset, "currency" | "isEtf" | "dailyVol" | "advUsd">,
+  side: "buy" | "sell",
+  amountUsd: number,
+  s: Pick<RebalanceSettings, "fees" | "spreadBpsEtf" | "spreadBpsStock" | "impactCoef">,
+  usdTwd: number,
+): { fee: number; spread: number; impact: number; total: number } {
+  if (amountUsd <= 0) return { fee: 0, spread: 0, impact: 0, total: 0 };
+  const fee = tradeFee(a, side, amountUsd, s.fees, usdTwd);
+  const spread = (amountUsd * (a.isEtf ? s.spreadBpsEtf : s.spreadBpsStock)) / 10000;
+  const impact = a.dailyVol && a.advUsd && a.advUsd > 0 ? s.impactCoef * a.dailyVol * Math.sqrt(amountUsd / a.advUsd) * amountUsd : 0;
+  return { fee, spread, impact, total: fee + spread + impact };
+}
+
+/** 近 n 天的日報酬標準差與日均成交金額（成交量是 0 的日子略過：那是補資料的日子，不是真的沒成交） */
+export function liquidityStats(close: (number | null)[], volume: (number | null)[] | undefined, toUsd: number, n = 20): { dailyVol?: number; advUsd?: number } {
+  const c = close.slice(-(n + 1)).filter((v): v is number => typeof v === "number" && v > 0);
+  const rets = c.slice(1).map((v, i) => v / c[i] - 1);
+  const mean = rets.reduce((a, b) => a + b, 0) / (rets.length || 1);
+  const dailyVol = rets.length > 5 ? Math.sqrt(rets.reduce((a, b) => a + (b - mean) ** 2, 0) / (rets.length - 1)) : undefined;
+  const dv: number[] = [];
+  if (volume) {
+    const k = close.length;
+    for (let i = Math.max(0, k - n); i < k; i++) {
+      const v = volume[i];
+      const p = close[i];
+      if (typeof v === "number" && v > 0 && typeof p === "number" && p > 0) dv.push(v * p * toUsd);
+    }
+  }
+  return { dailyVol, advUsd: dv.length >= 5 ? dv.reduce((a, b) => a + b, 0) / dv.length : undefined };
 }
 
 /** 某檔的容忍區間（權重單位，例如 0.05）：絕對門檻與相對門檻 */
@@ -173,14 +247,20 @@ export interface Trade {
   shares: number;
   priceUsd: number;
   amountUsd: number;
+  /** 手續費（含交易稅） */
   feeUsd: number;
+  /** 價差與滑價、市場衝擊（估計，舊紀錄沒有） */
+  spreadUsd?: number;
+  impactUsd?: number;
+  /** 實際成交價（美元，使用者事後填；用來累積「實際成本」資料） */
+  fillPriceUsd?: number;
 }
 
 export interface SkippedTrade {
   symbol: string;
   side: "buy" | "sell";
   amountUsd: number;
-  /** fee = 手續費太高（累積到下次）；share = 金額不到一股 */
+  /** fee = 交易成本太高（累積到下次）；share = 金額不到一股 */
   reason: "fee" | "share";
 }
 
@@ -200,32 +280,57 @@ export interface RebalancePlan {
   stillOut: string[];
   /** 完整模式下：全部在區間內所以不需要賣 */
   noSellNeeded: boolean;
+  /** 現金的權重（交易前含累積現金、交易後含剩下的現金） */
+  cashBefore: number;
+  cashAfter: number;
+  /** 各檔實際用的目標（扣掉現金目標之後） */
+  targets: number[];
+  /** 交易金額：買、賣（美元）；週轉率：單邊 =（買＋賣）÷ 2 ÷ 總值、雙邊 =（買＋賣）÷ 總值 */
+  buysUsd: number;
+  sellsUsd: number;
+  turnoverOneWay: number;
+  turnoverTwoWay: number;
+  /** 全部成本（手續費＋價差＋衝擊）與佔總值的 bps */
+  totalCost: number;
+  costBps: number;
+  /** 計算用的總值（持股＋累積現金＋這次投入） */
+  totalValue: number;
 }
 
-export function planRebalance(assets: RebalanceAsset[], newCashUsd: number, s: RebalanceSettings, usdTwd: number): RebalancePlan {
+/**
+ * 算出這次要買賣什麼。
+ *   newCashUsd：這次可以用的現金（每月投入＋累積的現金）
+ *   existingCashUsd：其中「已經在帳戶裡」的部分（累積的現金）—— 算「目前權重」時要放進分母（現金也是資產）
+ */
+export function planRebalance(assets: RebalanceAsset[], newCashUsd: number, s: RebalanceSettings, usdTwd: number, existingCashUsd = 0): RebalancePlan {
   const values = assets.map((a) => a.shares * a.priceUsd);
   const valuesBefore = [...values];
-  const before = weightsOf(values);
+  const existing = Math.min(Math.max(existingCashUsd, 0), Math.max(newCashUsd, 0));
+  const before = weightsOf(values, existing);
+  const cashBefore = values.reduce((a, b) => a + b, 0) + existing > 0 ? existing / (values.reduce((a, b) => a + b, 0) + existing) : 0;
   let cash = Math.max(newCashUsd, 0);
   const trades: Trade[] = [];
   const skipped: SkippedTrade[] = [];
   const total = () => values.reduce((a, b) => a + b, 0) + cash;
-  const tooCostly = (fee: number, amount: number) => fee > (amount * s.minTradeFeePct) / 100 + 1e-12;
+  const totalValue = total();
+  // 現金有目標權重時，其他資產的目標按比例縮小（Σ = 100% − 現金目標）
+  const targets = assets.map((a) => a.target * (1 - s.cashTargetPct / 100));
+  const cost = (i: number, side: "buy" | "sell", amount: number) => tradeCost(assets[i], side, amount, s, usdTwd);
+  const tooCostly = (c: number, amount: number) => c > (amount * s.minTradeFeePct) / 100 + 1e-12;
 
-  /** 買進第 i 檔最多 wantUsd（含手續費不超過手上的現金）；回傳有沒有買 */
+  /** 買進第 i 檔最多 wantUsd（金額＋全部成本不超過手上的現金） */
   const buy = (i: number, wantUsd: number) => {
     const a = assets[i];
     if (wantUsd <= 0 || cash <= 0 || a.priceUsd <= 0) return;
     const budget = Math.min(wantUsd, cash);
     let shares = Math.floor(budget / a.priceUsd);
-    // 手續費也要從現金付：買得起為止
-    while (shares > 0 && shares * a.priceUsd + tradeFee(a, "buy", shares * a.priceUsd, s.fees, usdTwd) > cash + 1e-9) shares--;
+    while (shares > 0 && shares * a.priceUsd + cost(i, "buy", shares * a.priceUsd).total > cash + 1e-9) shares--;
     if (shares <= 0) return void skipped.push({ symbol: a.symbol, side: "buy", amountUsd: budget, reason: "share" });
     const amount = shares * a.priceUsd;
-    const fee = tradeFee(a, "buy", amount, s.fees, usdTwd);
-    if (tooCostly(fee, amount)) return void skipped.push({ symbol: a.symbol, side: "buy", amountUsd: amount, reason: "fee" });
-    trades.push({ symbol: a.symbol, side: "buy", shares, priceUsd: a.priceUsd, amountUsd: amount, feeUsd: fee });
-    cash -= amount + fee;
+    const c = cost(i, "buy", amount);
+    if (tooCostly(c.total, amount)) return void skipped.push({ symbol: a.symbol, side: "buy", amountUsd: amount, reason: "fee" });
+    trades.push({ symbol: a.symbol, side: "buy", shares, priceUsd: a.priceUsd, amountUsd: amount, feeUsd: c.fee, spreadUsd: c.spread, impactUsd: c.impact });
+    cash -= amount + c.total;
     values[i] += amount;
   };
   /** 賣出第 i 檔大約 wantUsd（整股、不超過持有） */
@@ -235,15 +340,30 @@ export function planRebalance(assets: RebalanceAsset[], newCashUsd: number, s: R
     const shares = Math.min(Math.floor(wantUsd / a.priceUsd), held);
     if (shares <= 0) return void (wantUsd > 0 && skipped.push({ symbol: a.symbol, side: "sell", amountUsd: wantUsd, reason: "share" }));
     const amount = shares * a.priceUsd;
-    const fee = tradeFee(a, "sell", amount, s.fees, usdTwd);
-    if (tooCostly(fee, amount)) return void skipped.push({ symbol: a.symbol, side: "sell", amountUsd: amount, reason: "fee" });
-    trades.push({ symbol: a.symbol, side: "sell", shares, priceUsd: a.priceUsd, amountUsd: amount, feeUsd: fee });
-    cash += amount - fee;
+    const c = cost(i, "sell", amount);
+    if (tooCostly(c.total, amount)) return void skipped.push({ symbol: a.symbol, side: "sell", amountUsd: amount, reason: "fee" });
+    trades.push({ symbol: a.symbol, side: "sell", shares, priceUsd: a.priceUsd, amountUsd: amount, feeUsd: c.fee, spreadUsd: c.spread, impactUsd: c.impact });
+    cash += amount - c.total;
     values[i] -= amount;
   };
-  const gap = (i: number) => assets[i].target * total() - values[i]; // > 0 = 低於目標
-  const outOfBand = (i: number) => driftStatus(values[i] / total() - assets[i].target, bandOf(assets[i].symbol, assets[i].target, s), s.emergencyPct) !== "ok";
-  const byUnder = (idx: number[]) => [...idx].sort((x, y) => values[x] / total() - assets[x].target - (values[y] / total() - assets[y].target));
+  const w = (i: number) => values[i] / total();
+  const gap = (i: number) => targets[i] * total() - values[i]; // > 0 = 低於目標
+  // 日曆式不看容忍區間（到期就調回）：區間當作 0
+  const band = (i: number) => (s.rule === "calendar" ? { abs: 0, rel: 0 } : bandOf(assets[i].symbol, targets[i], s));
+  const outOfBand = (i: number) => driftStatus(w(i) - targets[i], band(i), s.emergencyPct) !== "ok";
+  /** 觸發後的目的地（權重）：目標／容忍帶邊緣（留 10% 餘裕，整股捨去後才不會又剛好越線）／部分回復 */
+  const dest = (i: number) => {
+    const t = targets[i];
+    const cur = w(i);
+    if (s.destination === "edge") {
+      const b = Math.min(band(i).abs, band(i).rel) * 0.9;
+      return cur > t ? t + b : t - b;
+    }
+    if (s.destination === "partial") return cur + (t - cur) * (s.partialPct / 100);
+    return t;
+  };
+  const gapDest = (i: number) => dest(i) * total() - values[i];
+  const byUnder = (idx: number[]) => [...idx].sort((x, y) => w(x) - targets[x] - (w(y) - targets[y]));
   const all = assets.map((_, i) => i);
 
   // ① 新資金：從最低於目標的開始補到目標
@@ -251,28 +371,27 @@ export function planRebalance(assets: RebalanceAsset[], newCashUsd: number, s: R
 
   const stillOut = all.filter(outOfBand).map((i) => assets[i].symbol);
   let noSellNeeded = false;
-  // ② 完整再平衡：還有超出區間的才賣
+  // ② 完整再平衡：還有超出區間的才賣；交易到「目的地」
   if (s.mode === "full") {
     if (stillOut.length === 0) noSellNeeded = true;
     else {
-      // 超出區間的超配資產：賣回目標（超配最多的先）
+      // 超出區間的超配資產：賣到目的地（超配最多的先）
       const overOut = all.filter((i) => outOfBand(i) && gap(i) < 0).sort((x, y) => gap(x) - gap(y));
-      for (const i of overOut) sell(i, -gap(i));
-      // 超出區間的低配資產還缺多少錢：不夠就從其他超配的（區間內）賣，超配最多的先
+      for (const i of overOut) sell(i, -gapDest(i));
+      // 超出區間的低配資產要買到目的地，錢不夠就從其他超配的（區間內）賣，超配最多的先，最多賣回目標
       const underOut = all.filter((i) => outOfBand(i) && gap(i) > 0);
-      let need = underOut.reduce((acc, i) => acc + gap(i), 0) - cash;
-      for (const i of all.filter((k) => gap(k) < 0).sort((x, y) => gap(x) - gap(y))) {
+      let need = underOut.reduce((acc, i) => acc + Math.max(gapDest(i), 0), 0) - cash;
+      for (const i of all.filter((k) => gap(k) < 0 && !overOut.includes(k)).sort((x, y) => gap(x) - gap(y))) {
         if (need <= 0) break;
-        const amt = Math.min(-gap(i), need);
         const c0 = cash;
-        sell(i, amt);
+        sell(i, Math.min(-gap(i), need));
         need -= cash - c0;
       }
-      for (const i of byUnder(underOut)) if (gap(i) > 0) buy(i, gap(i));
+      for (const i of byUnder(underOut)) if (gapDest(i) > 0) buy(i, gapDest(i));
     }
   }
 
-  const merged = mergeTrades(trades, assets, s.fees, usdTwd);
+  const merged = mergeTrades(trades, assets, s, usdTwd);
   // 「沒交易」的提醒只留給真的沒交易到的資產：已經有交易的（例如補完整股後剩一點零頭）不用再提，同一檔只列一次
   const traded = new Set(merged.map((t) => t.symbol));
   const seen = new Set<string>();
@@ -282,6 +401,11 @@ export function planRebalance(assets: RebalanceAsset[], newCashUsd: number, s: R
     seen.add(k);
     return true;
   });
+  const buysUsd = merged.filter((t) => t.side === "buy").reduce((a, t) => a + t.amountUsd, 0);
+  const sellsUsd = merged.filter((t) => t.side === "sell").reduce((a, t) => a + t.amountUsd, 0);
+  const totalCost = merged.reduce((a, t) => a + t.feeUsd + (t.spreadUsd ?? 0) + (t.impactUsd ?? 0), 0);
+  const tv = totalValue > 0 ? totalValue : 1;
+  const endTotal = total();
   return {
     trades: merged,
     skipped: skippedClean,
@@ -294,11 +418,26 @@ export function planRebalance(assets: RebalanceAsset[], newCashUsd: number, s: R
     valuesAfter: [...values],
     stillOut: s.mode === "cash" ? stillOut : all.filter(outOfBand).map((i) => assets[i].symbol),
     noSellNeeded,
+    cashBefore,
+    cashAfter: endTotal > 0 ? cash / endTotal : 0,
+    targets,
+    buysUsd,
+    sellsUsd,
+    turnoverOneWay: (buysUsd + sellsUsd) / 2 / tv,
+    turnoverTwoWay: (buysUsd + sellsUsd) / tv,
+    totalCost,
+    costBps: (totalCost / tv) * 10000,
+    totalValue,
   };
 }
 
-/** 同一檔的買賣合併成一筆（淨買或淨賣），手續費依合併後的金額重算 */
-export function mergeTrades(trades: Trade[], assets: Pick<RebalanceAsset, "symbol" | "currency" | "isEtf">[], fees: FeeSettings, usdTwd: number): Trade[] {
+/** 同一檔的買賣合併成一筆（淨買或淨賣），成本依合併後的金額重算 */
+export function mergeTrades(
+  trades: Trade[],
+  assets: Pick<RebalanceAsset, "symbol" | "currency" | "isEtf" | "dailyVol" | "advUsd">[],
+  s: Pick<RebalanceSettings, "fees" | "spreadBpsEtf" | "spreadBpsStock" | "impactCoef">,
+  usdTwd: number,
+): Trade[] {
   const out: Trade[] = [];
   const bySym = new Map<string, Trade[]>();
   for (const t of trades) bySym.set(t.symbol, [...(bySym.get(t.symbol) ?? []), t]);
@@ -312,7 +451,8 @@ export function mergeTrades(trades: Trade[], assets: Pick<RebalanceAsset, "symbo
     const a = assets.find((x) => x.symbol === sym)!;
     const side = net > 0 ? "buy" : "sell";
     const amount = Math.abs(net) * list[0].priceUsd;
-    out.push({ symbol: sym, side, shares: Math.abs(net), priceUsd: list[0].priceUsd, amountUsd: amount, feeUsd: tradeFee(a, side, amount, fees, usdTwd) });
+    const c = tradeCost(a, side, amount, s, usdTwd);
+    out.push({ symbol: sym, side, shares: Math.abs(net), priceUsd: list[0].priceUsd, amountUsd: amount, feeUsd: c.fee, spreadUsd: c.spread, impactUsd: c.impact });
   }
   return out;
 }
@@ -388,7 +528,21 @@ export function sanitizeHistory(raw: unknown): RebalanceRecord[] {
       id: typeof r.id === "string" ? r.id : r.date,
       date: r.date.slice(0, 10),
       mode: (r.mode === "full" ? "full" : "cash") as RebalanceRecord["mode"],
-      trades: Array.isArray(r.trades) ? r.trades.filter((t) => t && typeof t.symbol === "string" && ok(t.shares) && ok(t.amountUsd) && ok(t.feeUsd)) : [],
+      trades: Array.isArray(r.trades)
+        ? r.trades
+            .filter((t) => t && typeof t.symbol === "string" && ok(t.shares) && ok(t.amountUsd) && ok(t.feeUsd))
+            .map((t) => ({
+              symbol: t.symbol,
+              side: (t.side === "sell" ? "sell" : "buy") as Trade["side"],
+              shares: t.shares,
+              priceUsd: ok(t.priceUsd) ? t.priceUsd : t.amountUsd / (t.shares || 1),
+              amountUsd: t.amountUsd,
+              feeUsd: t.feeUsd,
+              ...(ok(t.spreadUsd) ? { spreadUsd: t.spreadUsd } : {}),
+              ...(ok(t.impactUsd) ? { impactUsd: t.impactUsd } : {}),
+              ...(ok(t.fillPriceUsd) && t.fillPriceUsd! > 0 ? { fillPriceUsd: t.fillPriceUsd } : {}),
+            }))
+        : [],
       totalFeeUsd: r.totalFeeUsd,
       totalValueUsd: ok(r.totalValueUsd) ? r.totalValueUsd : 0,
       maxDevBefore: ok(r.maxDevBefore) ? r.maxDevBefore : 0,
@@ -396,6 +550,33 @@ export function sanitizeHistory(raw: unknown): RebalanceRecord[] {
     }))
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(-200);
+}
+
+/**
+ * 實際成交的滑價（bps，正數 = 比預期差）：買進成交價高於建議價、賣出成交價低於建議價都算「付出的成本」。
+ * 用紀錄裡使用者填的實際成交價，依成交金額加權平均；這是之後做「成本預估模型」的資料（目前只做統計，不訓練）。
+ */
+export function realizedSlippage(history: RebalanceRecord[]): { n: number; avgBps: number | null; estBps: number | null } {
+  let w = 0;
+  let sum = 0;
+  let est = 0;
+  let n = 0;
+  for (const r of history)
+    for (const t of r.trades) {
+      if (!t.fillPriceUsd || !(t.priceUsd > 0)) continue;
+      const bps = ((t.side === "buy" ? t.fillPriceUsd - t.priceUsd : t.priceUsd - t.fillPriceUsd) / t.priceUsd) * 10000;
+      sum += bps * t.amountUsd;
+      est += (((t.spreadUsd ?? 0) + (t.impactUsd ?? 0)) / t.amountUsd) * 10000 * t.amountUsd;
+      w += t.amountUsd;
+      n++;
+    }
+  return { n, avgBps: w > 0 ? sum / w : null, estBps: w > 0 ? est / w : null };
+}
+
+/** 某檔的容忍區間範圍（權重）：取絕對、相對門檻中比較窄的那個（任一超過就算越線） */
+export function bandRange(target: number, band: { abs: number; rel: number }): [number, number] {
+  const b = Math.min(band.abs, band.rel);
+  return [Math.max(target - b, 0), target + b];
 }
 
 // ---------------------------------------------------------------------------
@@ -473,13 +654,23 @@ export function tradesToTransactions(trades: Trade[], date: string, currencyOf: 
  * 目前偏離（投資組合頁的提醒、再平衡頁上方的紅色提醒用）：只看目標配置裡的資產。
  * values = 各檔核心持股市值（美元）。回傳每檔的偏離與狀態，以及有沒有緊急。
  */
-export function currentDrift(weights: Record<string, number>, values: Record<string, number>, s: Pick<RebalanceSettings, "absPct" | "relPct" | "overrides" | "emergencyPct">) {
+export function currentDrift(
+  weights: Record<string, number>,
+  values: Record<string, number>,
+  s: Pick<RebalanceSettings, "absPct" | "relPct" | "overrides" | "emergencyPct"> & Partial<Pick<RebalanceSettings, "cashTargetPct" | "rule">>,
+  cashUsd = 0,
+) {
   const syms = Object.keys(weights);
-  const total = syms.reduce((a, k) => a + (values[k] ?? 0), 0);
+  const holdings = syms.reduce((a, k) => a + (values[k] ?? 0), 0);
+  // 分母是組合總市值：持股＋現金（現金也是一類資產，不可以漏算）
+  const total = holdings + Math.max(cashUsd, 0);
+  const scale = 1 - (s.cashTargetPct ?? 0) / 100;
   const rows = syms.map((k) => {
+    const tgt = weights[k] * scale;
     const w = total > 0 ? (values[k] ?? 0) / total : 0;
-    const dev = w - weights[k];
-    return { symbol: k, weight: w, target: weights[k], dev, status: driftStatus(dev, bandOf(k, weights[k], s), s.emergencyPct) };
+    const dev = w - tgt;
+    return { symbol: k, weight: w, target: tgt, dev, status: driftStatus(dev, bandOf(k, tgt, s), s.emergencyPct) };
   });
-  return { rows, total, emergency: total > 0 && rows.some((r) => r.status === "emergency") };
+  const cashW = total > 0 ? Math.max(cashUsd, 0) / total : 0;
+  return { rows, total, holdings, cash: { weight: cashW, target: 1 - scale, dev: cashW - (1 - scale) }, emergency: holdings > 0 && rows.some((r) => r.status === "emergency") };
 }

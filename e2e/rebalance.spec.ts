@@ -27,9 +27,14 @@ test("再平衡：偏離、緊急提醒、只用新資金不賣、完整再平�
   await seed(page, { target: TARGET, holdings: HOLDINGS, settings: { contribution: 60000, contributionCurrency: "TWD" } });
   await page.goto("/#/allocation/rebalance");
   await expect(page.getByRole("link", { name: "再平衡" })).toHaveAttribute("aria-current", "page");
-  // 偏離表：4 檔目標資產；TLT、GLD 完全沒有 → 緊急
+  // 偏離表：4 檔目標資產＋現金一列；TLT、GLD 完全沒有 → 緊急；合計 100%
   await expect(page.locator(".reb-alert")).toContainText("緊急門檻");
-  await expect(page.locator("#reb-drift").locator("xpath=..").locator("tbody tr")).toHaveCount(4);
+  const driftCard = page.locator("#reb-drift").locator("xpath=..");
+  await expect(driftCard.locator("tbody tr")).toHaveCount(5);
+  await expect(driftCard.locator("tfoot")).toContainText("100.0%");
+  await expect(driftCard.locator("tbody tr").first()).toContainText("45.0% ～ 55.0%");
+  // 政策摘要
+  await expect(page.locator(".reb-policy")).toContainText("混合式");
   // 短線不納入
   await expect(page.locator(".reb-status").locator("xpath=..")).toContainText("短線部位");
 
@@ -64,13 +69,13 @@ test("再平衡：範例持股不能寫回；沒有目標配置時提示去設�
   await expect(page.getByLabel("範例持股不會被修改")).toBeDisabled();
 });
 
-test("再平衡：回測四種方式、標出最划算", async ({ page }) => {
+test("再平衡：回測 9 種政策（日曆／混合／門檻 × 目的地）、標出最划算", async ({ page }) => {
   const errs = trackErrors(page);
   await seed(page, { target: TARGET, holdings: HOLDINGS, settings: { contribution: 30000 } });
   await page.goto("/#/allocation/rebalance");
-  await page.getByText("📈 回測：哪一種再平衡方式最划算？").click();
+  await page.getByText("📈 回測：哪一種再平衡政策最划算？").click();
   const bt = page.locator(".reb-bt");
-  await expect(bt.locator("tbody tr")).toHaveCount(4);
+  await expect(bt.locator("tbody tr")).toHaveCount(9);
   await expect(bt.locator(".reb-best-tag")).toHaveCount(1);
   await errs.expectNoErrors();
 });
@@ -108,4 +113,31 @@ test("再平衡：手機版沒有橫向捲軸 @mobile", async ({ page }) => {
   await page.goto("/#/allocation/rebalance");
   await expect(page.locator(".reb-plan")).toBeVisible();
   await expectNoHorizontalScroll(page);
+});
+
+test("再平衡政策：目的地「回到邊界」賣得比「回到目標」少；週轉率與成本 bps；填實際成交價", async ({ page }) => {
+  const errs = trackErrors(page);
+  await seed(page, { target: TARGET, holdings: HOLDINGS, settings: { contribution: 0, mode: "full" } });
+  await page.goto("/#/allocation/rebalance");
+  const plan = page.locator("#reb-plan").locator("xpath=..");
+  const sold = async () => {
+    let sum = 0;
+    for (const row of await plan.locator("tbody tr", { has: page.locator(".reb-sell") }).all()) sum += Number((await row.locator("td").nth(4).innerText()).replace(/[^0-9.]/g, ""));
+    return sum;
+  };
+  await expect(plan.locator(".reb-sell").first()).toBeVisible();
+  const toTarget = await sold();
+  await expect(plan.locator(".reb-turnover")).toContainText("bps");
+  await page.getByText("設定：規則、容忍區間、成本控制、手續費").click();
+  await page.getByLabel("觸發後交易到哪裡").selectOption("edge");
+  await expect(page.locator(".reb-policy")).toContainText("容忍帶邊緣");
+  await expect.poll(sold).toBeLessThan(toTarget);
+  // 記錄後填實際成交價 → 顯示實際滑價
+  await page.getByRole("button", { name: "我已照這個建議下單" }).click();
+  await page.getByText("填實際成交價（檢驗成本模型）").click();
+  const first = page.locator(".reb-fill input").first();
+  const suggested = Number(((await page.locator(".reb-fill .field span").first().innerText()).match(/([\d.]+)）/) ?? [])[1]);
+  await first.fill(String((suggested * 1.001).toFixed(2)));
+  await expect(page.locator(".reb-slip")).toContainText("已填 1 筆");
+  await errs.expectNoErrors();
 });

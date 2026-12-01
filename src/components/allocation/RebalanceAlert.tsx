@@ -18,7 +18,8 @@ export default function RebalanceAlert({ holdings, quotes, usdTwd }: { holdings:
     if (h.type !== "core" || !q) continue;
     values[h.symbol] = (values[h.symbol] ?? 0) + (h.shares * q.price) / (q.currency === "TWD" ? usdTwd : 1);
   }
-  const d = currentDrift(target.weights, values, s);
+  // 累積的現金也算進組合總市值（和再平衡頁同一個口徑）
+  const d = currentDrift(target.weights, values, s, s.cashUsd);
   if (!d.emergency) return null;
   const list = d.rows
     .filter((r) => r.status === "emergency")

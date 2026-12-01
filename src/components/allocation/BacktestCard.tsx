@@ -1,17 +1,25 @@
-// 四種再平衡做法的歷史回測（展開才計算）：每月、每季、超過門檻才做、只用新資金
-// 起始金額用目前核心持股的市值（沒有就 1 萬美元），每月投入用目前的設定；手續費、整股、最低交易規則都一樣。
+// 再平衡政策的歷史回測（展開才計算）：日曆式（每月、每季）、混合式、門檻式 × 三種目的地、只用新資金
+// 起始金額用目前的組合市值（沒有就 1 萬美元），每月投入用目前的設定；成本模型、整股、最低交易規則都和建議一樣。
 
 import { useMemo, useState } from "react";
 import { t } from "../../lib/i18n";
 import type { RebalanceAsset, RebalanceSettings } from "../../lib/rebalance";
-import { bestValue, compareStrategies, type Strategy } from "../../lib/rebalanceBacktest";
+import { bestValue, compareStrategies, specKey, type Rule } from "../../lib/rebalanceBacktest";
+import { DEST_LABEL } from "./RebalanceSettingsForm";
 
-export const STRATEGY_LABEL: Record<Strategy, string> = { monthly: "每月再平衡", quarterly: "每季再平衡", threshold: "超過門檻才再平衡", cashOnly: "只用新資金" };
+export const RULE_SHORT: Record<Rule, string> = {
+  calendarMonthly: "日曆式・每月",
+  calendarQuarterly: "日曆式・每季",
+  hybrid: "混合式・每月檢查",
+  threshold: "門檻式・每天檢查",
+  cashOnly: "只用新資金",
+};
+const DEST_SHORT: Record<RebalanceSettings["destination"], string> = { target: "回到目標", edge: "回到邊界", partial: "部分回復 {0}%" };
 
 interface Props {
   dates: string[];
   closes: number[][];
-  assets: Pick<RebalanceAsset, "symbol" | "currency" | "isEtf" | "target">[];
+  assets: Pick<RebalanceAsset, "symbol" | "currency" | "isEtf" | "target" | "dailyVol" | "advUsd">[];
   initialUsd: number;
   monthlyUsd: number;
   settings: RebalanceSettings;
@@ -32,51 +40,61 @@ export default function BacktestCard(p: Props) {
   const best = results ? bestValue(results) : null;
   return (
     <details className="card alloc-details reb-bt" onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary className="section-title">{t("📈 回測：哪一種再平衡方式最划算？")}</summary>
+      <summary className="section-title">{t("📈 回測：哪一種再平衡政策最划算？")}</summary>
       {!results ? (
         <p className="muted">{p.dates.length > 60 ? t("計算中…") : t("價格資料不足，無法回測。")}</p>
       ) : (
         <>
           <p className="muted small">
-            {t("期間 {0} ～ {1}・起始 {2}・每月投入 {3}・目標配置與手續費用目前的設定", [p.dates[0], p.dates[p.dates.length - 1], usd(p.initialUsd), usd(p.monthlyUsd)])}
+            {t("期間 {0} ～ {1}・起始 {2}・每月投入 {3}・目標配置、容忍區間與成本用目前的設定", [p.dates[0], p.dates[p.dates.length - 1], usd(p.initialUsd), usd(p.monthlyUsd)])}
           </p>
           <div className="alloc-scroll">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>{t("方式")}</th>
+                  <th>{t("規則")}</th>
+                  <th>{t("目的地")}</th>
                   <th className="num">{t("年化報酬")}</th>
                   <th className="num">{t("波動")}</th>
                   <th className="num">{t("最大回撤")}</th>
                   <th className="num">{t("交易次數")}</th>
-                  <th className="num">{t("總手續費")}</th>
+                  <th className="num">{t("年化週轉率（單邊）")}</th>
+                  <th className="num">{t("全部成本")}</th>
                   <th className="num">{t("平均最大偏離")}</th>
+                  <th className="num">{t("緊急天數")}</th>
                   <th className="num">{t("期末市值")}</th>
                 </tr>
               </thead>
               <tbody>
-                {results.map((r) => (
-                  <tr key={r.strategy} className={r.strategy === best ? "reb-best" : ""}>
-                    <td>
-                      {t(STRATEGY_LABEL[r.strategy])}
-                      {r.strategy === best && <span className="reb-best-tag">{t("最划算")}</span>}
-                    </td>
-                    <td className="num">{pct(r.annReturn, 2)}</td>
-                    <td className="num">{pct(r.vol)}</td>
-                    <td className="num">{pct(r.maxDrawdown)}</td>
-                    <td className="num">{r.trades}</td>
-                    <td className="num">{usd(r.fees)}</td>
-                    <td className="num">{t("{0} 百分點", [r.avgMaxDev.toFixed(1)])}</td>
-                    <td className="num">{usd(r.finalValue)}</td>
-                  </tr>
-                ))}
+                {results.map((r) => {
+                  const k = specKey(r.spec);
+                  const banded = r.spec.rule === "hybrid" || r.spec.rule === "threshold";
+                  return (
+                    <tr key={k} className={k === best ? "reb-best" : ""}>
+                      <td>
+                        {t(RULE_SHORT[r.spec.rule])}
+                        {k === best && <span className="reb-best-tag">{t("最划算")}</span>}
+                      </td>
+                      <td title={banded ? t(DEST_LABEL[r.spec.destination], [p.settings.partialPct]) : undefined}>{banded ? t(DEST_SHORT[r.spec.destination], [p.settings.partialPct]) : "—"}</td>
+                      <td className="num">{pct(r.annReturn, 2)}</td>
+                      <td className="num">{pct(r.vol)}</td>
+                      <td className="num">{pct(r.maxDrawdown)}</td>
+                      <td className="num">{r.trades}</td>
+                      <td className="num">{pct(r.turnover)}</td>
+                      <td className="num">{usd(r.costs)}</td>
+                      <td className="num">{t("{0} 百分點", [r.avgMaxDev.toFixed(1)])}</td>
+                      <td className="num">{r.emergencyDays}</td>
+                      <td className="num">{usd(r.finalValue)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
           <p className="hint">
-            {t("「最划算」：年化報酬和最高的差 0.3 個百分點以內時，選交易次數最少的。平均最大偏離 = 每個月檢查時偏離目標最多的那一檔（越小越守得住目標）。四種方式的新資金都用同樣規則投入（買最低於目標的），差別只在什麼時候賣出調回目標。")}
+            {t("「最划算」：年化報酬和最高的差 0.3 個百分點以內的，選全部成本（手續費＋價差＋衝擊）最低的。平均最大偏離 = 每個月檢查時偏離目標最多的那一檔；緊急天數 = 有資產偏離超過緊急門檻的交易日數（門檻式每天檢查，比較不會漏掉）。所有方式的新資金都用同樣規則投入，差別只在什麼時候賣、賣到哪裡。")}
           </p>
-          <p className="hint">{t("報酬用時間加權計算（不受每月投入影響）；價格是含息的還原價格，沒有扣股利預扣稅。過去的結果不代表未來。")}</p>
+          <p className="hint">{t("報酬用時間加權計算（不受每月投入影響）；價格是含息的還原價格，沒有扣股利預扣稅；市場衝擊用最近的流動性估計。過去的結果不代表未來。")}</p>
         </>
       )}
     </details>

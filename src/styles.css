@@ -1497,6 +1497,17 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .reb-badge { white-space: nowrap; }
 .reb-hist-trades { white-space: normal !important; min-width: 180px; }
 .reb-bt > summary { margin: 0; }
+/* 我的再平衡政策：一行一個參數 */
+.reb-policy { margin: 0; display: grid; gap: 6px; }
+.reb-policy > div { display: grid; grid-template-columns: 100px 1fr; gap: 10px; font-size: 13.5px; padding: 6px 0; border-top: 1px solid var(--border); }
+.reb-policy > div:first-child { border-top: 0; }
+.reb-policy dt { color: var(--text-3); font-weight: 700; }
+.reb-policy dd { margin: 0; }
+.reb-cash-row td { color: var(--text-2); }
+.reb-turnover { margin: 10px 0 0; }
+.reb-fill { margin-top: 12px; }
+.reb-slip { margin-top: 12px; }
+@media (max-width: 480px) { .reb-policy > div { grid-template-columns: 1fr; gap: 2px; } }
 @media (max-width: 860px) {
   .reb-status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .alloc-tabs { max-width: none; }

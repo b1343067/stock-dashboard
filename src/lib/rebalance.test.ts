@@ -18,7 +18,8 @@ import {
   type RebalanceSettings,
 } from "./rebalance";
 
-const S = (o: Partial<RebalanceSettings> = {}): RebalanceSettings => ({ ...DEFAULT_REBALANCE, ...o });
+// 舊的測試只看手續費：價差、衝擊設成 0（新的成本模型在下面另外測）
+const S = (o: Partial<RebalanceSettings> = {}): RebalanceSettings => ({ ...DEFAULT_REBALANCE, spreadBpsEtf: 0, spreadBpsStock: 0, impactCoef: 0, ...o });
 const FX = 32;
 /** 範例：4 檔 ETF，價格 100 美元，目標 40／30／20／10 */
 const etf = (symbol: string, shares: number, target: number, price = 100): RebalanceAsset => ({ symbol, currency: "USD", isEtf: true, priceUsd: price, shares, target });
@@ -116,11 +117,11 @@ describe("完整再平衡", () => {
         { symbol: "B", side: "buy", shares: 1, priceUsd: 10, amountUsd: 10, feeUsd: 3 },
       ],
       [etf("A", 0, 0), etf("B", 0, 0)],
-      DEFAULT_FEES,
+      S(),
       FX,
     );
     expect(m).toEqual([
-      { symbol: "A", side: "sell", shares: 3, priceUsd: 100, amountUsd: 300, feeUsd: 3 },
+      { symbol: "A", side: "sell", shares: 3, priceUsd: 100, amountUsd: 300, feeUsd: 3, spreadUsd: 0, impactUsd: 0 },
       { symbol: "B", side: "buy", shares: 1, priceUsd: 10, amountUsd: 10, feeUsd: 3 },
     ]);
   });
@@ -231,5 +232,118 @@ describe("寫回投資組合、目前偏離", () => {
     expect(d.rows[0].dev).toBeCloseTo(0.15, 12);
     expect(d.emergency).toBe(true);
     expect(currentDrift({ VOO: 1 }, {}, DEFAULT_REBALANCE).emergency).toBe(false);
+  });
+});
+
+
+describe("再平衡政策（課程框架）", () => {
+  // 課程例子：60/40、股票漲 25% → 股票 75,000、債券 40,000（價格 1 元，方便對照金額）
+  const slide = () => [
+    { symbol: "STOCK", currency: "USD", isEtf: true, priceUsd: 1, shares: 75000, target: 0.6 },
+    { symbol: "BOND", currency: "USD", isEtf: true, priceUsd: 1, shares: 40000, target: 0.4 },
+  ];
+  const slideSettings = (o: Partial<RebalanceSettings> = {}) => S({ mode: "full", fees: { ...DEFAULT_FEES, usEtfFlat: 0 }, spreadBpsEtf: 10, ...o });
+
+  it("百分點不等於百分比：65.22% 在 ±5 個百分點已越線、在 ±10% 相對偏離還沒越線", () => {
+    const dev = 75000 / 115000 - 0.6;
+    expect(driftStatus(dev, bandOf("X", 0.6, S({ absPct: 5, relPct: 1000 })), 50)).toBe("drift");
+    expect(driftStatus(dev, bandOf("X", 0.6, S({ absPct: 100, relPct: 10 })), 50)).toBe("ok");
+  });
+  it("從漂移算到交易成本：賣股票 6,000、買債券約 6,000；單邊週轉 ≈ 5.22%、雙邊 ≈ 10.43%；10 bps 全包成本 ≈ 1.04 bps", () => {
+    const p = planRebalance(slide(), 0, slideSettings(), FX);
+    expect(p.trades.find((t) => t.symbol === "STOCK")).toMatchObject({ side: "sell", shares: 6000 });
+    expect(p.trades.find((t) => t.symbol === "BOND")!.shares).toBeGreaterThan(5980);
+    expect(p.turnoverOneWay).toBeCloseTo(0.0522, 3);
+    expect(p.turnoverTwoWay).toBeCloseTo(0.1043, 3);
+    expect(p.costBps).toBeCloseTo(1.04, 1);
+  });
+  it("觸發後交易到哪裡：回到目標 > 部分回復 > 回到邊界（交易量）", () => {
+    const vol = (d: RebalanceSettings["destination"]) => planRebalance(slide(), 0, slideSettings({ destination: d }), FX).sellsUsd;
+    expect(vol("target")).toBeCloseTo(6000, 0);
+    expect(vol("partial")).toBeCloseTo(3000, -1); // 補一半
+    // 回到邊界：65.22% → 60% + 5 × 0.9 = 64.5%，只要賣約 830
+    expect(vol("edge")).toBeLessThan(1000);
+    expect(vol("edge")).toBeGreaterThan(700);
+  });
+  it("日曆式不看容忍區間：區間內也調回目標；混合式在區間內不動", () => {
+    const assets = [etf("A", 42, 0.4), etf("B", 58, 0.6)];
+    expect(planRebalance(assets, 0, S({ mode: "full", rule: "calendar", minTradeFeePct: 100 }), FX).trades.length).toBeGreaterThan(0);
+    expect(planRebalance(assets, 0, S({ mode: "full", rule: "hybrid" }), FX).trades).toEqual([]);
+  });
+  it("現金也是資產：目前權重的分母含累積現金；現金目標 10% → 交易後約留 10% 現金", () => {
+    const p = planRebalance([etf("A", 50, 0.5), etf("B", 30, 0.5)], 2000, S(), FX, 2000);
+    expect(p.before[0]).toBeCloseTo(5000 / 10000, 12);
+    expect(p.cashBefore).toBeCloseTo(0.2, 12);
+    const q = planRebalance([etf("A", 0, 0.5), etf("B", 0, 0.5)], 10000, S({ cashTargetPct: 10 }), FX);
+    expect(q.targets).toEqual([0.45, 0.45]);
+    expect(q.cashAfter).toBeGreaterThan(0.09);
+    expect(q.cashAfter).toBeLessThan(0.12);
+  });
+  it("成本模型：價差 bps ＋ 平方根市場衝擊（個人下單量的衝擊很小）", async () => {
+    const { tradeCost } = await import("./rebalance");
+    const a = { currency: "USD", isEtf: false, dailyVol: 0.02, advUsd: 1e9 };
+    const c = tradeCost(a, "buy", 10000, S({ spreadBpsStock: 5, impactCoef: 1 }), FX);
+    expect(c.fee).toBeCloseTo(8, 9);
+    expect(c.spread).toBeCloseTo(5, 9);
+    // 1 萬美元的單、日均成交 10 億美元：衝擊約 0.63 美元（0.63 bps），比手續費、價差小很多
+    expect(c.impact).toBeCloseTo(0.02 * Math.sqrt(10000 / 1e9) * 10000, 12);
+    expect(c.impact).toBeLessThan(1);
+    // 下單量是日均量的 1%：衝擊 = 2% × 0.1 = 20 bps
+    expect(tradeCost(a, "buy", 1e7, S({ spreadBpsStock: 0, impactCoef: 1 }), FX).impact / 1e7).toBeCloseTo(0.002, 9);
+    expect(tradeCost({ currency: "USD", isEtf: true }, "buy", 1000, S({ spreadBpsEtf: 2, impactCoef: 1 }), FX).impact).toBe(0);
+  });
+  it("實際成交的滑價：買貴、賣便宜都算成本；依金額加權", async () => {
+    const { realizedSlippage } = await import("./rebalance");
+    const rec = (trades: object[]) => ({ id: "r", date: "2026-12-01", mode: "cash" as const, totalFeeUsd: 0, totalValueUsd: 0, maxDevBefore: 0, maxDevAfter: 0, trades: trades as never });
+    const r = realizedSlippage([
+      rec([
+        { symbol: "A", side: "buy", shares: 10, priceUsd: 100, amountUsd: 1000, feeUsd: 3, spreadUsd: 0.2, fillPriceUsd: 100.1 },
+        { symbol: "B", side: "sell", shares: 10, priceUsd: 100, amountUsd: 1000, feeUsd: 3, spreadUsd: 0.2, fillPriceUsd: 99.7 },
+        { symbol: "C", side: "buy", shares: 1, priceUsd: 50, amountUsd: 50, feeUsd: 3 },
+      ]),
+    ]);
+    expect(r.n).toBe(2);
+    expect(r.avgBps).toBeCloseTo(20, 9); // (10 + 30) / 2
+    expect(r.estBps).toBeCloseTo(2, 9);
+    expect(realizedSlippage([]).avgBps).toBeNull();
+  });
+  it("容忍區間範圍：60% ±5 個百分點 → 55%～65%；相對 ±10% → 54%～66%", async () => {
+    const { bandRange } = await import("./rebalance");
+    const a = bandRange(0.6, { abs: 0.05, rel: 1 });
+    expect(a[0]).toBeCloseTo(0.55, 12);
+    expect(a[1]).toBeCloseTo(0.65, 12);
+    const r = bandRange(0.6, { abs: 1, rel: 0.06 });
+    expect(r[0]).toBeCloseTo(0.54, 12);
+    expect(r[1]).toBeCloseTo(0.66, 12);
+  });
+  it("目前偏離的分母含現金、現金目標會縮小其他資產的目標", async () => {
+    const { currentDrift } = await import("./rebalance");
+    const d = currentDrift({ A: 0.5, B: 0.5 }, { A: 4500, B: 4500 }, { ...DEFAULT_REBALANCE, cashTargetPct: 10 }, 1000);
+    expect(d.rows[0]).toMatchObject({ weight: 0.45, target: 0.45 });
+    expect(d.cash.weight).toBeCloseTo(0.1, 12);
+    expect(d.cash.dev).toBeCloseTo(0, 12);
+  });
+  it("舊設定讀回來：新欄位用預設值", () => {
+    const s = sanitizeRebalanceSettings({ mode: "full" });
+    expect(s).toMatchObject({ rule: "hybrid", destination: "target", partialPct: 50, cashTargetPct: 0, spreadBpsEtf: 2, spreadBpsStock: 5, impactCoef: 1 });
+    expect(sanitizeRebalanceSettings({ rule: "x", destination: "edge", partialPct: 500 })).toMatchObject({ rule: "hybrid", destination: "edge", partialPct: 100 });
+  });
+  it("紀錄：保留實際成交價、去掉亂填的", () => {
+    const h = sanitizeHistory([{ date: "2026-12-01", totalFeeUsd: 3, trades: [{ symbol: "A", side: "buy", shares: 1, priceUsd: 10, amountUsd: 10, feeUsd: 3, fillPriceUsd: 10.1 }, { symbol: "B", shares: 1, amountUsd: 10, feeUsd: 3, fillPriceUsd: -1 }] }]);
+    expect(h[0].trades[0].fillPriceUsd).toBe(10.1);
+    expect(h[0].trades[1].fillPriceUsd).toBeUndefined();
+  });
+});
+
+describe("流動性統計（市場衝擊用）", () => {
+  it("近 20 天的日波動與日均成交金額；成交量 0 的日子略過；台股換美元", async () => {
+    const { liquidityStats } = await import("./rebalance");
+    const close = Array.from({ length: 30 }, (_, i) => (i % 2 ? 101 : 100));
+    const volume = Array.from({ length: 30 }, (_, i) => (i === 29 ? 0 : 1000));
+    const r = liquidityStats(close, volume, 1);
+    expect(r.dailyVol).toBeGreaterThan(0.009);
+    expect(r.advUsd).toBeCloseTo((10 * 100 + 9 * 101) * 1000 / 19, 6);
+    expect(liquidityStats(close, volume, 1 / 32).advUsd).toBeCloseTo(r.advUsd! / 32, 6);
+    expect(liquidityStats([1, 2], undefined, 1)).toEqual({ dailyVol: undefined, advUsd: undefined });
   });
 });
