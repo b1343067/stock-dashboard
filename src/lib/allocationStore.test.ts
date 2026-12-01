@@ -9,10 +9,11 @@ describe("allocationStore", () => {
     expect(k.texts[1]).toBe("");
     expect(sanitizeKyc("壞掉")).toEqual({ answers: {}, texts: ["", "", ""] });
   });
-  it("設定：去重、只留觀察清單的代號、ETF 規模要是正數、估計期 3 或 5 年", () => {
+  it("設定：去重、只留觀察清單的代號、ETF 規模要是正數、估計期 3、5 或 10 年", () => {
     const s = sanitizeSettings({ extra: ["AAPL", "AAPL", "ZZZ", 3], caps: { SMH: 20, X: -1, Y: "a" }, years: 9 }, new Set(["AAPL", "SMH"]));
-    expect(s).toEqual({ extra: ["AAPL"], caps: { SMH: 20 }, years: 5 });
+    expect(s).toEqual({ extra: ["AAPL"], caps: { SMH: 20 }, years: 5, capSource: "latest" });
     expect(sanitizeSettings({ years: 3 }).years).toBe(3);
+    expect(sanitizeSettings({ years: 10, capSource: "2023" })).toMatchObject({ years: 10, capSource: "2023" });
   });
   it("目標配置：總和調成 1；負數、非數字去掉；全部 0 → null", () => {
     const t = sanitizeTarget({ weights: { VOO: 60, TLT: 40, BAD: -5, X: "a" }, source: "manual", profile: "穩健型", savedAt: "2026-12-01" })!;

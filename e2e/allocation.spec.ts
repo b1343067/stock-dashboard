@@ -79,3 +79,29 @@ test("資產配置：手機版沒有橫向捲軸 @mobile", async ({ page }) => {
   await expect(page.locator(".wbars-table")).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
+
+test("資產配置：樣本外驗證、偏誤檢查表、市值來源與 10 年估計期", async ({ page }) => {
+  const errs = trackErrors(page);
+  await page.goto("/#/allocation");
+  await fillKyc(page);
+  await expect(page.locator(".wbars-table tbody tr")).toHaveCount(10);
+
+  // 樣本外：展開才計算，四種組合各一列
+  await page.getByText(/樣本外驗證：用前 60%/).click();
+  const oos = page.locator(".alloc-details", { has: page.locator("summary", { hasText: "樣本外驗證" }) });
+  await expect(oos.locator("tbody tr")).toHaveCount(4);
+  await expect(oos).toContainText("等權重 1/N");
+
+  // 偏誤檢查表：四項
+  await page.getByText(/偏誤檢查/).first().click();
+  await expect(page.locator(".bias-check li")).toHaveCount(4);
+
+  // 市值來源切換、10 年估計期（沒有長歷史的資產會退回日線，不會壞）
+  await page.getByRole("radio", { name: /固定值/ }).click();
+  await expect(page.getByText(/和原本的版本一致/)).toBeVisible();
+  await page.getByRole("radio", { name: "近 10 年" }).click();
+  await expect(page.locator(".wbars-table tbody tr")).toHaveCount(10);
+  const s = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:allocation:settings") ?? "{}"));
+  expect(s).toMatchObject({ years: 10, capSource: "2023" });
+  await errs.expectNoErrors();
+});

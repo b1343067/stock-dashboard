@@ -87,3 +87,22 @@ test("目標試算、交易日誌：手機版沒有橫向捲軸 @mobile", async 
   await expect(page.locator(".jr-kpis")).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
+
+test("目標試算：通膨越高、台幣升值，達成機率越低", async ({ page }) => {
+  const errs = trackErrors(page);
+  await page.goto("/#/allocation/goal");
+  await page.getByRole("combobox", { name: "預期報酬與波動的假設" }).selectOption("manual");
+  const prob = async () => Number((await page.locator(".goal-prob").textContent())!.replace("%", ""));
+  await page.getByLabel(/通膨/).fill("0");
+  await page.getByLabel(/計入匯率風險/).uncheck();
+  const base = await prob();
+  await page.getByLabel(/通膨/).fill("4");
+  await expect(page.getByText(/今天的購買力（通膨每年 4%）/)).toBeVisible();
+  expect(await prob()).toBeLessThanOrEqual(base);
+  await page.getByLabel(/計入匯率風險/).check();
+  await page.getByLabel(/美元兌台幣每年變動/).fill("-5");
+  expect(await prob()).toBeLessThanOrEqual(base);
+  const g = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:allocation:goal") ?? "{}"));
+  expect(g).toMatchObject({ inflationPct: 4, fxRisk: true, fxMuPct: -5 });
+  await errs.expectNoErrors();
+});

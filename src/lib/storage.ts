@@ -38,3 +38,28 @@ export function useStoredState<T>(key: string, fallback: T) {
   }, [key, value]);
   return [value, setValue] as const;
 }
+
+/** 列出這個網站存的所有資料（去掉前綴的 key → 原始 JSON 字串）；完整備份用 */
+export function listStorage(): Record<string, string> {
+  const out: Record<string, string> = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k?.startsWith(PREFIX)) out[k.slice(PREFIX.length)] = localStorage.getItem(k) ?? "";
+    }
+  } catch {
+    /* 讀不到就當作沒有資料 */
+  }
+  return out;
+}
+
+/** 用備份整個取代這個網站的資料（備份裡沒有的 key 會刪掉）；成功回傳 true */
+export function replaceStorage(data: Record<string, string>): boolean {
+  try {
+    for (const k of Object.keys(listStorage())) if (!(k in data)) localStorage.removeItem(PREFIX + k);
+    for (const [k, v] of Object.entries(data)) localStorage.setItem(PREFIX + k, v);
+    return true;
+  } catch {
+    return false;
+  }
+}

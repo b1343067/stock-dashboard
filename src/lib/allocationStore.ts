@@ -2,6 +2,7 @@
 // ⚠️ 這些是個人資料：只存在使用者自己的瀏覽器，不會送到伺服器、也不會寫進 GitHub。
 // 讀回來的資料可能是舊版或被改壞的，所以每一種都有 sanitize 函式檢查（測試在 allocationStore.test.ts）。
 
+import type { CapSource } from "./robo";
 import { KYC, type KycAnswers } from "./riskProfile";
 
 export const KEY_KYC = "allocation:kyc";
@@ -33,18 +34,20 @@ export interface AllocSettings {
   extra: string[];
   /** 使用者填的 ETF 規模（十億美元） */
   caps: Record<string, number>;
-  /** 估計期（年） */
-  years: 3 | 5;
+  /** 估計期（年）；10 年讀 public/data/long/ 的長歷史 */
+  years: 3 | 5 | 10;
+  /** 市值權重的來源：latest = 最新市值與 ETF 規模、2023 = 原本版本的常數 */
+  capSource: CapSource;
 }
 
-export const DEFAULT_SETTINGS: AllocSettings = { extra: [], caps: {}, years: 5 };
+export const DEFAULT_SETTINGS: AllocSettings = { extra: [], caps: {}, years: 5, capSource: "latest" };
 
 export function sanitizeSettings(raw: unknown, known?: Set<string>): AllocSettings {
   const o = (raw ?? {}) as Partial<AllocSettings>;
   const extra = Array.isArray(o.extra) ? [...new Set(o.extra.filter((s): s is string => typeof s === "string" && (!known || known.has(s))))] : [];
   const caps: Record<string, number> = {};
   for (const [k, v] of Object.entries(o.caps ?? {})) if (typeof v === "number" && Number.isFinite(v) && v > 0) caps[k] = v;
-  return { extra, caps, years: o.years === 3 ? 3 : 5 };
+  return { extra, caps, years: o.years === 3 || o.years === 10 ? o.years : 5, capSource: o.capSource === "2023" ? "2023" : "latest" };
 }
 
 export type TargetSource = "bl" | "mvo" | "market" | "manual";
@@ -103,9 +106,15 @@ export interface GoalSettings {
   /** 每月手續費（台幣；null = 美股 ETF 一筆手續費 × 匯率）、換匯成本（%） */
   feePerMonth: number | null;
   fxCostPct: number;
+  /** 通膨（年，%）：目標金額當作「今天的錢」；0 = 不考慮 */
+  inflationPct: number;
+  /** 是否計入美元兌台幣的匯率波動（用歷史匯率估計波動與相關） */
+  fxRisk: boolean;
+  /** 假設美元兌台幣每年變動（%）；負數 = 台幣升值，台幣計的報酬變少 */
+  fxMuPct: number;
 }
 
-export const DEFAULT_GOAL: GoalSettings = { label: "", target: 3000000, years: 5, initial: null, monthly: null, assumption: "bl", muPct: 7, sigmaPct: 15, feePerMonth: null, fxCostPct: 0.1 };
+export const DEFAULT_GOAL: GoalSettings = { label: "", target: 3000000, years: 5, initial: null, monthly: null, assumption: "bl", muPct: 7, sigmaPct: 15, feePerMonth: null, fxCostPct: 0.1, inflationPct: 2, fxRisk: true, fxMuPct: 0 };
 
 export function sanitizeGoal(raw: unknown): GoalSettings {
   const o = (raw ?? {}) as Partial<GoalSettings>;
@@ -122,5 +131,8 @@ export function sanitizeGoal(raw: unknown): GoalSettings {
     sigmaPct: n(o.sigmaPct, DEFAULT_GOAL.sigmaPct, 0, 200),
     feePerMonth: opt(o.feePerMonth),
     fxCostPct: n(o.fxCostPct, DEFAULT_GOAL.fxCostPct, 0, 10),
+    inflationPct: n(o.inflationPct, DEFAULT_GOAL.inflationPct, 0, 20),
+    fxRisk: typeof o.fxRisk === "boolean" ? o.fxRisk : DEFAULT_GOAL.fxRisk,
+    fxMuPct: n(o.fxMuPct, DEFAULT_GOAL.fxMuPct, -20, 20),
   };
 }

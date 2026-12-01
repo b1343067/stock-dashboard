@@ -48,15 +48,78 @@ test("投資組合：範例持股 → 清除 → 新增 → 匯出 → 匯入", 
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await expect(page.locator(".sample-banner")).toBeVisible();
-  await page.locator('input[type="file"]').setInputFiles(file);
+  await page.locator(".portfolio > .card input[type=file]").first().setInputFiles(file);
   await expect(page.locator(".flash")).toContainText("已匯入 2 筆持股");
   await expect(page.locator(".holdings-table tbody tr")).toHaveCount(2);
 
   // 格式錯誤的檔案 → 顯示錯誤，不會壞掉
   const bad = join(workDir, "bad.json");
   writeFileSync(bad, '{"foo":1}');
-  await page.locator('input[type="file"]').setInputFiles(bad);
+  await page.locator(".portfolio > .card input[type=file]").first().setInputFiles(bad);
   await expect(page.locator(".flash")).toContainText("匯入失敗");
   await expect(page.locator(".holdings-table tbody tr")).toHaveCount(2);
   await t.expectNoErrors();
+});
+
+test("完整備份：下載 → 清除 → 還原，資料全部回來", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/#/portfolio");
+  await page.evaluate(() => {
+    localStorage.setItem("stockdash:portfolio:holdings", JSON.stringify([{ id: "x", symbol: "VOO", shares: 3, cost: 400, type: "core", tpPct: null, slPct: null }]));
+    localStorage.setItem("stockdash:portfolio:isSample", "false");
+    localStorage.setItem("stockdash:theme", '"dark"');
+  });
+  await page.reload();
+  const card = page.locator(".backup-card");
+  await expect(card).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), card.getByRole("button", { name: "下載完整備份" }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^stockdash-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  const file = join(workDir, "backup.json");
+  await download.saveAs(file);
+  const json = JSON.parse(readFileSync(file, "utf8"));
+  expect(json.app).toBe("stockdash");
+  expect(json.data["portfolio:holdings"][0].symbol).toBe("VOO");
+
+  // 清掉資料 → 還原
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  page.once("dialog", (d) => void d.accept());
+  await card.locator("input[type=file]").setInputFiles(file);
+  await page.waitForLoadState("load");
+  await expect(page.locator(".holdings-table tbody tr")).toHaveCount(1);
+  expect(await page.evaluate(() => localStorage.getItem("stockdash:theme"))).toBe('"dark"');
+
+  // 不是備份檔 → 錯誤訊息，不會覆蓋
+  const bad = join(workDir, "not-backup.json");
+  writeFileSync(bad, JSON.stringify({ holdings: [] }));
+  await card.locator("input[type=file]").setInputFiles(bad);
+  await expect(card.locator(".error")).toContainText("不是本網站的完整備份檔");
+  await errors.expectNoErrors();
+});
+
+test("股票分割：持股模式提醒、套用後股數 ×10、成本 ÷10，不再提醒", async ({ page }) => {
+  const errors = trackErrors(page);
+  // 模擬 index.json：VOO 最近分割（實際沒有，只是測試）
+  await page.route("**/data/index.json", async (route) => {
+    const res = await route.fetch();
+    const body = await res.json();
+    const voo = body.tickers.find((x: { symbol: string }) => x.symbol === "VOO");
+    voo.splits = [{ date: voo.lastDate, ratio: 10 }];
+    await route.fulfill({ response: res, json: body });
+  });
+  await page.goto("/#/portfolio");
+  await page.evaluate(() => {
+    localStorage.setItem("stockdash:portfolio:holdings", JSON.stringify([{ id: "x", symbol: "VOO", shares: 3, cost: 400, type: "core", tpPct: null, slPct: null }]));
+    localStorage.setItem("stockdash:portfolio:isSample", "false");
+  });
+  await page.reload();
+  const notice = page.locator(".ca-notice");
+  await expect(notice).toContainText("VOO");
+  await notice.getByRole("button", { name: /套用/ }).click();
+  await expect(notice).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:portfolio:holdings") ?? "[]"));
+  expect(saved[0]).toMatchObject({ shares: 30, cost: 40 });
+  await page.reload();
+  await expect(page.locator(".ca-notice")).toHaveCount(0);
+  await errors.expectNoErrors();
 });

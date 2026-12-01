@@ -33,6 +33,7 @@ import type { IndexData } from "../lib/types";
 import { t } from "../lib/i18n";
 import { ALLOCATION_HREF, ANALYSIS_HREF } from "../lib/route";
 import RebalanceAlert from "../components/allocation/RebalanceAlert";
+import BackupCard from "../components/BackupCard";
 import CorporateActionsNotice from "../components/portfolio/CorporateActionsNotice";
 import { adjustForSplits, splitsOf } from "../lib/corporateActions";
 
@@ -387,7 +388,7 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
           />
         )}
         <SettingsPanel key={settingsVersion} settings={settings} onChange={setSettings} />
-        <p className="hint">{t("🔒 持股與交易紀錄只存在這個瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先「匯出」備份。")}</p>
+        <p className="hint">{t("🔒 持股與交易紀錄只存在這個瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先「匯出」或用下方的完整備份。")}</p>
       </div>
 
       {isTx && (
@@ -407,6 +408,8 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
           priceDate={priceDate ?? today}
         />
       )}
+
+      <BackupCard />
     </div>
   );
 }

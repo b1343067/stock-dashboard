@@ -84,7 +84,7 @@ export default function RebalanceView({ index, target, years }: Props) {
   const shortValue = held.holdings.filter((h) => h.type === "short").reduce((a, h) => a + h.shares * (priceUsd(h.symbol) ?? 0), 0);
 
   // 價格歷史：判斷 ETF（手續費不同）、估計報酬與風險、回測
-  const prices = useUsdPrices(targetSyms, index?.fx?.USDTWD);
+  const prices = useUsdPrices(targetSyms, index?.fx?.USDTWD, years === 10);
   const assets: RebalanceAsset[] = useMemo(
     () =>
       targetSyms

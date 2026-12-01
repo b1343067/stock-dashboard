@@ -347,25 +347,37 @@ export function allocationInsights(r: AllocationResult): { text: string; params:
   return out;
 }
 
+/** 市值來源：latest = 最新的市值／ETF 資產規模（預設）；2023 = 原本 10 檔用 2023 年底的常數（和 Python 版一致，比對用） */
+export type CapSource = "latest" | "2023";
+
 /**
  * 某檔資產用來算市值權重的「市值」（十億美元）：
- *   原本 10 檔 → 固定常數（2023 年底，和 Python 版一致）
+ *   capSource = "2023"：原本 10 檔 → 固定常數（2023 年底，和 Python 版一致）
  *   使用者填過 → 用使用者填的
- *   個股 → 基本面資料的市值（台股的市值是台幣，用最新匯率換成美元）
- *   ETF 或抓不到 → 缺（先用 50 計算，畫面提醒使用者填）
+ *   個股 → 基本面資料的最新市值；ETF → 最新資產規模（totalAssets）（台股是台幣，用最新匯率換成美元）
+ *   capSource = "latest" 但抓不到最新資料的原本 10 檔 → 退回 2023 常數
+ *   都沒有 → 缺（先用 50 計算，畫面提醒使用者填）
  */
 export function capFor(
   symbol: string,
-  info: { marketCap?: number | null; quoteType?: string | null; currency?: string } | null,
+  info: { marketCap?: number | null; quoteType?: string | null; currency?: string; totalAssets?: number | null } | null,
   userCaps: Record<string, number>,
   usdTwd?: number,
-): { cap: number; source: "default" | "user" | "marketCap" | "missing" } {
-  if (MARKET_CAP[symbol]) return { cap: MARKET_CAP[symbol], source: "default" };
+  capSource: CapSource = "2023",
+): { cap: number; source: "default" | "user" | "marketCap" | "totalAssets" | "missing" } {
+  if (capSource === "2023" && MARKET_CAP[symbol]) return { cap: MARKET_CAP[symbol], source: "default" };
   if (userCaps[symbol] > 0) return { cap: userCaps[symbol], source: "user" };
+  const toUsd = (v: number) => (info?.currency === "TWD" ? (usdTwd && usdTwd > 0 ? v / usdTwd : null) : v);
   const mc = info?.marketCap;
   if (info?.quoteType !== "ETF" && typeof mc === "number" && mc > 0) {
-    const usd = info?.currency === "TWD" ? (usdTwd && usdTwd > 0 ? mc / usdTwd : null) : mc;
+    const usd = toUsd(mc);
     if (usd) return { cap: usd / 1e9, source: "marketCap" };
   }
+  const ta = info?.totalAssets;
+  if (capSource === "latest" && typeof ta === "number" && ta > 0) {
+    const usd = toUsd(ta);
+    if (usd) return { cap: usd / 1e9, source: "totalAssets" };
+  }
+  if (MARKET_CAP[symbol]) return { cap: MARKET_CAP[symbol], source: "default" };
   return { cap: 50, source: "missing" };
 }

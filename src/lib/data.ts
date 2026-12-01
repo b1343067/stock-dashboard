@@ -105,6 +105,21 @@ export function loadFxHistory(): Promise<Record<string, { time: string[]; close:
   return fxPromise;
 }
 
+// ---- 約 10 年的每日收盤價（public/data/long/<代號>.json，資產配置選「近 10 年」才讀）----
+const longCache = new Map<string, Promise<{ time: string[]; close: (number | null)[] } | null>>();
+
+/** 沒有檔案（舊資料）或格式不對 → null，呼叫的地方改用個股檔的 5 年日線 */
+export function loadLong(symbol: string): Promise<{ time: string[]; close: (number | null)[] } | null> {
+  let p = longCache.get(symbol);
+  if (!p) {
+    p = fetchJson<{ time: string[]; close: (number | null)[] }>(`${DATA_BASE}/long/${encodeURIComponent(symbol)}.json`)
+      .then((d) => (Array.isArray(d?.time) && Array.isArray(d?.close) && d.time.length === d.close.length ? d : null))
+      .catch(() => null);
+    longCache.set(symbol, p);
+  }
+  return p;
+}
+
 // ---- ML 實驗室（scripts/ml_lab.py 產生）----
 // 沒有檔案、格式不對都回傳 null：頁面顯示「還沒有 ML 結果」，不會壞
 let mlPromise: Promise<MlData | null> | null = null;

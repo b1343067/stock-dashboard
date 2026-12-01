@@ -73,20 +73,20 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
   const safeViews = useMemo(() => sanitizeViews(views, tickers), [views, tickers]);
 
   // ---- 讀價格（每檔一個檔案，有快取；台股換美元）----
-  const key = tickers.join(",");
-  const loaded = useUsdPrices(tickers, index?.fx?.USDTWD);
+  // 近 10 年：讀 public/data/long/ 的長歷史（沒有的資產改用 5 年日線）
+  const loaded = useUsdPrices(tickers, index?.fx?.USDTWD, settings.years === 10);
 
   const risk = kycComplete(kyc.answers) ? assessRisk(kyc.answers, kyc.texts) : null;
   const rf = typeof index?.riskFree === "number" ? index.riskFree : 0.02;
   const caps = useMemo(() => {
     const out: Record<string, { cap: number; source: string }> = {};
-    for (const s of tickers) out[s] = capFor(s, loaded?.info[s] ?? null, settings.caps, index?.fx?.USDTWD);
+    for (const s of tickers) out[s] = capFor(s, loaded?.info[s] ?? null, settings.caps, index?.fx?.USDTWD, settings.capSource);
     return out;
-  }, [tickers, loaded, settings.caps, index?.fx?.USDTWD]);
+  }, [tickers, loaded, settings.caps, settings.capSource, index?.fx?.USDTWD]);
 
   const capNumbers = useMemo(() => Object.fromEntries(Object.entries(caps).map(([k, v]) => [k, v.cap])), [caps]);
   const result = useMemo(() => {
-    if (!risk || !loaded || loaded.key !== key || loaded.series.length < 2) return null;
+    if (!risk || !loaded || loaded.series.length < 2) return null;
     return runAllocation({
       series: loaded.series,
       caps: capNumbers,
@@ -95,7 +95,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
       rf,
       days: settings.years * 252,
     });
-  }, [risk?.lambda, loaded, key, capNumbers, safeViews, rf, settings.years]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [risk?.lambda, loaded, capNumbers, safeViews, rf, settings.years]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const candidates = useMemo(() => (result ? { bl: result.wBl, mvo: result.wMvo, market: result.wMkt } : null), [result]);
   const addable = (index?.tickers ?? []).filter((x) => !tickers.includes(x.symbol));
@@ -201,7 +201,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
             <div className="field alloc-years">
               <span>{t("估計期（用最近幾年的日報酬估計報酬與風險）")}</span>
               <div className="segmented" role="radiogroup" aria-label={t("估計期")}>
-                {([3, 5] as const).map((y) => (
+                {([3, 5, 10] as const).map((y) => (
                   <button
                     key={y}
                     type="button"
@@ -215,7 +215,28 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                 ))}
               </div>
             </div>
-            <p className="hint">{t("原本 10 檔的市值權重用 {0} 的市值／ETF 規模（和原本的版本一致）；加入的個股用基本面資料的市值。", [MARKET_CAP_DATE])}</p>
+            <div className="field alloc-years">
+              <span>{t("市值權重的來源")}</span>
+              <div className="segmented" role="radiogroup" aria-label={t("市值權重的來源")}>
+                {(
+                  [
+                    ["latest", t("最新市值")],
+                    ["2023", t("{0} 固定值", [MARKET_CAP_DATE])],
+                  ] as const
+                ).map(([k, label]) => (
+                  <button key={k} type="button" role="radio" aria-checked={settings.capSource === k} className={settings.capSource === k ? "active" : ""} onClick={() => setSettings({ ...settings, capSource: k })}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="hint">
+              {settings.capSource === "latest"
+                ? t("市值權重用最新資料：個股用市值、ETF 用資產規模（每天更新；抓不到的原本 10 檔用 {0} 的值）。注意：用「現在」的市值回頭看過去，是一種前視偏誤，樣本外驗證會用到。", [MARKET_CAP_DATE])
+                : t("原本 10 檔的市值權重用 {0} 的市值／ETF 規模（和原本的版本一致）；加入的個股用基本面資料的市值。", [MARKET_CAP_DATE])}
+              {settings.years === 10 && " " + t("近 10 年：用約 10 年的每日收盤價（只有資產配置用，看盤頁仍是 5 年）。")}
+            </p>
+            {loaded?.shortHistory.length ? <p className="warn-text small">{t("這些資產沒有 10 年資料（上市較晚或資料還沒更新），用現有的日線：{0}；所有資產對齊到共同的日期，估計期可能比 10 年短。", [loaded.shortHistory.join("、")])}</p> : null}
             {loaded?.failed.length ? <p className="warn-text small">{t("讀不到這些資產的價格，先略過：{0}", [loaded.failed.join("、")])}</p> : null}
           </section>
 
@@ -227,7 +248,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
             </h2>
             {!risk ? (
               <p className="muted">{t("先完成 ① 風險屬性問卷。")}</p>
-            ) : !loaded || loaded.key !== key ? (
+            ) : !loaded ? (
               <p className="muted empty">{t("載入中…")}</p>
             ) : !result ? (
               <p className="muted">{t("價格資料不足，無法計算。")}</p>

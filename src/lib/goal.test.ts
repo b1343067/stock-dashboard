@@ -3,7 +3,7 @@
 // 波動 = 0 時沒有隨機性，可以和 Python 結果精確比對。
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { assumptions, monteCarloGoal, normals, percentile, rng } from "./goal";
+import { assumptions, monteCarloGoal, normals, percentile, rng, fxStats } from "./goal";
 
 interface McRef {
   prob: number;
@@ -103,5 +103,48 @@ describe("其他", () => {
     expect(a.historical.mu).toBeCloseTo(0.075, 12);
     expect(a.bl.mu).toBeCloseTo(0.065, 12);
     expect(a.historical.sigma).toBeCloseTo(Math.sqrt(0.0125), 12);
+  });
+});
+
+describe("匯率與通膨", () => {
+  const base = { initial: 500000, monthly: 20000, target: 1900000, years: 5, mu: 0.08, sigma: 0.15, feePerMonth: 95, fxCost: 0.001 };
+  it("都關掉 → 和原本完全一樣（亂數序列不變）", () => {
+    const a = monteCarloGoal(base);
+    const b = monteCarloGoal({ ...base, fxMu: 0, fxSigma: 0, fxRho: 0.3, inflation: 0 });
+    expect(b.prob).toBe(a.prob);
+    expect(b.p50).toEqual(a.p50);
+    expect(b.required).toEqual(a.required);
+  });
+  it("加上匯率波動 → 結果更分散（10～90 百分位變寬）", () => {
+    const a = monteCarloGoal(base);
+    const b = monteCarloGoal({ ...base, fxSigma: 0.06 });
+    expect(b.p90[60] - b.p10[60]).toBeGreaterThan(a.p90[60] - a.p10[60]);
+  });
+  it("台幣升值（美元每年貶 3%）→ 達成機率下降", () => {
+    expect(monteCarloGoal({ ...base, fxMu: -0.03 }).prob).toBeLessThan(monteCarloGoal(base).prob);
+  });
+  it("通膨 2%：σ = 0 時和公式一致；機率下降、所需投入增加、本金換成今天的購買力", () => {
+    const det = { ...base, sigma: 0, mu: 0.06, fxCost: 0, feePerMonth: 0 };
+    const r = monteCarloGoal({ ...det, inflation: 0.02 });
+    // 名目終值 ÷ 1.02^5
+    const g = Math.log1p(0.06) / 12;
+    let V = det.initial;
+    for (let k = 0; k < 60; k++) V = (V + det.monthly) * Math.exp(g);
+    expect(r.p50[60]).toBeCloseTo(V / 1.02 ** 5, 4);
+    const r0 = monteCarloGoal(base);
+    const r2 = monteCarloGoal({ ...base, inflation: 0.02 });
+    expect(r2.prob).toBeLessThan(r0.prob);
+    expect(r2.required[50]).toBeGreaterThan(r0.required[50]);
+    expect(r2.principal[60]).toBeLessThan(r0.principal[60]);
+    expect(r0.principal[60]).toBe(base.initial + base.monthly * 60);
+  });
+  it("fxStats：從歷史估計匯率波動與相關", () => {
+    const dates = Array.from({ length: 300 }, (_, i) => `d${String(i).padStart(3, "0")}`);
+    const close = dates.map((_, i) => 30 * Math.exp(0.004 * Math.sin(i * 1.7)));
+    const port = dates.slice(1).map((_, i) => Math.log(close[i + 1] / close[i]) * 2); // 和匯率完全正相關
+    const st = fxStats({ time: dates, close }, dates, port)!;
+    expect(st.rho).toBeCloseTo(1, 9);
+    expect(st.sigma).toBeGreaterThan(0);
+    expect(fxStats({ time: dates.slice(0, 10), close: close.slice(0, 10) }, dates, port)).toBeNull();
   });
 });

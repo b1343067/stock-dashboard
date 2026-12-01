@@ -3,13 +3,14 @@
 // 預期報酬與波動用目標配置算（BL 後驗／市場均衡／歷史平均／自己輸入）。設定只存在 localStorage。
 
 import { splitsOf } from "../../lib/corporateActions";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { loadFxHistory } from "../../lib/data";
 import { KEY_GOAL, KEY_REBALANCE, KEY_SETTINGS, KEY_VIEWS, sanitizeGoal, sanitizeSettings, type GoalAssumption, type GoalSettings, type TargetAllocation } from "../../lib/allocationStore";
-import { assumptions, monteCarloGoal } from "../../lib/goal";
+import { assumptions, fxStats, monteCarloGoal } from "../../lib/goal";
 import { t } from "../../lib/i18n";
 import { loadHoldings } from "../../lib/portfolioStore";
 import { sanitizeRebalanceSettings } from "../../lib/rebalance";
-import { capFor, runAllocation, sanitizeViews } from "../../lib/robo";
+import { alignCloses, capFor, runAllocation, sanitizeViews } from "../../lib/robo";
 import { ALLOCATION_HREF } from "../../lib/route";
 import { readStorage, writeStorage } from "../../lib/storage";
 import type { IndexData } from "../../lib/types";
@@ -50,22 +51,62 @@ export default function GoalView({ index, target }: Props) {
 
   // 目標配置的預期報酬與波動（用和配置頁同樣的估計期、觀點、市值）
   const syms = useMemo(() => (target ? Object.keys(target.weights) : []), [target]);
-  const prices = useUsdPrices(syms, index?.fx?.USDTWD);
+  const prices = useUsdPrices(syms, index?.fx?.USDTWD, allocSettings.years === 10);
   const rf = typeof index?.riskFree === "number" ? index.riskFree : 0.02;
   const est = useMemo(() => {
     if (!prices || !target || prices.series.length !== syms.length) return null;
-    const caps = Object.fromEntries(syms.map((s) => [s, capFor(s, prices.info[s] ?? null, allocSettings.caps, usdTwd).cap]));
+    const caps = Object.fromEntries(syms.map((s) => [s, capFor(s, prices.info[s] ?? null, allocSettings.caps, usdTwd, allocSettings.capSource).cap]));
     const views = sanitizeViews(readStorage<unknown>(KEY_VIEWS, null) ?? undefined, syms);
     const r = runAllocation({ series: prices.series, caps, views, lambda: 5, rf, days: allocSettings.years * 252 });
     if (!r) return null;
     const w = r.tickers.map((s) => target.weights[s] ?? 0);
     return assumptions(w, { annRet: r.annRet, annCov: r.annCov, pi: r.bl.pi, muBl: r.bl.muBl, covBl: r.bl.covBl }, rf);
   }, [prices, target, syms, allocSettings, usdTwd, rf]);
+  // 匯率：配置的報酬是美元計，台幣投資人還要承擔美元兌台幣的變動；用歷史匯率估計波動與相關係數
+  const [fxHist, setFxHist] = useState<{ time: string[]; close: number[] } | null | undefined>(undefined);
+  useEffect(() => {
+    let cancelled = false;
+    loadFxHistory()
+      .then((f) => !cancelled && setFxHist(f?.USDTWD ?? null))
+      .catch(() => !cancelled && setFxHist(null));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const fxEst = useMemo(() => {
+    if (!fxHist) return null;
+    if (!prices || !target || prices.series.length !== syms.length) {
+      // 沒有目標配置（自己輸入假設）：只估計匯率波動，相關係數當作 0
+      const n = Math.min(fxHist.time.length, allocSettings.years * 252);
+      const dates = fxHist.time.slice(-n);
+      return fxStats(fxHist, dates, new Array(dates.length).fill(0));
+    }
+    const { dates, closes } = alignCloses(prices.series, allocSettings.years * 252);
+    const w = prices.series.map((s) => target.weights[s.symbol] ?? 0);
+    const port = dates.slice(1).map((_, i) => closes.reduce((a, c, j) => a + w[j] * (c[i + 1] / c[i] - 1), 0));
+    return fxStats(fxHist, dates, port);
+  }, [fxHist, prices, target, syms, allocSettings.years]);
   const ms = g.assumption === "manual" ? { mu: g.muPct / 100, sigma: g.sigmaPct / 100 } : (est?.[g.assumption] ?? null);
 
   const res = useMemo(
-    () => (ms ? monteCarloGoal({ initial, monthly, target: g.target, years: g.years, mu: ms.mu, sigma: ms.sigma, feePerMonth: fee, fxCost: g.fxCostPct / 100 }) : null),
-    [ms?.mu, ms?.sigma, initial, monthly, g.target, g.years, fee, g.fxCostPct], // eslint-disable-line react-hooks/exhaustive-deps
+    () =>
+      ms
+        ? monteCarloGoal({
+            initial,
+            monthly,
+            target: g.target,
+            years: g.years,
+            mu: ms.mu,
+            sigma: ms.sigma,
+            feePerMonth: fee,
+            fxCost: g.fxCostPct / 100,
+            inflation: g.inflationPct / 100,
+            fxMu: g.fxRisk ? g.fxMuPct / 100 : 0,
+            fxSigma: g.fxRisk ? (fxEst?.sigma ?? 0) : 0,
+            fxRho: g.fxRisk ? (fxEst?.rho ?? 0) : 0,
+          })
+        : null,
+    [ms?.mu, ms?.sigma, initial, monthly, g.target, g.years, fee, g.fxCostPct, g.inflationPct, g.fxRisk, g.fxMuPct, fxEst], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   const numInput = (label: string, value: number | null, placeholder: number, onChange: (v: number | null) => void, step = "1000") => (
@@ -123,6 +164,40 @@ export default function GoalView({ index, target }: Props) {
             {t("還沒有目標配置，無法用配置算預期報酬。")} <a href={ALLOCATION_HREF}>{t("去設定目標配置")}</a> {t("或改成「自己輸入」。")}
           </p>
         )}
+        <details className="alloc-details" open>
+          <summary>{t("通膨與匯率")}</summary>
+          <div className="form-grid reb-inputs">
+            {numInput(t("通膨（每年 %，0 = 不考慮）"), g.inflationPct, 2, (v) => setG({ ...g, inflationPct: v ?? 0 }), "0.5")}
+            <label className="field">
+              <span>{t("美元兌台幣每年變動（%，負 = 台幣升值）")}</span>
+              <input
+                className="text-input num"
+                type="number"
+                inputMode="decimal"
+                min="-20"
+                max="20"
+                step="0.5"
+                disabled={!g.fxRisk}
+                value={g.fxMuPct}
+                onChange={(e) => setG({ ...g, fxMuPct: Math.min(20, Math.max(-20, Number(e.target.value) || 0)) })}
+              />
+            </label>
+          </div>
+          <label className="check">
+            <input type="checkbox" checked={g.fxRisk} onChange={(e) => setG({ ...g, fxRisk: e.target.checked })} />
+            <span>{t("計入匯率風險")}</span>
+          </label>
+          <p className="hint">
+            {t("目標金額當作「今天的錢」，圖表與機率都換成今天的購買力（通膨越高，要存的名目金額越多）。")}{" "}
+            {g.fxRisk
+              ? fxEst
+                ? t("匯率：用近 {0} 個交易日的歷史，美元兌台幣年化波動 {1}%、和組合美元報酬的相關係數 {2}（相關為負代表美股跌時台幣常貶值，有部分抵銷效果）。", [fxEst.n, (fxEst.sigma * 100).toFixed(1), fxEst.rho.toFixed(2)])
+                : fxHist === undefined
+                  ? t("匯率歷史載入中…")
+                  : t("沒有匯率歷史資料，暫時不計入匯率波動。")
+              : t("未計入匯率：等於假設匯率永遠不變。")}
+          </p>
+        </details>
         <details className="alloc-details">
           <summary>{t("成本")}</summary>
           <div className="form-grid reb-inputs">
@@ -153,6 +228,7 @@ export default function GoalView({ index, target }: Props) {
                 <b className="num">{twd(res.principal[res.months])}</b>
               </div>
             </div>
+            {g.inflationPct > 0 && <p className="muted small">{t("以下金額都是今天的購買力（通膨每年 {0}%）；名目上 {1} 年後要存到 {2}。", [g.inflationPct, g.years, twd(g.target * (1 + g.inflationPct / 100) ** g.years)])}</p>}
             <GoalChart p10={res.p10} p50={res.p50} p90={res.p90} principal={res.principal} target={g.target} />
             <h3 className="alloc-sub">{t("每月需要投入多少")}</h3>
             <div className="alloc-scroll">

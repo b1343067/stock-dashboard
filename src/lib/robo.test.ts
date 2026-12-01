@@ -160,6 +160,15 @@ describe("capFor（市值權重用的市值）", () => {
     expect(capFor("2330.TW", { marketCap: 32e12, quoteType: "EQUITY", currency: "TWD" }, {}, 32).cap).toBeCloseTo(1000, 9);
     expect(capFor("SMH", { marketCap: null, quoteType: "ETF" }, {})).toEqual({ cap: 50, source: "missing" });
   });
+  it("最新市值：個股用市值、ETF 用資產規模；原本 10 檔抓不到才用 2023 常數", () => {
+    expect(capFor("NVDA", { marketCap: 4e12, quoteType: "EQUITY" }, {}, 32, "latest")).toEqual({ cap: 4000, source: "marketCap" });
+    expect(capFor("VOO", { marketCap: null, quoteType: "ETF", totalAssets: 1.7e12 }, {}, 32, "latest")).toEqual({ cap: 1700, source: "totalAssets" });
+    expect(capFor("VOO", null, {}, 32, "latest")).toEqual({ cap: 370, source: "default" });
+    expect(capFor("0050.TW", { quoteType: "ETF", totalAssets: 3.2e12, currency: "TWD" }, {}, 32, "latest").cap).toBeCloseTo(100, 9);
+    expect(capFor("SMH", { quoteType: "ETF", totalAssets: 3e10 }, { SMH: 5 }, 32, "latest")).toEqual({ cap: 5, source: "user" });
+    // 2023（比對用）：ETF 資產規模不用，維持原本行為
+    expect(capFor("SMH", { quoteType: "ETF", totalAssets: 3e10 }, {})).toEqual({ cap: 50, source: "missing" });
+  });
 });
 
 describe("白話重點有英文", () => {
