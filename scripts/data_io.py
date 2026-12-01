@@ -101,6 +101,14 @@ def long_path(symbol: str) -> Path:
     return DATA_DIR / "long" / f"{symbol}.json"
 
 
+def recent_splits(payload: dict, years: int = 3) -> list:
+    """個股檔 events 裡最近幾年的分割（沒有 events 的舊檔 → 空）"""
+    splits = ((payload.get("events") or {}).get("splits")) or []
+    last = payload.get("lastDate") or ""
+    cutoff = f"{int(last[:4]) - years}{last[4:]}" if len(last) == 10 else ""
+    return [s for s in splits if s.get("date", "") >= cutoff]
+
+
 def ticker_path(symbol: str) -> Path:
     """每檔股票一個檔案，例如 public/data/BRK-B.json、public/data/0050.TW.json"""
     return DATA_DIR / f"{symbol}.json"
@@ -149,6 +157,8 @@ def rebuild_index(watchlist: dict, fx: dict, risk_free: float | None = None, gen
             "sample": bool(payload.get("sample", False)),
             # 最近 30 天收盤價：側邊欄的迷你走勢線用（每檔約 200 bytes，首頁不用另外下載各股檔案）
             "spark": payload["daily"]["close"][-SPARK_DAYS:],
+            # 近 3 年的股票分割：投資組合頁提醒調整股數、交易紀錄自動調整（不用另外下載個股檔案）
+            **({"splits": recent} if (recent := recent_splits(payload)) else {}),
         })
 
     index = {

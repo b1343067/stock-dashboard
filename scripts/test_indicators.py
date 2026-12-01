@@ -185,6 +185,10 @@ def main() -> None:
     assert lc["time"][0] == "2024-06-07" and lc["close"] == [10.0, 11.0, 1.2, 1.3], "長期收盤價"
     assert clean_info({"totalAssets": 5.6e11, "quoteType": "ETF"})["totalAssets"] == 560000000000, "ETF 資產規模"
 
+    from data_io import recent_splits
+    assert recent_splits({"lastDate": "2026-12-01", "events": {"splits": [{"date": "2020-08-31", "ratio": 4}, {"date": "2024-06-10", "ratio": 10}]}}) == [{"date": "2024-06-10", "ratio": 10}], "近 3 年的分割"
+    assert recent_splits({"lastDate": "2026-12-01"}) == [], "舊檔沒有 events"
+
     print(f"全部通過（RSI 與參考實作最大差異 {diff:.6f}）")
 
 

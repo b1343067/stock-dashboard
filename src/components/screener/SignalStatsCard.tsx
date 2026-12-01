@@ -70,6 +70,11 @@ export default function SignalStatsCard({ redUp }: { redUp: boolean }) {
                         <b>{t(r.name)}</b>
                         <span className="muted small">{t("出現 {0} 次（{1} 檔）", [r.events, r.symbols])}</span>
                         <span className={`sst-verdict sst-${v}`}>{t(verdictText(r, v))}</span>
+                        {r.test && (
+                          <span className="muted small num" title={t("Welch t 檢定（20 天報酬和平常比），再用 Benjamini–Hochberg 校正一次檢定很多條規則的問題")}>
+                            {t("校正後 p = {0}（{1}）", [r.test.pAdj < 0.001 ? "<0.001" : r.test.pAdj.toFixed(3), t(r.test.significant ? "統計上有差" : "可能只是運氣")])}
+                          </span>
+                        )}
                       </span>
                       <Cell label="5 天後" h={r.h5} redUp={redUp} />
                       <Cell label="20 天後" h={r.h20} redUp={redUp} />
@@ -87,6 +92,7 @@ export default function SignalStatsCard({ redUp }: { redUp: boolean }) {
           </p>
           <p className="hint">
             {t("限制：觀察清單是現在挑的股票（整體偏強），所以要和「平常」比；大盤急跌時很多檔同一天出現訊號，彼此不是獨立的樣本。過去的統計不代表未來，也不是買賣建議。")}
+            {data.tested ? " " + t("多重試驗：這裡一次檢定了 {0} 條規則，只看「最好的那條」很容易被運氣騙，所以 p 值用 Benjamini–Hochberg 校正；樣本彼此重疊，p 值仍然偏樂觀。", [data.tested]) : ""}
             {data.skipped.length > 0 && " " + t("週線、月線、基本面條件無法回測，略過：{0}。", [data.skipped.map((s) => t(s)).join("、")])}
           </p>
         </>

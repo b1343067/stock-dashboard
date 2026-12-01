@@ -7,6 +7,7 @@ import { KEY_REBALANCE, KEY_HISTORY, type TargetAllocation } from "../../lib/all
 import { fmtPct } from "../../lib/format";
 import { t } from "../../lib/i18n";
 import { newHoldingId } from "../../lib/portfolio";
+import { splitsOf } from "../../lib/corporateActions";
 import { KEY_HOLDINGS, KEY_TX, loadHoldings, loadMode, loadStoredHoldings, loadTransactions } from "../../lib/portfolioStore";
 import {
   adviseRebalance,
@@ -60,7 +61,7 @@ function usePersisted<T>(key: string, sanitize: (raw: unknown) => T) {
 export default function RebalanceView({ index, target, years }: Props) {
   const [s, setS] = usePersisted<RebalanceSettings>(KEY_REBALANCE, sanitizeRebalanceSettings);
   const [history, setHistory] = usePersisted<RebalanceRecord[]>(KEY_HISTORY, sanitizeHistory);
-  const [held, setHeld] = useState(loadHoldings);
+  const [held, setHeld] = useState(() => loadHoldings(splitsOf(index)));
   const [applyToPortfolio, setApplyToPortfolio] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
 
@@ -176,7 +177,7 @@ export default function RebalanceView({ index, target, years }: Props) {
     if (applyToPortfolio && !held.isSample) {
       if (loadMode() === "transactions") writeStorage(KEY_TX, [...loadTransactions(), ...tradesToTransactions(plan.trades, date, currencyOf, usdTwd, newTxId)]);
       else writeStorage(KEY_HOLDINGS, applyTradesToHoldings(loadStoredHoldings().holdings, plan.trades, currencyOf, usdTwd, newHoldingId));
-      setHeld(loadHoldings());
+      setHeld(loadHoldings(splitsOf(index)));
     }
     setSaved(date);
   };

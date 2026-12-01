@@ -5,12 +5,16 @@ import { useMemo, useState } from "react";
 import TransactionForm from "./TransactionForm";
 import { fmtMoney, fmtPct, fmtSignedMoney, pnlClass } from "../../lib/format";
 import { fromUsd, type PortfolioSettings, type Quote } from "../../lib/portfolio";
+import { adjustForSplits } from "../../lib/corporateActions";
+import type { CorporateEvents } from "../../lib/types";
 import { TX_LABEL, buildLedger, positionStats, totals, type Transaction } from "../../lib/transactions";
 import { t, locale } from "../../lib/i18n";
 import { JOURNAL_HREF } from "../../lib/route";
 
 interface Props {
   transactions: Transaction[];
+  /** 股票分割（index.json），計算前調整分割日之前的交易 */
+  splits?: Record<string, CorporateEvents["splits"]>;
   onAdd: (t: Transaction) => void;
   onDelete: (id: string) => void;
   onLoadSample: () => void;
@@ -26,10 +30,12 @@ interface Props {
 }
 
 export default function TransactionsPanel(props: Props) {
-  const { transactions: txs, quotes, fx, fxHistory, settings, redUp, priceDate } = props;
+  const { transactions: raw, quotes, fx, fxHistory, settings, redUp, priceDate } = props;
   const [adding, setAdding] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
+  // 分割前的交易依分割調整（只拿來計算；清單仍顯示原始紀錄）
+  const txs = useMemo(() => adjustForSplits(raw, props.splits ?? {}).tx, [raw, props.splits]);
   const currencyOf = (s: string) => quotes[s]?.currency ?? (/\.TWO?$/.test(s) ? "TWD" : "USD");
   const ledger = useMemo(() => buildLedger(txs, currencyOf), [txs, quotes]); // eslint 沒裝；currencyOf 只依賴 quotes
   const prices = useMemo(() => Object.fromEntries(Object.entries(quotes).map(([k, q]) => [k, q.price])), [quotes]);
@@ -39,7 +45,7 @@ export default function TransactionsPanel(props: Props) {
   const ccy = settings.displayCurrency;
   const show = (usd: number) => fromUsd(usd, ccy, fx);
   // 交易清單：新的在上面
-  const sorted = useMemo(() => [...txs].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)), [txs]);
+  const sorted = useMemo(() => [...raw].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)), [raw]);
   const visible = showAll ? sorted : sorted.slice(0, 15);
 
   return (
@@ -66,7 +72,7 @@ export default function TransactionsPanel(props: Props) {
         />
       )}
 
-      {txs.length === 0 ? (
+      {raw.length === 0 ? (
         <div className="empty tx-empty">
           <p className="muted">{t("還沒有交易紀錄。輸入每一筆買進、賣出、股利，就能算出已實現損益與真正的年化報酬（XIRR）。")}</p>
           <button type="button" className="btn-ghost" onClick={props.onLoadSample}>
@@ -135,7 +141,7 @@ export default function TransactionsPanel(props: Props) {
             </table>
           </div>
 
-          <h4 className="sub-title">{t("交易清單（{0} 筆）", [txs.length])}</h4>
+          <h4 className="sub-title">{t("交易清單（{0} 筆）", [raw.length])}</h4>
           <div className="table-scroll">
             <table className="data-table tx-list">
               <thead>

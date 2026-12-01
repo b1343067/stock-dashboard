@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KEY_JOURNAL } from "../../lib/allocationStore";
 import { loadFxHistory, loadTicker } from "../../lib/data";
+import { adjustForSplits, priceOnlyCloses, splitsOf } from "../../lib/corporateActions";
 import { fmtPct, pnlClass } from "../../lib/format";
 import { t } from "../../lib/i18n";
 import { analyzeJournal, asOf, fromTransactions, journalStats, parseJournalCsv, type ClosedTrade } from "../../lib/journal";
@@ -55,7 +56,9 @@ export default function JournalView({ index, redUp }: { index: IndexData | null;
   useEffect(() => {
     let cancelled = false;
     void loadTicker("VOO").then(
-      (d) => !cancelled && setVoo({ time: d.daily.time, close: d.daily.close as number[] }),
+      // 口徑一致：每筆交易的報酬是「價格報酬」（不含股利），VOO 也要用不含股利的價格比，
+      // 否則 VOO 多算了約 1.3%／年的股利，會讓每筆交易看起來比較差（priceOnlyCloses 把還原價格推回實際價格）
+      (d) => !cancelled && setVoo({ time: d.daily.time, close: priceOnlyCloses(d.daily.time, d.daily.close, d.events?.dividends ?? []) as number[] }),
       () => undefined,
     );
     void loadFxHistory().then((f) => !cancelled && setFx(f?.USDTWD ?? null));
@@ -64,7 +67,7 @@ export default function JournalView({ index, redUp }: { index: IndexData | null;
     };
   }, []);
 
-  const parsed = useMemo(() => (source === "site" ? { rows: fromTransactions(tx), error: null } : csv ? parseJournalCsv(csv) : { rows: [], error: null }), [source, tx, csv]);
+  const parsed = useMemo(() => (source === "site" ? { rows: fromTransactions(adjustForSplits(tx, splitsOf(index)).tx), error: null } : csv ? parseJournalCsv(csv) : { rows: [], error: null }), [source, tx, csv, index]);
   const result = useMemo(() => analyzeJournal(parsed.rows), [parsed]);
   const usdTwd = index?.fx?.USDTWD ?? 32;
   const isTw = (s: string) => /\.TWO?$/.test(s);
@@ -195,7 +198,7 @@ export default function JournalView({ index, redUp }: { index: IndexData | null;
                 </tbody>
               </table>
             </div>
-            <p className="hint">{t("成本含買進手續費、賣價已扣賣出手續費（原幣）；合計換成美元（台股用賣出當天的匯率）。同期 VOO：買進到賣出期間持有 VOO 的報酬，資料只有近 5 年，更早的交易不比較。")}</p>
+            <p className="hint">{t("成本含買進手續費、賣價已扣賣出手續費（原幣）；合計換成美元（台股用賣出當天的匯率）。同期 VOO：買進到賣出期間持有 VOO 的價格報酬（和每筆交易一樣不含股利；舊資料沒有股利紀錄時用還原價格），資料只有近 5 年，更早的交易不比較。")}</p>
             {Object.keys(result.open).length > 0 && (
               <p className="small">
                 {t("還沒賣掉：{0}", [

@@ -37,6 +37,22 @@ export interface HorizonStat {
   /** 平均報酬 %、上漲機率 % */
   avg: number | null;
   win: number | null;
+  /** 標準差 %（多重檢定用；舊檔沒有） */
+  sd?: number | null;
+}
+
+/**
+ * 和「平常」比的統計檢定（20 天）：Welch t 檢定 → 雙尾 p 值（樣本大，用常態近似），
+ * 再用 Benjamini–Hochberg 校正「一次檢定很多條規則」的問題（多重試驗：測 13 條，總會有幾條看起來很好）。
+ * ⚠️ 同一段大跌時很多檔一起出現訊號、20 天報酬互相重疊，樣本不獨立 → 這裡的 p 值偏樂觀，只能當參考。
+ */
+export interface RuleTest {
+  t: number;
+  p: number;
+  /** BH 校正後的 p 值 */
+  pAdj: number;
+  /** 校正後 < 0.05 */
+  significant: boolean;
 }
 
 export interface RuleStat {
@@ -50,6 +66,8 @@ export interface RuleStat {
   h20: HorizonStat;
   /** 最近一次出現的日期 */
   lastDate: string | null;
+  /** 20 天報酬和平常比的檢定（舊檔沒有） */
+  test?: RuleTest;
 }
 
 export interface SignalStatsFile {
@@ -62,6 +80,8 @@ export interface SignalStatsFile {
   rules: RuleStat[];
   /** 無法回測的規則（有週線／月線／基本面條件） */
   skipped: string[];
+  /** 一共檢定了幾條規則（多重試驗：要知道「最好的那條」是從幾條裡挑出來的） */
+  tested?: number;
 }
 
 /** 完整日線（個股檔的 daily，欄位導向） */
@@ -117,9 +137,42 @@ export function forwardReturn(close: number[], t: number, h: number): number | n
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 function summarize(values: number[]): HorizonStat {
-  if (values.length === 0) return { n: 0, avg: null, win: null };
+  if (values.length === 0) return { n: 0, avg: null, win: null, sd: null };
   const sum = values.reduce((a, b) => a + b, 0);
-  return { n: values.length, avg: r2(sum / values.length), win: r2((values.filter((v) => v > 0).length / values.length) * 100) };
+  const mean = sum / values.length;
+  const sd = values.length > 1 ? Math.sqrt(values.reduce((a, b) => a + (b - mean) ** 2, 0) / (values.length - 1)) : null;
+  return { n: values.length, avg: r2(mean), win: r2((values.filter((v) => v > 0).length / values.length) * 100), sd: sd === null ? null : r2(sd) };
+}
+
+/** 標準常態累積分配（Abramowitz–Stegun 7.1.26 近似，誤差 < 1.5e-7） */
+export function normCdf(x: number): number {
+  const z = Math.abs(x) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * z);
+  const erf = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+  return x >= 0 ? 0.5 * (1 + erf) : 0.5 * (1 - erf);
+}
+
+/** Welch t 檢定（兩組平均數差），雙尾 p 值用常態近似（兩組樣本都很大）；資料不夠 → null */
+export function welch(a: HorizonStat, b: HorizonStat): { t: number; p: number } | null {
+  if (a.avg === null || b.avg === null || !a.sd || !b.sd || a.n < 2 || b.n < 2) return null;
+  const se = Math.sqrt(a.sd ** 2 / a.n + b.sd ** 2 / b.n);
+  if (!(se > 0)) return null;
+  const t = (a.avg - b.avg) / se;
+  return { t, p: 2 * (1 - normCdf(Math.abs(t))) };
+}
+
+/** Benjamini–Hochberg：控制「錯誤發現率」的多重檢定校正（比 Bonferroni 寬鬆，但仍會扣掉「測很多次」的運氣） */
+export function benjaminiHochberg(p: number[]): number[] {
+  const m = p.length;
+  const order = p.map((v, i) => [v, i] as const).sort((x, y) => x[0] - y[0]);
+  const adj = new Array(m).fill(1);
+  let min = 1;
+  for (let k = m - 1; k >= 0; k--) {
+    const [v, i] = order[k];
+    min = Math.min(min, (v * m) / (k + 1));
+    adj[i] = Math.min(1, min);
+  }
+  return adj;
 }
 
 /** 判斷從哪一根開始：要有完整的 30 根視窗，而且 200 日線已經有值（否則很多條件一開始都算不出來） */
@@ -174,7 +227,16 @@ export function computeSignalStats(input: { tickers: { symbol: string; category?
     }
     rules.push({ name: rule.name, group: rule.group, events, symbols: syms.size, h5: summarize(r5), h20: summarize(r20), lastDate });
   }
-  return { generatedAt: input.generatedAt, from, to, tickers: usable.length, baseline: { h5: summarize(base5), h20: summarize(base20) }, rules, skipped };
+  const baseline = { h5: summarize(base5), h20: summarize(base20) };
+  // 多重檢定：每條規則和平常比，再一起校正
+  const tests = rules.map((r) => welch(r.h20, baseline.h20));
+  const idx = tests.map((x, i) => (x ? i : -1)).filter((i) => i >= 0);
+  const adj = benjaminiHochberg(idx.map((i) => tests[i]!.p));
+  idx.forEach((i, k) => {
+    const x = tests[i]!;
+    rules[i].test = { t: r2(x.t)!, p: Math.round(x.p * 10000) / 10000, pAdj: Math.round(adj[k] * 10000) / 10000, significant: adj[k] < 0.05 };
+  });
+  return { generatedAt: input.generatedAt, from, to, tickers: usable.length, baseline, rules, skipped, tested: idx.length };
 }
 
 export type Verdict = "few" | "better" | "worse" | "same";

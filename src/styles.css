@@ -1593,3 +1593,8 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
   .office-hud-right { right: 14px; }
   .office-tag i { width: 5px; height: 5px; }
 }
+
+/* 公司行動提醒（股票分割、可能下市／併購） */
+.ca-notice { display: flex; flex-direction: column; gap: 10px; border-left: 4px solid var(--accent); }
+.ca-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; line-height: 1.55; }
+.ca-row > span:first-child { flex: 1 1 320px; min-width: 0; }

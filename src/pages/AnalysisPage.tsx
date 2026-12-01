@@ -29,6 +29,7 @@ import { loadFxHistory, loadTicker } from "../lib/data";
 import { fmtFixed, fmtMoney, fmtPct, pnlClass } from "../lib/format";
 import { computePortfolio, type Quote } from "../lib/portfolio";
 import { loadHoldings, loadSettings } from "../lib/portfolioStore";
+import { splitsOf } from "../lib/corporateActions";
 import { PORTFOLIO_HREF, chartHref } from "../lib/route";
 import { useStoredState } from "../lib/storage";
 import type { IndexData } from "../lib/types";
@@ -100,7 +101,8 @@ function useUsdPrices(symbols: string[], index: IndexData | null) {
 
 export default function AnalysisPage({ index, redUp }: Props) {
   // 持股只在打開頁面時讀一次（在投資組合頁修改後，切回來就會重新讀）
-  const [{ holdings, isSample }] = useState(loadHoldings);
+  // 交易紀錄模式要依股票分割調整（splits 在 index.json 裡）
+  const { holdings, isSample } = useMemo(() => loadHoldings(splitsOf(index)), [index]);
   const [settings] = useState(loadSettings);
 
   const [period, setPeriod] = useStoredState<Period>("analysis:period", "1y");

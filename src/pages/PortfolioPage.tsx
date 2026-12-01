@@ -33,6 +33,8 @@ import type { IndexData } from "../lib/types";
 import { t } from "../lib/i18n";
 import { ALLOCATION_HREF, ANALYSIS_HREF } from "../lib/route";
 import RebalanceAlert from "../components/allocation/RebalanceAlert";
+import CorporateActionsNotice from "../components/portfolio/CorporateActionsNotice";
+import { adjustForSplits, splitsOf } from "../lib/corporateActions";
 
 interface Props {
   index: IndexData | null;
@@ -95,9 +97,12 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
 
   const isTx = mode === "transactions";
   // 交易紀錄模式：股數與平均成本由交易計算；類型與停利停損沿用同代號的持股設定（範例持股不算）
+  // 股票分割：交易紀錄模式下，分割日之前的交易自動調整股數與價格（只算、不改存的紀錄）
+  const splits = useMemo(() => splitsOf(index), [index]);
+  const splitAdjusted = useMemo(() => adjustForSplits(transactions, splits), [transactions, splits]);
   const effectiveHoldings = useMemo(
-    () => (isTx ? positionsToHoldings(buildLedger(transactions).positions, isSample ? [] : holdings) : holdings),
-    [isTx, transactions, holdings, isSample],
+    () => (isTx ? positionsToHoldings(buildLedger(splitAdjusted.tx).positions, isSample ? [] : holdings) : holdings),
+    [isTx, splitAdjusted, holdings, isSample],
   );
 
   // 從 index.json 整理出「代號 → 現價」
@@ -239,6 +244,16 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
         </div>
       )}
 
+      {!isSample || isTx ? (
+        <CorporateActionsNotice
+          holdings={isTx ? null : holdings}
+          held={effectiveHoldings.map((h) => h.symbol)}
+          splits={splits}
+          tickers={index?.tickers ?? []}
+          today={today}
+          onApply={setHoldings}
+        />
+      ) : null}
       {!isSample && <RebalanceAlert holdings={effectiveHoldings} quotes={quotes} usdTwd={fx.USDTWD} />}
 
       <div className="card">
@@ -327,6 +342,13 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
           {summary.missingQuotes > 0 && t(" {0} 檔不在觀察清單、沒有報價，未計入總計。", [summary.missingQuotes])}
           {summary.missingFx && t(" 目前沒有匯率資料，台股未計入總計。")}
         </p>
+        <p className="hint">
+          {/* 報酬口徑：一個價格欄位不等於一種報酬，兩種口徑不能直接比較 */}
+          {isTx
+            ? t("報酬口徑：未實現損益是「價格報酬」（不含股利）；股利另外記在交易紀錄，總損益與 XIRR 有算進去。")
+            : t("報酬口徑：損益是「價格報酬」（現價 − 成本，不含領到的股利）；K 線圖與組合分析用的還原價格是「總報酬」（股利再投入），兩者不能直接比較。")}
+          {isTx && splitAdjusted.adjusted > 0 && " " + t("有 {0} 筆分割前的交易已自動依分割調整股數與價格（原始紀錄不變）。", [splitAdjusted.adjusted])}
+        </p>
       </div>
 
       {(editing === "new" || editingHolding) && (
@@ -371,6 +393,7 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
       {isTx && (
         <TransactionsPanel
           transactions={transactions}
+          splits={splits}
           onAdd={(t) => setTransactions((ts) => [...ts, t])}
           onDelete={(id) => setTransactions((ts) => ts.filter((t) => t.id !== id))}
           onLoadSample={() => setTransactions(sampleTransactions())}

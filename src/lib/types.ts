@@ -93,6 +93,8 @@ export interface TickerSummary {
   sample: boolean;
   /** 最近 30 天收盤價（迷你走勢線）；舊資料可能沒有 */
   spark?: number[];
+  /** 近 3 年的股票分割（scripts/data_io.py 的 recent_splits）；沒有分割就沒有這個欄位 */
+  splits?: { date: string; ratio: number }[];
 }
 
 /** public/data/index.json */

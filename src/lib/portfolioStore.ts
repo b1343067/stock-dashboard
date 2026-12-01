@@ -3,6 +3,8 @@
 
 import { DEFAULT_SETTINGS, sampleHoldings, sanitizeHoldings, sanitizeSettings, type Holding, type PortfolioSettings } from "./portfolio";
 import { readStorage } from "./storage";
+import { adjustForSplits } from "./corporateActions";
+import type { CorporateEvents } from "./types";
 import { buildLedger, positionsToHoldings, sanitizeTransactions, type Transaction } from "./transactions";
 
 export const KEY_HOLDINGS = "portfolio:holdings";
@@ -28,17 +30,20 @@ export function loadStoredHoldings(): { holdings: Holding[]; isSample: boolean }
 }
 export const KEY_SETTINGS = "portfolio:settings";
 export const KEY_SAMPLE = "portfolio:isSample";
+/** 已處理過的股票分割（代號 → 分割日期），避免同一次分割一直提醒 */
+export const KEY_SPLITS_HANDLED = "portfolio:splitsHandled";
 
 /**
  * 目前生效的持股（組合分析頁用）：
  *   持股模式：第一次打開（沒有任何紀錄）→ 範例持股（修正 #6），之後讀使用者存的
  *   交易紀錄模式：由交易紀錄算出股數與平均成本
  */
-export function loadHoldings(): { holdings: Holding[]; isSample: boolean } {
+export function loadHoldings(splits: Record<string, CorporateEvents["splits"]> = {}): { holdings: Holding[]; isSample: boolean } {
   const stored = loadStoredHoldings();
   if (loadMode() === "transactions") {
     const meta = stored.isSample ? [] : stored.holdings;
-    return { holdings: positionsToHoldings(buildLedger(loadTransactions()).positions, meta), isSample: false };
+    // 分割日之前的交易依分割調整股數與價格（corporateActions.ts），才能和現在的價格一起算
+    return { holdings: positionsToHoldings(buildLedger(adjustForSplits(loadTransactions(), splits).tx).positions, meta), isSample: false };
   }
   return stored;
 }

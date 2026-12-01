@@ -2,6 +2,7 @@
 // 起始金額預設用目前的核心持股市值（換成台幣）、每月投入預設用再平衡頁的設定；
 // 預期報酬與波動用目標配置算（BL 後驗／市場均衡／歷史平均／自己輸入）。設定只存在 localStorage。
 
+import { splitsOf } from "../../lib/corporateActions";
 import { useMemo, useState } from "react";
 import { KEY_GOAL, KEY_REBALANCE, KEY_SETTINGS, KEY_VIEWS, sanitizeGoal, sanitizeSettings, type GoalAssumption, type GoalSettings, type TargetAllocation } from "../../lib/allocationStore";
 import { assumptions, monteCarloGoal } from "../../lib/goal";
@@ -36,7 +37,7 @@ export default function GoalView({ index, target }: Props) {
   // 目前的核心持股市值（台幣）：預設的起始金額
   const coreTwd = useMemo(() => {
     const q = new Map((index?.tickers ?? []).map((x) => [x.symbol, x]));
-    return loadHoldings().holdings.reduce((a, h) => {
+    return loadHoldings(splitsOf(index)).holdings.reduce((a, h) => {
       const x = q.get(h.symbol);
       if (h.type !== "core" || !x) return a;
       return a + h.shares * x.lastClose * (x.currency === "TWD" ? 1 : usdTwd);

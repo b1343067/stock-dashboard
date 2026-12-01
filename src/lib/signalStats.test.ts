@@ -86,3 +86,24 @@ describe("signalStats", () => {
     expect(verdictText(rule(3, 100, "bullish"), "better")).toContain("有參考價值");
   });
 });
+
+describe("多重檢定", () => {
+  it("常態累積分配：Φ(0)=0.5、Φ(1.96)≈0.975", async () => {
+    const { normCdf } = await import("./signalStats");
+    expect(normCdf(0)).toBeCloseTo(0.5, 6);
+    expect(normCdf(1.96)).toBeCloseTo(0.975, 3);
+    expect(normCdf(-1.96)).toBeCloseTo(0.025, 3);
+  });
+  it("Benjamini–Hochberg：和 R 的 p.adjust(method='BH') 一致", async () => {
+    const { benjaminiHochberg } = await import("./signalStats");
+    // R: p.adjust(c(0.01,0.04,0.03,0.2), "BH") = 0.04 0.0533 0.0533 0.2
+    const adj = benjaminiHochberg([0.01, 0.04, 0.03, 0.2]);
+    [0.04, 0.0533333, 0.0533333, 0.2].forEach((v, i) => expect(adj[i]).toBeCloseTo(v, 6));
+  });
+  it("Welch t：差距大、樣本多 → p 很小；資料不夠 → null", async () => {
+    const { welch } = await import("./signalStats");
+    const r = welch({ n: 400, avg: 3, win: 60, sd: 8 }, { n: 10000, avg: 1, win: 55, sd: 8 });
+    expect(r!.p).toBeLessThan(0.001);
+    expect(welch({ n: 1, avg: 3, win: 60, sd: null }, { n: 10, avg: 1, win: 55, sd: 8 })).toBeNull();
+  });
+});
