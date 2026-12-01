@@ -30,3 +30,12 @@ describe("allocationStore", () => {
     expect(c.scaled).toEqual({ A: 50, B: 50, C: 0 });
   });
 });
+
+describe("目標試算設定", () => {
+  it("預設值、範圍限制、null = 用目前的持股／每月投入", async () => {
+    const { sanitizeGoal, DEFAULT_GOAL } = await import("./allocationStore");
+    expect(sanitizeGoal(null)).toEqual(DEFAULT_GOAL);
+    const g = sanitizeGoal({ label: "去澳洲", target: 3000000, years: 99, initial: -5, monthly: 20000, assumption: "亂填", sigmaPct: -1 });
+    expect(g).toMatchObject({ label: "去澳洲", years: 40, initial: null, monthly: 20000, assumption: "bl", sigmaPct: 0 });
+  });
+});

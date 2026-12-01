@@ -43,7 +43,7 @@
 
 ### 前端（`src/`）
 - `App.tsx`：外殼（Header 分頁、資料過期／範例資料 banner、Footer），依 `route.page` 以 `React.lazy` 載入 `pages/` 的頁面
-- `lib/route.ts`：hash 路由：空白或 `#/office`（AI 投研辦公室，**預設首頁**，使用者要求）、`#/today`（今日總覽，辦公室的門）、`#/market`（市場總覽）、`#/lab`（ML 實驗室）、`#/代號/週期`（daily|weekly|monthly；`#//daily` = 選第一檔）、`#/screener`、`#/portfolio`、`#/analysis`；`chartHref()` 產生看圖連結（測試在 route.test.ts）
+- `lib/route.ts`：hash 路由：空白或 `#/office`（AI 投研辦公室，**預設首頁**，使用者要求）、`#/today`（今日總覽，辦公室的門）、`#/market`（市場總覽）、`#/lab`（ML 實驗室）、`#/代號/週期`（daily|weekly|monthly；`#//daily` = 選第一檔）、`#/screener`、`#/portfolio`、`#/analysis`、`#/allocation`（資產配置；`/rebalance`、`/goal`、`/journal` 分頁放在 route.symbol）；`chartHref()` 產生看圖連結（測試在 route.test.ts）
 - `lib/types.ts`：**JSON 格式的 TypeScript 定義，改 Python 輸出時必須同步修改**
 - `lib/data.ts`：讀 JSON（帶快取、驗證）：`loadIndex`、`loadTicker`、`loadScreener`、`loadFxHistory`（沒有檔案回傳 null）
 - `lib/freshness.ts`：`checkFreshness()`，最新資料落後 3 個平日以上就在頁首提醒
@@ -76,6 +76,8 @@
 - 交易紀錄（加碼 C）：`lib/transactions.ts`（`buildLedger` 移動平均成本法、`positionsToHoldings`、`xirr` 牛頓＋二分、`positionStats`、`totals` 台股每筆依當天 `fxAt` 匯率換美元、`sanitizeTransactions`、`sampleTransactions`）、`components/portfolio/TransactionsPanel.tsx`／`TransactionForm.tsx`；`portfolioStore.loadHoldings()` 依 `portfolio:mode` 回傳交易計算出的持股（分析頁共用），交易模式下 `portfolio:holdings` 只當「類型／停利停損」設定用（HoldingForm `metaOnly`）
 - 資產配置（`#/allocation`，從 managemoney. 儲存庫的 Flask「智能理財機器人」搬過來，全部在瀏覽器算；入口在投資組合頁「🧭 資產配置」，`navActive` 亮「組合」）：`lib/riskProfile.ts`（KYC 5 題計分 0–2 保守／3–4 穩健／5 激進、`analyzeBehavior` 關鍵字判斷心態（害怕類 → 降成保守）、`PROFILE_LAMBDA` 10／5／2）、`lib/linalg.ts`（反矩陣、Jacobi 特徵值，不加套件）、`lib/robo.ts`（`alignCloses`＝pandas concat→ffill→dropna、`estimate` 年化報酬與樣本共變異數、`MARKET_CAP`（2023 年底，和原版一致）＋`capFor`（加入的個股用基本面市值、ETF 由使用者填）、`blackLitterman`（Π=δΣw_mkt、Ω=(1−c)/c·τPΣPᵀ、δ 2.5、τ 0.05、絕對觀點 Q 要扣 rf）、`meanVarianceOpt`（投影梯度，步長用最大特徵值，和原版同步驟）、`efficientFrontier`（λ 10^2.3→10^-0.7 共 25 點、暖啟動）、`summarize`、`runAllocation`、`allocationInsights`）、`lib/allocationStore.ts`（localStorage 讀回來的 sanitize）、`pages/AllocationPage.tsx`＋`components/allocation/`（RiskForm、ViewsEditor、WeightsBars（市值 s1／MVO s2／BL s3）、AllocFrontier（標籤自動避開重疊；`.alloc-frontier` 限寬 760px，否則 viewBox 放大字會很大）、TargetEditor）。價格用各檔日線（台股用 `convertToUsd` 換美元），估計期近 3／5 年，無風險利率用 index.json 的 riskFree（沒有就 2%）。**和 Python 比對**：`scripts/robo_reference.py <managemoney./api/index.py>` 把 Flask／plotly／yfinance 換成空殼、直接載入原本的程式，用 data 分支最近 500 天價格產生 `src/lib/__fixtures__/robo-reference.json`；`robo.test.ts` 比對估計 1e-12、BL 1e-9（Ω 原版只輸出 6 位小數）、權重 1e-4、前緣 1e-6；`riskProfile.test.ts` 比對 analyze_nlp。蒙地卡羅、rebalance_plan、交易日誌的基準也已產生（第二、三階段用）
 - 再平衡（`#/allocation/rebalance`，資產配置頁的第二個分頁；route.symbol = "rebalance"）：`lib/rebalance.ts`（只算**核心**持股，短線不納入；台股用最新匯率換美元；`tradeFee`：美股 ETF 每筆 3 美元、個股 0.08%、台股 0.1425%×折扣（最低 1 元台幣）＋賣出交易稅 ETF 0.1%／個股 0.3%；`bandOf`／`driftStatus`：絕對 ±5 個百分點或相對 ±25% 任一超過＝偏離、±10＝緊急；`planRebalance`：① 新資金（每月投入＋累積現金）從最低於目標的開始補滿（整股捨去、手續費也從現金付）② 完整模式才在「還有超出區間」時賣出：超出區間的超配先賣回目標，錢不夠再從其他超配的賣（超配最多的先），再買回超出區間的低配 ③ 單筆手續費 > 金額 0.5% 不交易（skipped reason fee，累積到下次）④ `mergeTrades` 同一檔合併；有交易到的資產不列 skipped；`portfolioStats`（現金視為無風險）、`adviseRebalance`（手續費佔總資產 > 0.1% 且波動降低 < 0.25 個百分點 → skip；緊急一定 go）、`nextCheckDate`（每月／每季，月底不跳月）、`sanitizeRebalanceSettings`／`sanitizeHistory`、`applyTradesToHoldings`（平均成本含手續費）／`tradesToTransactions`（原幣）、`currentDrift`、`legacyRebalancePlan`（原本 Python 的方案 A／B，和 fixture 比對；畫面上用方案 A 的筆數與手續費做對照））、`lib/rebalanceBacktest.ts`（`runBacktest`／`compareStrategies`：每月／每季／門檻（每月檢查）／只用新資金，四種的新資金都用同一個「買最低於目標」規則、差別只在何時賣；日曆型把區間設 0 強制調回目標；時間加權報酬、波動、最大回撤、交易次數、手續費、平均最大偏離；`bestValue`：年化差 0.3 個百分點內選交易最少的）。元件 `components/allocation/RebalanceView.tsx`（緊急紅色提醒 `.reb-alert`、偏離表、建議交易、成本效益、「我已照這個建議下單」→ 紀錄＋剩下的現金存成 cashUsd，可勾選寫回持股／交易紀錄（範例持股不行））、`RebalanceSettingsForm`、`HistoryCard`、`BacktestCard`（展開才算）、`useUsdPrices`（配置與再平衡共用的價格讀取）、`RebalanceAlert`（投資組合頁：非範例持股且超過緊急門檻才出現）。買賣標籤不用紅綠（避免和漲跌色混淆）
+- 目標試算（`#/allocation/goal`）：`lib/goal.ts`（`monteCarloGoal`：和原本 monte_carlo_goal 同公式，月對數報酬 N((ln(1+μ)−σ²/2)/12, σ²/12)、5,000 次、FV 對每月投入線性 → 反推 50／75／90% 所需月投入；亂數 `rng`（mulberry32）＋`normals`（Box–Muller）固定種子 7；`percentile` 同 numpy 線性內插；`assumptions` 目標配置的 BL 後驗／市場均衡／歷史三種 μ、σ）。`goal.test.ts`：σ = 0 和 Python 精確一致（1e-9），一般情況機率差 < 2 個百分點、所需月投入與百分位終值差 < 3%（實際 0.46 個百分點、0.1～0.5%）。元件 `GoalView`（起始金額預設＝核心持股市值換台幣、每月投入預設＝再平衡頁設定、手續費預設＝美股 ETF 一筆×匯率）、`GoalChart`（10～90 百分位帶＋中位數＋本金虛線＋目標線，十字線讀數；`fmtTwdShort` 中文萬／億、英文 K／M）
+- 交易日誌（`#/allocation/journal`；投資組合頁交易紀錄區有「📒 交易日誌分析」連結）：`lib/journal.ts`（`analyzeJournal` 先進先出配對＝原本 analyze_journal，警告文字和 Python 逐字相同（畫面用 `localizeMsg` 拆參數翻譯）；`fromTransactions` 網站交易紀錄（股利略過）；`parseJournalCsv` 原本的 CSV 格式；`asOf`＝pandas asof；`journalStats` 勝率、平均獲利／虧損、獲利因子、持有天數、合計（可傳 toUsd：台股用賣出日匯率）、跑贏同期 VOO 比例）。和網站交易紀錄的「移動平均成本」已實現損益不同，畫面有說明
 - 組合分析：`lib/analytics.ts`（`convertToUsd`、`alignSeries`、`analyze`、`maxSharpe`、`buyAndHold`、`backtestStats`）、`pages/AnalysisPage.tsx`、`components/analysis/`
 - 趨勢外推：`lib/trend.ts`（線性回歸、`nextTradingDays`、`backtestAccuracy`）。**`NYSE_HOLIDAYS` 寫死到 2027 年，每年要補下一年**
 
@@ -102,6 +104,7 @@
 - 介面：`lang`（zh｜en）、`overlays`（含 ma10/20/50/200、bb、macd、rsi）、`showTrend`、`redUp`、`theme`、`watchlist:collapsed`、`market:period`
 - 畫圖：`drawings:<代號>:<daily|weekly|monthly>`（`[{id,type:"hline",price}|{id,type:"trend",p1:{time,price},p2}]`，最多 50 條）
 - 資產配置：`allocation:kyc`（{answers, texts}）、`allocation:views`（最多 3 個 BL 觀點）、`allocation:settings`（{extra 加入的資產, caps ETF 規模（十億美元）, years 3|5}）、`allocation:target`（{weights 代號→0～1, source bl|mvo|market|manual, profile, savedAt}）。**個人資料，只在 localStorage，不可寫進 repo 或送到伺服器**
+- 目標試算：`allocation:goal`（GoalSettings：label、target、years、initial／monthly（null＝用持股／再平衡設定）、assumption bl|equilibrium|historical|manual、muPct、sigmaPct、feePerMonth、fxCostPct）；交易日誌：`allocation:journal`（匯入的 CSV 原文）
 - 再平衡：`allocation:rebalance`（RebalanceSettings：mode、contribution＋幣別、cashUsd、absPct／relPct／overrides、emergencyPct、minTradeFeePct、costThresholdPct、minImprovePct、frequency、fees）、`allocation:history`（RebalanceRecord[]，最多 200 筆）
 - 價格提醒：`alerts:list`（`[{id,symbol,kind,value,repeat,createdAt,ackDate,disabled}]`）
 
@@ -147,7 +150,7 @@
 - [x] 人物偶爾說話、台灣時間天色、效能與無障礙（Lighthouse 手機 94／100／100／100、桌機全 100）、Discord AI 主管重點、AI 週報
 - [x] 資產配置 第一階段（風險屬性問卷、Black–Litterman、MVO、效率前緣、目標配置；和原本 Python 版比對）；觀察清單加 TLT、VWO（51 檔）
 - [x] 資產配置 第二階段：再平衡（核心持股、只用新資金／完整、國泰複委託手續費、容忍區間、成本控制、紀錄、四種方式回測、投資組合頁緊急提醒）
-- [ ] 資產配置 第三階段：蒙地卡羅目標試算、交易日誌分析（先進先出配對）
+- [x] 資產配置 第三階段：蒙地卡羅目標試算、交易日誌分析（先進先出配對）；managemoney. 的功能已全部搬完（原本網址先保留，使用者之後決定要不要關）
 - [x] 組合分析自我檢查（VOO 對自己 = 1）、資料品質防護；觀察清單擴充到 49 檔＋分類＋搜尋＋篩選器分類範圍
 
 ### 已知事實（不要當成 bug 重查）

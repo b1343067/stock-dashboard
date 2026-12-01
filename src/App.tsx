@@ -149,7 +149,7 @@ export default function App() {
           ) : route.page === "analysis" ? (
             <AnalysisPage index={index} redUp={redUp} />
           ) : route.page === "allocation" ? (
-            <AllocationPage index={index} indexError={indexError} redUp={redUp} tab={route.symbol === "rebalance" ? "rebalance" : "plan"} />
+            <AllocationPage index={index} indexError={indexError} redUp={redUp} tab={route.symbol === "rebalance" || route.symbol === "goal" || route.symbol === "journal" ? route.symbol : "plan"} />
           ) : (
             <ChartPage
               index={index}

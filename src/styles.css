@@ -1502,6 +1502,20 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
   .alloc-tabs { max-width: none; }
 }
 
+/* ---- 目標試算、交易日誌 ---- */
+.alloc-tabs { max-width: 440px; }
+.goal-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
+.goal-kpi { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); min-width: 0; }
+.goal-kpi b { font-size: 17px; }
+.goal-prob { font-size: 28px !important; color: var(--accent); }
+.jr-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.jr-csv { margin-top: 12px; }
+.jr-csv .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+@media (max-width: 860px) {
+  .goal-kpis, .jr-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alloc-tabs a { padding: 6px 4px; font-size: 12.5px; }
+}
+
 /* 週報卡片（主管重點下面） */
 .office-weekly {
   width: min(100%, 720px); margin: 10px auto 0; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;

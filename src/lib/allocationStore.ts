@@ -79,3 +79,48 @@ export function checkPercents(p: Record<string, number>): { sum: number; ok: boo
   const scaled = Object.fromEntries(Object.entries(clean).map(([k, v]) => [k, sum > 0 ? Math.round((v / sum) * 1000) / 10 : 0]));
   return { sum, ok: Math.abs(sum - 100) < 0.05, scaled };
 }
+
+// ---- 目標試算（第三階段）----
+export const KEY_GOAL = "allocation:goal";
+/** 匯入的交易日誌 CSV 原文（只存在這個瀏覽器） */
+export const KEY_JOURNAL = "allocation:journal";
+
+export type GoalAssumption = "bl" | "equilibrium" | "historical" | "manual";
+
+export interface GoalSettings {
+  /** 目標名稱（例如「去澳洲」） */
+  label: string;
+  /** 目標金額（台幣）、年限 */
+  target: number;
+  years: number;
+  /** 起始金額、每月投入（台幣）；null = 用目前的核心持股市值／再平衡頁的每月投入 */
+  initial: number | null;
+  monthly: number | null;
+  assumption: GoalAssumption;
+  /** 手動假設的年報酬、年化波動（%） */
+  muPct: number;
+  sigmaPct: number;
+  /** 每月手續費（台幣；null = 美股 ETF 一筆手續費 × 匯率）、換匯成本（%） */
+  feePerMonth: number | null;
+  fxCostPct: number;
+}
+
+export const DEFAULT_GOAL: GoalSettings = { label: "", target: 3000000, years: 5, initial: null, monthly: null, assumption: "bl", muPct: 7, sigmaPct: 15, feePerMonth: null, fxCostPct: 0.1 };
+
+export function sanitizeGoal(raw: unknown): GoalSettings {
+  const o = (raw ?? {}) as Partial<GoalSettings>;
+  const n = (v: unknown, def: number, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(Math.max(v, min), max) : def);
+  const opt = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.min(v, 1e11) : null);
+  return {
+    label: typeof o.label === "string" ? o.label.slice(0, 40) : "",
+    target: n(o.target, DEFAULT_GOAL.target, 1, 1e11),
+    years: Math.round(n(o.years, DEFAULT_GOAL.years, 1, 40)),
+    initial: opt(o.initial),
+    monthly: opt(o.monthly),
+    assumption: o.assumption === "equilibrium" || o.assumption === "historical" || o.assumption === "manual" ? o.assumption : "bl",
+    muPct: n(o.muPct, DEFAULT_GOAL.muPct, -50, 100),
+    sigmaPct: n(o.sigmaPct, DEFAULT_GOAL.sigmaPct, 0, 200),
+    feePerMonth: opt(o.feePerMonth),
+    fxCostPct: n(o.fxCostPct, DEFAULT_GOAL.fxCostPct, 0, 10),
+  };
+}

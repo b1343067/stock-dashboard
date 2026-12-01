@@ -12,6 +12,8 @@ import TargetEditor from "../components/allocation/TargetEditor";
 import ViewsEditor from "../components/allocation/ViewsEditor";
 import WeightsBars from "../components/allocation/WeightsBars";
 import RebalanceView from "../components/allocation/RebalanceView";
+import GoalView from "../components/allocation/GoalView";
+import JournalView from "../components/allocation/JournalView";
 import { useUsdPrices } from "../components/allocation/useUsdPrices";
 import {
   DEFAULT_SETTINGS,
@@ -29,7 +31,7 @@ import {
 import { t } from "../lib/i18n";
 import { assessRisk, kycComplete } from "../lib/riskProfile";
 import { allocationInsights, capFor, DEFAULT_TICKERS, MARKET_CAP_DATE, MAX_ASSETS, runAllocation, sanitizeViews, type View } from "../lib/robo";
-import { ALLOCATION_HREF, PORTFOLIO_HREF, REBALANCE_HREF } from "../lib/route";
+import { ALLOCATION_HREF, GOAL_HREF, JOURNAL_HREF, PORTFOLIO_HREF, REBALANCE_HREF } from "../lib/route";
 import { readStorage, writeStorage } from "../lib/storage";
 import type { IndexData } from "../lib/types";
 
@@ -37,8 +39,8 @@ interface Props {
   index: IndexData | null;
   indexError: string | null;
   redUp: boolean;
-  /** plan = 配置（#/allocation）；rebalance = 再平衡（#/allocation/rebalance） */
-  tab: "plan" | "rebalance";
+  /** plan = 配置（#/allocation）；rebalance = 再平衡；goal = 目標試算；journal = 交易日誌（#/allocation/<分頁>） */
+  tab: "plan" | "rebalance" | "goal" | "journal";
 }
 
 const pct = (v: number, d = 1) => `${(v * 100).toFixed(d)}%`;
@@ -53,7 +55,7 @@ function usePersisted<T>(key: string, sanitize: (raw: unknown) => T) {
   return [value, setValue] as const;
 }
 
-export default function AllocationPage({ index, indexError, tab }: Props) {
+export default function AllocationPage({ index, indexError, redUp, tab }: Props) {
   const known = useMemo(() => new Set(index?.tickers.map((x) => x.symbol) ?? []), [index]);
   const [kyc, setKyc] = usePersisted<KycState>(KEY_KYC, sanitizeKyc);
   const [settings, setSettings] = usePersisted<AllocSettings>(KEY_SETTINGS, (r) => sanitizeSettings(r ?? DEFAULT_SETTINGS));
@@ -114,17 +116,27 @@ export default function AllocationPage({ index, indexError, tab }: Props) {
           ← {t("投資組合")}
         </a>
         <nav className="segmented alloc-tabs" aria-label={t("資產配置分頁")}>
-          <a href={ALLOCATION_HREF} className={tab === "plan" ? "active" : ""} aria-current={tab === "plan" ? "page" : undefined}>
-            {t("配置")}
-          </a>
-          <a href={REBALANCE_HREF} className={tab === "rebalance" ? "active" : ""} aria-current={tab === "rebalance" ? "page" : undefined}>
-            {t("再平衡")}
-          </a>
+          {(
+            [
+              ["plan", ALLOCATION_HREF, "配置"],
+              ["rebalance", REBALANCE_HREF, "再平衡"],
+              ["goal", GOAL_HREF, "目標試算"],
+              ["journal", JOURNAL_HREF, "交易日誌"],
+            ] as const
+          ).map(([k, href, label]) => (
+            <a key={k} href={href} className={tab === k ? "active" : ""} aria-current={tab === k ? "page" : undefined}>
+              {t(label)}
+            </a>
+          ))}
         </nav>
       </div>
 
       {tab === "rebalance" ? (
         <RebalanceView index={index} target={target} years={settings.years} />
+      ) : tab === "goal" ? (
+        <GoalView index={index} target={target} />
+      ) : tab === "journal" ? (
+        <JournalView index={index} redUp={redUp} />
       ) : (
         <>
           <RiskForm kyc={kyc} onChange={setKyc} result={risk} />

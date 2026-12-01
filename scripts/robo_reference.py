@@ -99,7 +99,10 @@ def main():
     mc_args = dict(initial_twd=300000, monthly_twd=10000, target_twd=3000000, years=5, fee_twd_per_month=3 * 31.5, fx_cost=0.001)
     mc = mod.monte_carlo_goal(mu_p, sig_p, **mc_args)
     mc0 = mod.monte_carlo_goal(0.06, 0.0, **mc_args)
-    pick = lambda m: {"prob": m["prob"], "req": {str(k): float(v) for k, v in m["req"].items()}, "p50Final": float(m["pct_paths"][1][-1])}
+    # 第二組：目標設在大約一半機率達成的地方（第一組的目標太高，達成機率是 0，比不出差別）
+    mc2_args = dict(initial_twd=500000, monthly_twd=20000, target_twd=1900000, years=5, fee_twd_per_month=3 * 31.5, fx_cost=0.001)
+    mc2 = mod.monte_carlo_goal(0.08, 0.15, **mc2_args)
+    pick = lambda m: {"prob": m["prob"], "req": {str(k): float(v) for k, v in m["req"].items()}, "p50Final": float(m["pct_paths"][1][-1]), "p10Final": float(m["pct_paths"][0][-1]), "p90Final": float(m["pct_paths"][2][-1])}
 
     holdings = {"VOO": 12000, "QQQ": 3000, "TLT": 2500, "GLD": 1500, "NVDA": 4000}
     reb = mod.rebalance_plan(holdings, w, tickers, 1000.0, 3.0)
@@ -115,7 +118,7 @@ def main():
         "dates": [d.strftime("%Y-%m-%d") for d in price.index], "closes": {t: lst(price[t]) for t in tickers},
         "annRet": lst(ann_ret), "annCov": lst(ann_cov), "wMkt": lst(w_mkt),
         "mvo": mvo, "mvoFrontier": [lst(p) for p in mod.efficient_frontier(mu_ex, ann_cov)], "bl": bl,
-        "monteCarlo": {"args": mc_args, "mu": mu_p, "sigma": sig_p, "result": pick(mc), "zeroVol": pick(mc0)},
+        "monteCarlo": {"args": mc_args, "mu": mu_p, "sigma": sig_p, "result": pick(mc), "zeroVol": pick(mc0), "mid": {"args": mc2_args, "mu": 0.08, "sigma": 0.15, "result": pick(mc2)}},
         "rebalance": {"holdings": holdings, "weights": lst(w), "contrib": 1000.0, "fee": 3.0,
                       "rows": [{k: r[k] for k in ("t", "cur", "cur_w", "tgt_w", "buy_a", "buy_b", "after")} for r in reb["rows"]]},
         "journal": {"csv": mod.SAMPLE_JOURNAL, "trades": journal, "open": {k: float(v) for k, v in open_pos.items()}, "warnings": warns},

@@ -7,6 +7,7 @@ import { fmtMoney, fmtPct, fmtSignedMoney, pnlClass } from "../../lib/format";
 import { fromUsd, type PortfolioSettings, type Quote } from "../../lib/portfolio";
 import { TX_LABEL, buildLedger, positionStats, totals, type Transaction } from "../../lib/transactions";
 import { t, locale } from "../../lib/i18n";
+import { JOURNAL_HREF } from "../../lib/route";
 
 interface Props {
   transactions: Transaction[];
@@ -46,6 +47,10 @@ export default function TransactionsPanel(props: Props) {
       <div className="screener-head">
         <h3 className="section-title">{t("交易紀錄與報酬")}</h3>
         <div className="toolbar">
+          {/* 先進先出配對的勝率、持有天數、和 VOO 比較（資產配置頁的交易日誌分頁） */}
+          <a className="btn-ghost btn-link-as-button" href={JOURNAL_HREF}>
+            {t("📒 交易日誌分析 →")}
+          </a>
           <button type="button" className="btn-primary" onClick={() => setAdding(true)} disabled={adding}>
             {t("＋ 新增交易")}
           </button>
