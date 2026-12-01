@@ -68,7 +68,7 @@ export default function SignalBoard({ bull, danger, holdings, loading }: Props) 
           <Column title={t("危險")} tone="danger" events={danger} holdings={holdings} />
         </div>
       )}
-      <p className="hint">{t("觀察清單 49 檔最近 3 天新出現的訊號（日線收盤資料；週線只看 MACD）。★ = 持股。訊號只描述指標狀態，不是買賣建議。")}</p>
+      <p className="hint">{t("觀察清單最近 3 天新出現的訊號（日線收盤資料；週線只看 MACD）。★ = 持股。訊號只描述指標狀態，不是買賣建議。")}</p>
     </section>
   );
 }
