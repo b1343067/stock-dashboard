@@ -348,7 +348,7 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
           {isTx
             ? t("報酬口徑：未實現損益是「價格報酬」（不含股利）；股利另外記在交易紀錄，總損益與 XIRR 有算進去。")
             : t("報酬口徑：損益是「價格報酬」（現價 − 成本，不含領到的股利）；K 線圖與組合分析用的還原價格是「總報酬」（股利再投入），兩者不能直接比較。")}
-          {isTx && splitAdjusted.adjusted > 0 && " " + t("有 {0} 筆分割前的交易已自動依分割調整股數與價格（原始紀錄不變）。", [splitAdjusted.adjusted])}
+          {isTx && splitAdjusted.adjusted > 0 && " " + t("有 {0} 筆分割前的交易已自動依分割調整股數與價格（原始紀錄不變）。請照對帳單記錄當時實際的股數與價格，不要用 K 線圖上的還原價格，否則會被重複調整。", [splitAdjusted.adjusted])}
         </p>
       </div>
 

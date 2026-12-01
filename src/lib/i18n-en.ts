@@ -1286,7 +1286,7 @@ export const EN: Record<string, string> = {
   "⏸️ {0} 的資料從 {1} 之後就沒有更新（最後價格 {2}），可能已下市、被併購或改代號。損益先用最後價格計算；請確認實際結果（例如併購拿到的現金或股票）並自己記錄，不要直接刪掉。": "⏸️ {0} has not updated since {1} (last price {2}). It may have been delisted, acquired or renamed. P&L uses the last price for now; check the actual outcome (e.g. cash or shares received in a merger) and record it yourself rather than deleting it.",
   "報酬口徑：未實現損益是「價格報酬」（不含股利）；股利另外記在交易紀錄，總損益與 XIRR 有算進去。": "Return basis: unrealized P&L is price return (excluding dividends); dividends are recorded as transactions and included in total P&L and XIRR.",
   "報酬口徑：損益是「價格報酬」（現價 − 成本，不含領到的股利）；K 線圖與組合分析用的還原價格是「總報酬」（股利再投入），兩者不能直接比較。": "Return basis: P&L is price return (price − cost, excluding dividends received); charts and portfolio analysis use adjusted prices, i.e. total return (dividends reinvested). The two are not directly comparable.",
-  "有 {0} 筆分割前的交易已自動依分割調整股數與價格（原始紀錄不變）。": "{0} trades before a stock split were adjusted for the split (original records unchanged).",
+  "有 {0} 筆分割前的交易已自動依分割調整股數與價格（原始紀錄不變）。請照對帳單記錄當時實際的股數與價格，不要用 K 線圖上的還原價格，否則會被重複調整。": "{0} trades before a stock split were adjusted for the split (original records unchanged). Record the actual shares and prices from your broker statement, not the adjusted prices on the chart, or they will be adjusted twice.",
   "前視偏誤": "Look-ahead bias",
   "存活者偏誤": "Survivorship bias",
   "資料洩漏": "Data leakage",

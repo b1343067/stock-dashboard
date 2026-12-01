@@ -1,4 +1,5 @@
 // 交易紀錄制投資組合的單元測試。執行：npm test
+import { adjustForSplits } from "./corporateActions";
 import { describe, expect, it } from "vitest";
 import {
   buildLedger,
@@ -177,6 +178,10 @@ describe("sanitizeTransactions", () => {
   it("範例交易格式都正確", () => {
     const s = sampleTransactions();
     expect(sanitizeTransactions(s)[0]).toHaveLength(s.length);
-    expect(buildLedger(s).warnings).toEqual([]);
+    // 範例記的是分割前的實際成交，依 NVDA 2024-06-10 一拆十調整後，賣出 10 股不會超過持有（20 股）
+    const adjusted = adjustForSplits(s, { NVDA: [{ date: "2024-06-10", ratio: 10 }] });
+    expect(adjusted.adjusted).toBe(1);
+    expect(buildLedger(adjusted.tx).warnings).toEqual([]);
+    expect(buildLedger(adjusted.tx).positions.find((p) => p.symbol === "NVDA")?.shares).toBe(10);
   });
 });
