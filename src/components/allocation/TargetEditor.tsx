@@ -14,7 +14,7 @@ interface Props {
   onDelete: () => void;
 }
 
-const SOURCE_LABEL: Record<TargetSource, string> = { bl: "Black–Litterman", mvo: "MVO", market: "市值權重", manual: "手動調整" };
+const SOURCE_LABEL: Record<TargetSource, string> = { bl: "Black–Litterman", mvo: "MVO", market: "市值權重", equal: "等權重 1/N", manual: "手動調整" };
 
 export default function TargetEditor({ tickers, candidates, profile, saved, onSave, onDelete }: Props) {
   const [source, setSource] = useState<TargetSource>("bl");
@@ -55,7 +55,7 @@ export default function TargetEditor({ tickers, candidates, profile, saved, onSa
         <p className="muted">{t("還沒有目標配置。從下面選一個起點、需要的話微調權重，再按「儲存」。")}</p>
       )}
       <div className="segmented alloc-src" role="radiogroup" aria-label={t("從哪一種權重開始")}>
-        {(["bl", "mvo", "market"] as const).map((s) => (
+        {(["bl", "mvo", "market", "equal"] as const).map((s) => (
           <button
             key={s}
             type="button"

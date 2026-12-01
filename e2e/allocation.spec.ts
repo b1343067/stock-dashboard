@@ -111,10 +111,18 @@ test("資產配置：滾動回測（機器人算的準不準）展開才計算�
   await page.goto("/#/allocation");
   await fillKyc(page);
   await expect(page.locator(".wbars-table tbody tr")).toHaveCount(10);
-  await page.getByText(/滾動回測：照機器人每季調整/).click();
+  await page.getByText(/回測：機器人算的準不準/).click();
   const wf = page.locator(".wf");
-  await expect(wf.locator("table").first().locator("tbody tr")).toHaveCount(4);
-  await expect(wf.locator("table").nth(1).locator("tbody tr")).toHaveCount(4);
+  // 最上面是建議：三個步驟；按下儲存 → 目標配置變成建議的方法
+  await expect(wf.locator(".wf-steps > li")).toHaveCount(3);
+  await wf.getByRole("button", { name: /存成我的目標配置/ }).click();
+  await expect(wf.locator(".wf-done")).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:allocation:target") ?? "null"));
+  expect(["bl", "mvo", "equal"]).toContain(saved.source);
+  // 詳細數字收起來，展開才看到圖表與表格
+  await wf.getByText("看詳細數字").click();
+  await expect(wf.locator("table.data-table").first().locator("tbody tr")).toHaveCount(4);
+  await expect(wf.locator("table.data-table").nth(1).locator("tbody tr")).toHaveCount(4);
   await expect(wf.locator(".alloc-insights li").first()).toBeVisible();
   await expect(wf.locator("canvas").first()).toBeVisible();
   await wf.getByRole("radio", { name: "近 5 年" }).click();

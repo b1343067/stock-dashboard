@@ -289,3 +289,47 @@ export function wfConclusions(r: WfResult): { text: string; params: (string | nu
     });
   return out;
 }
+
+/** 夏普值差距在這個範圍內就算「差不多」，選最簡單、不用預測的等權重 */
+export const WF_TIE_SHARPE = 0.1;
+
+export interface WfAdvice {
+  /** 建議當目標配置的方法（市值權重的回測有前視偏誤，不列入建議） */
+  pick: Exclude<WfKey, "market">;
+  reason: { text: string; params: (string | number)[] };
+  /** 建議方法在回測中的：預測報酬平均誤差、波動平均誤差、最大回撤（小數） */
+  retErr: number | null;
+  volErr: number | null;
+  mdd: number;
+}
+
+/**
+ * 把回測變成「接下來要怎麼做」：
+ *   ① 目標配置用哪一種：BL、MVO、等權重裡樣本外夏普值最高的；等權重只差 0.1 以內 → 選等權重（不用估計、不會被預測誤差拖累）
+ *   ② 這個方法的預期報酬過去平均差多少（決定預期報酬能不能當真）
+ *   ③ 這個方法過去最大跌多少（決定承不承受得了）
+ */
+export function wfAdvice(r: WfResult): WfAdvice {
+  const by = Object.fromEntries(r.strategies.map((s) => [s.key, s])) as Record<WfKey, WfStrategy>;
+  const sh = (k: WfKey) => by[k].metrics.sharpe ?? -Infinity;
+  const NAME = { bl: "Black–Litterman", mvo: "MVO", equal: "等權重 1/N" } as const;
+  const best = (["bl", "mvo", "equal"] as const).reduce((a, b) => (sh(b) > sh(a) ? b : a));
+  let pick: WfAdvice["pick"] = best;
+  let reason: WfAdvice["reason"];
+  if (best !== "equal" && sh("equal") >= sh(best) - WF_TIE_SHARPE) {
+    pick = "equal";
+    reason = {
+      text: "回測中 {0} 的夏普值（{1}）只比等權重（{2}）高一點點，差距可能只是運氣；等權重不用預測報酬，不會被預測誤差拖累，所以建議用等權重。",
+      params: [NAME[best], sh(best).toFixed(2), sh("equal").toFixed(2)],
+    };
+  } else if (best === "equal") {
+    reason = { text: "回測中等權重的夏普值（{0}）比 BL 和 MVO 都好：機器人的預測沒有幫上忙，最簡單的分散反而最好。", params: [sh("equal").toFixed(2)] };
+  } else {
+    reason = {
+      text: "回測中 {0} 的夏普值（{1}）明顯比等權重（{2}）好，而且是每一季只用當時資料算出來的，可以當目標配置的起點。",
+      params: [NAME[best], sh(best).toFixed(2), sh("equal").toFixed(2)],
+    };
+  }
+  const s = by[pick];
+  return { pick, reason, retErr: s.forecast.retMae, volErr: s.forecast.volMae, mdd: s.metrics.mdd };
+}

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { EN } from "./i18n-en";
 import { DEFAULT_VIEWS, MARKET_CAP } from "./robo";
-import { corr, ranks, walkForward, wfConclusions, type WfInput } from "./walkForward";
+import { corr, ranks, walkForward, wfAdvice, wfConclusions, type WfInput } from "./walkForward";
 
 const ref = JSON.parse(readFileSync("src/lib/__fixtures__/robo-reference.json", "utf8")) as { tickers: string[]; dates: string[]; closes: Record<string, number[]>; rf: number };
 const series = ref.tickers.map((t) => ({ symbol: t, time: ref.dates, close: ref.closes[t] }));
@@ -65,5 +65,32 @@ describe("排名與相關", () => {
     expect(corr([1, 2, 3], [2, 4, 6])).toBeCloseTo(1, 12);
     expect(corr([1, 2, 3], [3, 2, 1])).toBeCloseTo(-1, 12);
     expect(corr([1, 2], [1, 2])).toBeNull();
+  });
+});
+
+describe("回測 → 建議", () => {
+  const fake = (sharpes: Record<string, number>) =>
+    ({
+      strategies: (["bl", "mvo", "market", "equal"] as const).map((key) => ({
+        key,
+        metrics: { sharpe: sharpes[key], mdd: -0.3 },
+        forecast: { retMae: 0.2, volMae: 0.04 },
+      })),
+    }) as unknown as Parameters<typeof wfAdvice>[0];
+  it("BL 明顯比等權重好 → 建議 BL", () => {
+    expect(wfAdvice(fake({ bl: 1.2, mvo: 0.8, market: 1.5, equal: 0.8 })).pick).toBe("bl");
+  });
+  it("差不多（0.1 以內）→ 選等權重；市值權重再好也不列入建議（前視偏誤）", () => {
+    const a = wfAdvice(fake({ bl: 0.85, mvo: 0.6, market: 2, equal: 0.8 }));
+    expect(a.pick).toBe("equal");
+    expect(a.reason.params[0]).toBe("Black–Litterman");
+  });
+  it("等權重本來就最好 → 等權重；回傳誤差與最大回撤", () => {
+    const a = wfAdvice(fake({ bl: 0.5, mvo: 0.4, market: 0.6, equal: 0.9 }));
+    expect(a).toMatchObject({ pick: "equal", retErr: 0.2, volErr: 0.04, mdd: -0.3 });
+  });
+  it("建議文字都有英文", () => {
+    for (const sh of [{ bl: 1.2, mvo: 0.8, market: 1, equal: 0.8 }, { bl: 0.85, mvo: 0.6, market: 1, equal: 0.8 }, { bl: 0.5, mvo: 0.4, market: 1, equal: 0.9 }])
+      expect(EN[wfAdvice(fake(sh)).reason.text]).toBeTruthy();
   });
 });

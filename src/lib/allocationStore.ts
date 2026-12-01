@@ -50,7 +50,7 @@ export function sanitizeSettings(raw: unknown, known?: Set<string>): AllocSettin
   return { extra, caps, years: o.years === 3 || o.years === 10 ? o.years : 5, capSource: o.capSource === "2023" ? "2023" : "latest" };
 }
 
-export type TargetSource = "bl" | "mvo" | "market" | "manual";
+export type TargetSource = "bl" | "mvo" | "market" | "equal" | "manual";
 
 export interface TargetAllocation {
   /** 代號 → 權重（0～1，總和 1） */
@@ -68,7 +68,7 @@ export function sanitizeTarget(raw: unknown): TargetAllocation | null {
   const sum = Object.values(w).reduce((a, b) => a + b, 0);
   if (sum <= 0) return null;
   for (const k of Object.keys(w)) w[k] /= sum;
-  const source: TargetSource = o.source === "mvo" || o.source === "market" || o.source === "manual" ? o.source : "bl";
+  const source: TargetSource = o.source === "mvo" || o.source === "market" || o.source === "equal" || o.source === "manual" ? o.source : "bl";
   return { weights: w, source, profile: typeof o.profile === "string" ? o.profile : null, savedAt: typeof o.savedAt === "string" ? o.savedAt : "" };
 }
 

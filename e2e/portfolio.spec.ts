@@ -100,13 +100,11 @@ test("完整備份：下載 → 清除 → 還原，資料全部回來", async (
 test("股票分割：持股模式提醒、套用後股數 ×10、成本 ÷10，不再提醒", async ({ page }) => {
   const errors = trackErrors(page);
   // 模擬 index.json：VOO 最近分割（實際沒有，只是測試）
-  await page.route("**/data/index.json", async (route) => {
-    const res = await route.fetch();
-    const body = await res.json();
-    const voo = body.tickers.find((x: { symbol: string }) => x.symbol === "VOO");
-    voo.splits = [{ date: voo.lastDate, ratio: 10 }];
-    await route.fulfill({ response: res, json: body });
-  });
+  // 先讀一次真的 index.json 再改（在 route 裡用 route.fetch()，遇到重新整理時回應會被丟掉而出錯）
+  const real = await (await page.request.get("/data/index.json")).json();
+  const voo = real.tickers.find((x: { symbol: string }) => x.symbol === "VOO");
+  voo.splits = [{ date: voo.lastDate, ratio: 10 }];
+  await page.route("**/data/index.json", (route) => route.fulfill({ json: real }));
   await page.goto("/#/portfolio");
   await page.evaluate(() => {
     localStorage.setItem("stockdash:portfolio:holdings", JSON.stringify([{ id: "x", symbol: "VOO", shares: 3, cost: 400, type: "core", tpPct: null, slPct: null }]));

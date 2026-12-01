@@ -1607,3 +1607,12 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .bias-badge { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 12px; font-weight: 700; border: 1.5px solid var(--border); color: var(--text-2); }
 .bias-ok .bias-badge { border-color: var(--accent); color: var(--accent); }
 .bias-risk .bias-badge { border-style: dashed; }
+
+/* 滾動回測的「結論與建議」：三個步驟，最上面一眼看到要做什麼 */
+.wf-advice { margin: 10px 0 12px; padding: 14px 16px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--surface-2, transparent); }
+.wf-advice .alloc-sub { margin-top: 0; }
+.wf-steps { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.wf-steps p { margin: 4px 0 6px; line-height: 1.6; }
+.wf-done { color: var(--accent); font-weight: 600; }
+.wf-more { margin-top: 8px; }
+.wf-more > summary { cursor: pointer; color: var(--text-2); }

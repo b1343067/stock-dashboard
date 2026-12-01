@@ -33,7 +33,7 @@ import {
 } from "../lib/allocationStore";
 import { t } from "../lib/i18n";
 import { assessRisk, kycComplete } from "../lib/riskProfile";
-import { allocationInsights, capFor, DEFAULT_TICKERS, MARKET_CAP_DATE, MAX_ASSETS, runAllocation, sanitizeViews, type View } from "../lib/robo";
+import { allocationInsights, summarize, capFor, DEFAULT_TICKERS, MARKET_CAP_DATE, MAX_ASSETS, runAllocation, sanitizeViews, type View } from "../lib/robo";
 import { ALLOCATION_HREF, GOAL_HREF, JOURNAL_HREF, PORTFOLIO_HREF, REBALANCE_HREF } from "../lib/route";
 import { readStorage, writeStorage } from "../lib/storage";
 import type { IndexData } from "../lib/types";
@@ -98,7 +98,21 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
     });
   }, [risk?.lambda, loaded, capNumbers, safeViews, rf, settings.years]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const candidates = useMemo(() => (result ? { bl: result.wBl, mvo: result.wMvo, market: result.wMkt } : null), [result]);
+  const candidates = useMemo(() => (result ? { bl: result.wBl, mvo: result.wMvo, market: result.wMkt, equal: result.tickers.map(() => 1 / result.tickers.length) } : null), [result]);
+  // 四種方法現在各自的預期報酬與波動（等權重用歷史平均，和滾動回測的算法一致）
+  const current = useMemo(() => {
+    if (!result || !candidates) return null;
+    const eq = summarize(
+      candidates.equal,
+      result.annRet.map((x) => x - rf),
+      result.annCov,
+      result.wMkt,
+      result.tickers,
+      rf,
+    );
+    const pick = (x: { ret: number; vol: number }) => ({ ret: x.ret, vol: x.vol });
+    return { bl: pick(result.summary.bl), mvo: pick(result.summary.mvo), market: pick(result.summary.market), equal: pick(eq) };
+  }, [result, candidates, rf]);
   const addable = (index?.tickers ?? []).filter((x) => !tickers.includes(x.symbol));
   const missingCaps = tickers.filter((s) => caps[s]?.source === "missing" || caps[s]?.source === "user");
 
@@ -319,6 +333,21 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                     <li key={i}>{t(x.text, x.params)}</li>
                   ))}
                 </ul>
+                {candidates && current && (
+                  <WalkForwardCard
+                    tickers={result.tickers}
+                    usdTwd={index?.fx?.USDTWD}
+                    caps={capNumbers}
+                    views={safeViews}
+                    lambda={risk.lambda}
+                    rf={rf}
+                    candidates={candidates}
+                    current={current}
+                    savedSource={target?.source ?? null}
+                    profile={risk.profile}
+                    onSave={setTarget}
+                  />
+                )}
                 <details className="alloc-details">
                   <summary>{t("預期報酬估計：歷史平均、均衡先驗、BL 後驗")}</summary>
                   <div className="alloc-scroll">
@@ -357,7 +386,6 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                   rf={rf}
                   days={settings.years * 252}
                 />
-                <WalkForwardCard tickers={result.tickers} usdTwd={index?.fx?.USDTWD} caps={capNumbers} views={safeViews} lambda={risk.lambda} rf={rf} />
                 <BiasChecklist context="allocation" />
               </>
             )}
