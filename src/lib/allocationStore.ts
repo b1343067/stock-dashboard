@@ -8,6 +8,9 @@ export const KEY_KYC = "allocation:kyc";
 export const KEY_VIEWS = "allocation:views";
 export const KEY_SETTINGS = "allocation:settings";
 export const KEY_TARGET = "allocation:target";
+/** 再平衡的設定、執行紀錄（lib/rebalance.ts 的 sanitizeRebalanceSettings／sanitizeHistory 檢查） */
+export const KEY_REBALANCE = "allocation:rebalance";
+export const KEY_HISTORY = "allocation:history";
 
 export interface KycState {
   answers: KycAnswers;

@@ -31,7 +31,8 @@ export function parseHash(hash: string): Route {
   if (first === "today") return { page: "today", symbol: null, timeframe: "daily" };
   if (first === "market") return { page: "market", symbol: null, timeframe: "daily" };
   if (first === "lab") return { page: "lab", symbol: null, timeframe: "daily" };
-  if (first === "screener" || first === "portfolio" || first === "analysis" || first === "allocation") return { page: first, symbol: null, timeframe: "daily" };
+  if (first === "allocation") return { page: "allocation", symbol: tf === "rebalance" ? "rebalance" : null, timeframe: "daily" };
+  if (first === "screener" || first === "portfolio" || first === "analysis") return { page: first, symbol: null, timeframe: "daily" };
   // 比較頁：symbol 欄位放「逗號分隔的代號」（例如 NVDA,AMD），由比較頁自己解析
   if (first === "compare") return { page: "compare", symbol: tf ? decodeURIComponent(tf) : null, timeframe: "daily" };
   return {
@@ -60,6 +61,7 @@ export const PORTFOLIO_HREF = "#/portfolio";
 export const ANALYSIS_HREF = "#/analysis";
 /** 資產配置與再平衡（入口在投資組合頁） */
 export const ALLOCATION_HREF = "#/allocation";
+export const REBALANCE_HREF = "#/allocation/rebalance";
 
 export function useHashRoute() {
   const [route, setRouteState] = useState<Route>(() => parseHash(window.location.hash));

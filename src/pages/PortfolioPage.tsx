@@ -32,6 +32,7 @@ import {
 import type { IndexData } from "../lib/types";
 import { t } from "../lib/i18n";
 import { ALLOCATION_HREF, ANALYSIS_HREF } from "../lib/route";
+import RebalanceAlert from "../components/allocation/RebalanceAlert";
 
 interface Props {
   index: IndexData | null;
@@ -237,6 +238,8 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
           </span>
         </div>
       )}
+
+      {!isSample && <RebalanceAlert holdings={effectiveHoldings} quotes={quotes} usdTwd={fx.USDTWD} />}
 
       <div className="card">
         <div className="screener-head">

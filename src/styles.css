@@ -1466,6 +1466,42 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
   .alloc-profile { grid-template-columns: 1fr; }
 }
 
+/* ---- 再平衡（#/allocation/rebalance）---- */
+.alloc-tabs { width: 100%; max-width: 280px; }
+.alloc-tabs a { flex: 1; text-align: center; padding: 6px 12px; border-radius: calc(var(--radius-sm) - 3px); font-size: 13.5px; font-weight: 700; color: var(--text-2); text-decoration: none; }
+.alloc-tabs a.active { background: var(--accent-strong); color: var(--accent-ink); }
+.reb-alert { background: var(--red-soft); color: var(--text); border: 1px solid var(--red); flex-wrap: wrap; gap: 4px 12px; }
+.reb-alert b { color: var(--red); }
+.reb-status { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.reb-status > div { display: flex; flex-direction: column; gap: 2px; }
+.reb-status b { font-size: 16px; }
+.reb-inputs { margin-top: 12px; }
+.reb-money { display: flex; gap: 6px; }
+.reb-money .text-input { flex: 1; min-width: 0; }
+.reb-settings { margin-top: 14px; }
+.reb-ov-input { width: 80px; }
+.reb-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); color: var(--text-2); }
+.reb-drift { background: var(--warn-bg); color: var(--warn-text); border-color: transparent; }
+.reb-badge.reb-emergency { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+.reb-buy { color: var(--accent); border-color: var(--accent); }
+.reb-sell { color: var(--text); border-color: var(--text-3); }
+.reb-plan tfoot td { font-weight: 700; border-bottom: 0; }
+.reb-notes { margin: 10px 0 0; padding-left: 18px; line-height: 1.7; }
+.reb-advice { margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-weight: 700; font-size: 14px; background: var(--surface-2); }
+.reb-advice-skip { background: var(--warn-bg); color: var(--warn-text); }
+.reb-record { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.reb-best td { font-weight: 700; }
+.reb-best-tag { margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; background: var(--accent-strong); color: var(--accent-ink); }
+/* 表格在手機上左右滑動，不要把金額、標籤拆成兩行 */
+.alloc-scroll .data-table th, .alloc-scroll .data-table td { white-space: nowrap; }
+.reb-badge { white-space: nowrap; }
+.reb-hist-trades { white-space: normal !important; min-width: 180px; }
+.reb-bt > summary { margin: 0; }
+@media (max-width: 860px) {
+  .reb-status { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .alloc-tabs { max-width: none; }
+}
+
 /* 週報卡片（主管重點下面） */
 .office-weekly {
   width: min(100%, 720px); margin: 10px auto 0; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;

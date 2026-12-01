@@ -22,6 +22,8 @@ describe("parseHash", () => {
     expect(parseHash("#/portfolio").page).toBe("portfolio");
     expect(parseHash("#/analysis").page).toBe("analysis");
     expect(parseHash("#/allocation").page).toBe("allocation");
+    expect(parseHash("#/allocation/rebalance")).toMatchObject({ page: "allocation", symbol: "rebalance" });
+    expect(parseHash("#/allocation/xx").symbol).toBeNull();
   });
   it("chartHref 和 parseHash 互相對應（含特殊字元）", () => {
     expect(parseHash(chartHref("BRK-B", "monthly"))).toEqual({ page: "chart", symbol: "BRK-B", timeframe: "monthly" });

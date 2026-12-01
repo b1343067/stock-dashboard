@@ -1,0 +1,450 @@
+// 再平衡（#/allocation/rebalance）：用投資組合裡的「核心」持股對照目標配置，算出要買賣什麼
+// 計算都在 lib/rebalance.ts（規則與成本控制的說明也在那裡），這裡只負責顯示與存檔。
+// 設定、紀錄存在 localStorage（allocation:rebalance、allocation:history），不會送出去。
+
+import { useMemo, useState } from "react";
+import { KEY_REBALANCE, KEY_HISTORY, type TargetAllocation } from "../../lib/allocationStore";
+import { fmtPct } from "../../lib/format";
+import { t } from "../../lib/i18n";
+import { newHoldingId } from "../../lib/portfolio";
+import { KEY_HOLDINGS, KEY_TX, loadHoldings, loadMode, loadStoredHoldings, loadTransactions } from "../../lib/portfolioStore";
+import {
+  adviseRebalance,
+  applyTradesToHoldings,
+  bandOf,
+  currentDrift,
+  legacyRebalancePlan,
+  nextCheckDate,
+  planRebalance,
+  portfolioStats,
+  sanitizeHistory,
+  sanitizeRebalanceSettings,
+  tradeFee,
+  tradesToTransactions,
+  weightsOf,
+  type RebalanceAsset,
+  type RebalanceRecord,
+  type RebalanceSettings,
+} from "../../lib/rebalance";
+import { alignCloses, estimate } from "../../lib/robo";
+import { ALLOCATION_HREF } from "../../lib/route";
+import { readStorage, writeStorage } from "../../lib/storage";
+import { newTxId } from "../../lib/transactions";
+import type { IndexData } from "../../lib/types";
+import BacktestCard from "./BacktestCard";
+import HistoryCard from "./HistoryCard";
+import RebalanceSettingsForm from "./RebalanceSettingsForm";
+import { useUsdPrices } from "./useUsdPrices";
+
+interface Props {
+  index: IndexData | null;
+  target: TargetAllocation | null;
+  /** 估計期（年）：預期報酬與波動用最近幾年的資料 */
+  years: number;
+}
+
+const usd = (v: number, d = 0) => `US$ ${v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
+const pp = (v: number) => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)}`;
+const today = () => new Date().toISOString().slice(0, 10);
+
+function usePersisted<T>(key: string, sanitize: (raw: unknown) => T) {
+  const [value, setValue] = useState<T>(() => sanitize(readStorage<unknown>(key, null)));
+  const set = (v: T) => {
+    setValue(v);
+    writeStorage(key, v);
+  };
+  return [value, set] as const;
+}
+
+export default function RebalanceView({ index, target, years }: Props) {
+  const [s, setS] = usePersisted<RebalanceSettings>(KEY_REBALANCE, sanitizeRebalanceSettings);
+  const [history, setHistory] = usePersisted<RebalanceRecord[]>(KEY_HISTORY, sanitizeHistory);
+  const [held, setHeld] = useState(loadHoldings);
+  const [applyToPortfolio, setApplyToPortfolio] = useState(false);
+  const [saved, setSaved] = useState<string | null>(null);
+
+  const usdTwd = index?.fx?.USDTWD && index.fx.USDTWD > 0 ? index.fx.USDTWD : 32;
+  const quote = useMemo(() => new Map((index?.tickers ?? []).map((x) => [x.symbol, x])), [index]);
+  const priceUsd = (sym: string) => {
+    const q = quote.get(sym);
+    return q ? (q.currency === "TWD" ? q.lastClose / usdTwd : q.lastClose) : null;
+  };
+
+  // 核心持股（同一檔有好幾筆就加起來）；短線不納入
+  const core = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const h of held.holdings) if (h.type === "core") m.set(h.symbol, (m.get(h.symbol) ?? 0) + h.shares);
+    return m;
+  }, [held]);
+  const targetSyms = useMemo(() => (target ? Object.keys(target.weights) : []), [target]);
+  const noPrice = targetSyms.filter((k) => priceUsd(k) === null);
+  const outside = [...core.entries()].filter(([k]) => !targetSyms.includes(k)).map(([k, sh]) => ({ symbol: k, value: sh * (priceUsd(k) ?? 0) }));
+  const shortValue = held.holdings.filter((h) => h.type === "short").reduce((a, h) => a + h.shares * (priceUsd(h.symbol) ?? 0), 0);
+
+  // 價格歷史：判斷 ETF（手續費不同）、估計報酬與風險、回測
+  const prices = useUsdPrices(targetSyms, index?.fx?.USDTWD);
+  const assets: RebalanceAsset[] = useMemo(
+    () =>
+      targetSyms
+        .filter((k) => priceUsd(k) !== null)
+        .map((k) => ({
+          symbol: k,
+          currency: quote.get(k)!.currency,
+          isEtf: prices?.info[k]?.quoteType === "ETF",
+          priceUsd: priceUsd(k)!,
+          shares: core.get(k) ?? 0,
+          target: target!.weights[k],
+        })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [targetSyms, quote, core, prices, target, usdTwd],
+  );
+
+  const contribUsd = s.contributionCurrency === "TWD" ? s.contribution / usdTwd : s.contribution;
+  const newCash = contribUsd + s.cashUsd;
+  const plan = useMemo(() => (assets.length ? planRebalance(assets, newCash, s, usdTwd) : null), [assets, newCash, s, usdTwd]);
+  const drift = currentDrift(Object.fromEntries(assets.map((a) => [a.symbol, a.target])), Object.fromEntries(assets.map((a) => [a.symbol, a.shares * a.priceUsd])), s);
+
+  // 預期報酬與風險（近幾年的歷史資料），用來比較再平衡前後
+  const est = useMemo(() => {
+    if (!prices || assets.length === 0) return null;
+    const order = assets.map((a) => prices.series.find((x) => x.symbol === a.symbol));
+    if (order.some((x) => !x)) return null;
+    const al = alignCloses(order as NonNullable<(typeof order)[number]>[], years * 252);
+    if (al.dates.length < 60) return null;
+    return { ...estimate(al.closes), ...al };
+  }, [prices, assets, years]);
+  const rf = typeof index?.riskFree === "number" ? index.riskFree : 0.02;
+
+  const stats = useMemo(() => {
+    if (!plan || !est) return null;
+    const total = plan.valuesBefore.reduce((a, b) => a + b, 0) + plan.newCash;
+    const wb = weightsOf(plan.valuesBefore, plan.newCash);
+    const before = portfolioStats(wb, est.annRet, est.annCov, rf, total > 0 ? plan.newCash / total : 0);
+    const totalAfter = plan.valuesAfter.reduce((a, b) => a + b, 0) + plan.leftoverCash;
+    const after = portfolioStats(plan.after, est.annRet, est.annCov, rf, totalAfter > 0 ? plan.leftoverCash / totalAfter : 0);
+    return { before, after, total };
+  }, [plan, est, rf]);
+
+  if (!target) {
+    return (
+      <section className="card">
+        <p>{t("還沒有目標配置。請先到「配置」分頁算出配置並按「儲存為我的目標配置」。")}</p>
+        <a className="btn-primary btn-link-as-button" href={ALLOCATION_HREF}>
+          {t("去設定目標配置")}
+        </a>
+      </section>
+    );
+  }
+
+  const last = history.length ? history[history.length - 1].date : null;
+  const next = nextCheckDate(last, s.frequency, today());
+  const due = next <= today();
+  const maxDev = (w: number[]) => Math.max(0, ...assets.map((a, i) => Math.abs(w[i] - a.target))) * 100;
+  const advice = plan && stats ? adviseRebalance({ totalFee: plan.totalFee, totalValue: stats.total, volBefore: stats.before.vol, volAfter: stats.after.vol, tradeCount: plan.trades.length, emergency: drift.emergency }, s) : null;
+  // 原本版本的「方案 A」（依缺口比例分配到每一檔）要交易幾筆、手續費多少：和現在的做法比較
+  const legacy = plan
+    ? (() => {
+        const l = legacyRebalancePlan(Object.fromEntries(assets.map((a, i) => [a.symbol, plan.valuesBefore[i]])), assets.map((a) => a.target), assets.map((a) => a.symbol), plan.newCash);
+        const idx = l.buyA.map((v, i) => [v, i] as const).filter(([v]) => v > 0.5);
+        return { n: idx.length, fee: idx.reduce((acc, [v, i]) => acc + tradeFee(assets[i], "buy", v, s.fees, usdTwd), 0) };
+      })()
+    : null;
+
+  const record = () => {
+    if (!plan) return;
+    const date = today();
+    const rec: RebalanceRecord = {
+      id: `r${Date.now().toString(36)}`,
+      date,
+      mode: s.mode,
+      trades: plan.trades,
+      totalFeeUsd: plan.totalFee,
+      totalValueUsd: plan.valuesAfter.reduce((a, b) => a + b, 0) + plan.leftoverCash,
+      maxDevBefore: maxDev(plan.before),
+      maxDevAfter: maxDev(plan.after),
+    };
+    setHistory([...history, rec]);
+    // 沒用完的錢變成「累積的現金」，下次一起投入
+    setS({ ...s, cashUsd: Math.round(plan.leftoverCash * 100) / 100 });
+    const currencyOf = (sym: string) => quote.get(sym)?.currency ?? (/\.TWO?$/.test(sym) ? "TWD" : "USD");
+    if (applyToPortfolio && !held.isSample) {
+      if (loadMode() === "transactions") writeStorage(KEY_TX, [...loadTransactions(), ...tradesToTransactions(plan.trades, date, currencyOf, usdTwd, newTxId)]);
+      else writeStorage(KEY_HOLDINGS, applyTradesToHoldings(loadStoredHoldings().holdings, plan.trades, currencyOf, usdTwd, newHoldingId));
+      setHeld(loadHoldings());
+    }
+    setSaved(date);
+  };
+
+  return (
+    <div className="alloc">
+      {drift.emergency && (
+        <div className="banner reb-alert" role="alert">
+          <b>{t("⚠️ 偏離超過緊急門檻（±{0} 個百分點）", [s.emergencyPct])}</b>
+          <span>
+            {drift.rows
+              .filter((r) => r.status === "emergency")
+              .map((r) => `${r.symbol} ${pp(r.dev)}`)
+              .join("、")}
+          </span>
+        </div>
+      )}
+
+      <section className="card">
+        <div className="reb-status">
+          <div>
+            <span className="muted small">{t("上次再平衡")}</span>
+            <b>{last ?? t("還沒有")}</b>
+          </div>
+          <div>
+            <span className="muted small">{t("下次建議檢查")}</span>
+            <b className={due ? "warn-text" : ""}>
+              {next}
+              {due && ` ${t("（到了）")}`}
+            </b>
+          </div>
+          <div>
+            <span className="muted small">{t("核心持股（目標內）")}</span>
+            <b className="num">{usd(drift.total)}</b>
+          </div>
+          <div>
+            <span className="muted small">{t("可投入的新資金")}</span>
+            <b className="num">{usd(newCash)}</b>
+          </div>
+        </div>
+        <p className="hint">
+          {t("只計算投資組合裡標記為「核心」的部位；短線部位（{0}）照原本的停損停利規則，不納入。平常只在超過緊急門檻時提醒。", [usd(shortValue)])}
+          {held.isSample && " " + t("目前是範例持股。")}
+        </p>
+        {outside.length > 0 && (
+          <p className="small">
+            {t("不在目標配置裡的核心持股（不買不賣）：{0}", [outside.map((o) => `${o.symbol} ${usd(o.value)}`).join("、")])}
+          </p>
+        )}
+        {noPrice.length > 0 && <p className="warn-text small">{t("沒有價格、無法計算：{0}", [noPrice.join("、")])}</p>}
+      </section>
+
+      <section className="card" aria-labelledby="reb-input">
+        <h2 id="reb-input" className="section-title">{t("這次要怎麼做")}</h2>
+        <div className="segmented" role="radiogroup" aria-label={t("再平衡方式")}>
+          {(["cash", "full"] as const).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={s.mode === m} className={s.mode === m ? "active" : ""} onClick={() => setS({ ...s, mode: m })}>
+              {m === "cash" ? t("只用新資金（不賣）") : t("完整再平衡（可以賣）")}
+            </button>
+          ))}
+        </div>
+        <div className="form-grid reb-inputs">
+          <label className="field">
+            <span>{t("這個月投入")}</span>
+            <div className="reb-money">
+              <input
+                className="text-input num"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="1000"
+                value={s.contribution}
+                onChange={(e) => setS({ ...s, contribution: Math.max(0, Number(e.target.value) || 0) })}
+              />
+              <select aria-label={t("幣別")} value={s.contributionCurrency} onChange={(e) => setS({ ...s, contributionCurrency: e.target.value === "USD" ? "USD" : "TWD" })}>
+                <option value="TWD">TWD</option>
+                <option value="USD">USD</option>
+              </select>
+            </div>
+          </label>
+          <label className="field">
+            <span>{t("累積的現金（配息、上次沒買完的，美元）")}</span>
+            <input className="text-input num" type="number" inputMode="decimal" min="0" step="10" value={s.cashUsd} onChange={(e) => setS({ ...s, cashUsd: Math.max(0, Number(e.target.value) || 0) })} />
+          </label>
+        </div>
+        <RebalanceSettingsForm s={s} symbols={assets.map((a) => a.symbol)} onChange={setS} />
+      </section>
+
+      {plan && (
+        <>
+          <section className="card" aria-labelledby="reb-drift">
+            <h2 id="reb-drift" className="section-title">{t("目前權重 vs 目標")}</h2>
+            <div className="alloc-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>{t("資產")}</th>
+                    <th className="num">{t("市值")}</th>
+                    <th className="num">{t("目前")}</th>
+                    <th className="num">{t("目標")}</th>
+                    <th className="num">{t("偏離（百分點）")}</th>
+                    <th className="num">{t("容忍區間")}</th>
+                    <th>{t("狀態")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {drift.rows.map((r, i) => {
+                    const b = bandOf(r.symbol, r.target, s);
+                    return (
+                      <tr key={r.symbol}>
+                        <td>{r.symbol}</td>
+                        <td className="num">{usd(plan.valuesBefore[i])}</td>
+                        <td className="num">{fmtPct(r.weight * 100, 1)}</td>
+                        <td className="num">{fmtPct(r.target * 100, 1)}</td>
+                        <td className="num">{pp(r.dev)}</td>
+                        <td className="num">±{(Math.min(b.abs, b.rel) * 100).toFixed(1)}</td>
+                        <td>
+                          <span className={`reb-badge reb-${r.status}`}>{r.status === "ok" ? t("區間內") : r.status === "drift" ? t("偏離") : t("緊急")}</span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="hint">{t("容忍區間取絕對門檻與相對門檻中比較窄的那個（任一超過就算偏離）。")}</p>
+          </section>
+
+          <section className="card" aria-labelledby="reb-plan">
+            <h2 id="reb-plan" className="section-title">{t("建議的交易")}</h2>
+            {plan.trades.length === 0 ? (
+              <p className="muted">{t("這次不需要交易。")}</p>
+            ) : (
+              <div className="alloc-scroll">
+                <table className="data-table reb-plan">
+                  <thead>
+                    <tr>
+                      <th>{t("資產")}</th>
+                      <th>{t("動作")}</th>
+                      <th className="num">{t("股數")}</th>
+                      <th className="num">{t("價格（美元）")}</th>
+                      <th className="num">{t("金額")}</th>
+                      <th className="num">{t("手續費")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {plan.trades.map((tr) => (
+                      <tr key={tr.symbol}>
+                        <td>{tr.symbol}</td>
+                        <td>
+                          <span className={`reb-badge reb-${tr.side}`}>{tr.side === "buy" ? t("買進") : t("賣出")}</span>
+                        </td>
+                        <td className="num">{tr.shares}</td>
+                        <td className="num">{tr.priceUsd.toFixed(2)}</td>
+                        <td className="num">{usd(tr.amountUsd)}</td>
+                        <td className="num">{usd(tr.feeUsd, 2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <td colSpan={4}>{t("合計（{0} 筆）", [plan.trades.length])}</td>
+                      <td className="num">{usd(plan.trades.reduce((a, x) => a + x.amountUsd, 0))}</td>
+                      <td className="num">{usd(plan.totalFee, 2)}</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            )}
+            <ul className="reb-notes small">
+              <li>{t("剩下的現金：{0}（整股無條件捨去後沒用完的錢，會累積到下次）", [usd(plan.leftoverCash, 2)])}</li>
+              {plan.skipped
+                .filter((x) => x.reason === "fee")
+                .map((x) => (
+                  <li key={`f${x.symbol}`}>{t("{0}：只需要 {1}，手續費超過 {2}%，累積到下次再{3}", [x.symbol, usd(x.amountUsd), s.minTradeFeePct, x.side === "buy" ? t("買") : t("賣")])}</li>
+                ))}
+              {plan.skipped
+                .filter((x) => x.reason === "share")
+                .map((x) => (
+                  <li key={`s${x.symbol}`}>{t("{0}：金額不到一股", [x.symbol])}</li>
+                ))}
+              {s.mode === "cash" && plan.stillOut.length > 0 && <li className="warn-text">{t("只用新資金拉不回容忍區間：{0}。可以改用「完整再平衡」。", [plan.stillOut.join("、")])}</li>}
+              {s.mode === "full" && plan.noSellNeeded && <li>{t("全部在容忍區間內，不需要賣出，只投入新資金。")}</li>}
+              {legacy && legacy.n > plan.trades.length && (
+                <li>{t("如果照原本「依缺口比例分到每一檔」的做法，要交易 {0} 筆、手續費約 {1}；現在的做法 {2} 筆、{3}。", [legacy.n, usd(legacy.fee, 2), plan.trades.length, usd(plan.totalFee, 2)])}</li>
+              )}
+            </ul>
+          </section>
+
+          <section className="card" aria-labelledby="reb-cost">
+            <h2 id="reb-cost" className="section-title">{t("成本效益")}</h2>
+            {!stats ? (
+              <p className="muted empty">{t("載入中…")}</p>
+            ) : (
+              <>
+                <div className="alloc-scroll">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th></th>
+                        <th className="num">{t("預期報酬")}</th>
+                        <th className="num">{t("波動")}</th>
+                        <th className="num">{t("夏普值")}</th>
+                        <th className="num">{t("最大偏離（百分點）")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(
+                        [
+                          [t("再平衡前（新資金還沒投入）"), stats.before, maxDev(weightsOf(plan.valuesBefore, plan.newCash))],
+                          [t("再平衡後"), stats.after, maxDev(plan.after)],
+                        ] as const
+                      ).map(([name, st, dev]) => (
+                        <tr key={name}>
+                          <td>{name}</td>
+                          <td className="num">{fmtPct(st.ret * 100, 2)}</td>
+                          <td className="num">{fmtPct(st.vol * 100, 2)}</td>
+                          <td className="num">{st.sharpe === null ? "—" : st.sharpe.toFixed(2)}</td>
+                          <td className="num">{dev.toFixed(1)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="small">
+                  {t("波動變化 {0} 個百分點・總手續費 {1}（佔總資產 {2}）", [
+                    pp(stats.after.vol - stats.before.vol),
+                    usd(plan.totalFee, 2),
+                    fmtPct(stats.total > 0 ? (plan.totalFee / stats.total) * 100 : 0, 3),
+                  ])}
+                </p>
+                {advice && (
+                  <div className={`reb-advice reb-advice-${advice}`} role="status">
+                    {advice === "go"
+                      ? drift.emergency
+                        ? t("建議執行：有資產超過緊急門檻。")
+                        : t("建議執行：成本在可以接受的範圍內。")
+                      : advice === "skip"
+                        ? t("建議這次不動：手續費佔總資產超過 {0}%，但波動只降低不到 {1} 個百分點，可以累積到下次。", [s.costThresholdPct, s.minImprovePct])
+                        : t("這次不需要交易。")}
+                  </div>
+                )}
+                <p className="hint">{t("預期報酬與波動用近 {0} 年的歷史資料估計（年化），現金視為無風險；只是模型的估計，不代表未來。", [years])}</p>
+              </>
+            )}
+            {plan.trades.length > 0 && (
+              <div className="reb-record">
+                <label className="small">
+                  <input type="checkbox" checked={applyToPortfolio} disabled={held.isSample} onChange={(e) => setApplyToPortfolio(e.target.checked)} />{" "}
+                  {held.isSample ? t("範例持股不會被修改") : loadMode() === "transactions" ? t("同時寫進交易紀錄") : t("同時更新投資組合的持股股數")}
+                </label>
+                <button type="button" className="btn-primary" onClick={record}>
+                  {t("我已照這個建議下單")}
+                </button>
+                {saved && <span className="small muted">{t("已記錄（{0}）", [saved])}</span>}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      <HistoryCard history={history} onClear={() => setHistory([])} />
+
+      {est && assets.length > 0 && (
+        <BacktestCard
+          dates={est.dates}
+          closes={est.closes}
+          assets={assets}
+          initialUsd={drift.total > 0 ? drift.total : 10000}
+          monthlyUsd={contribUsd}
+          settings={s}
+          usdTwd={usdTwd}
+        />
+      )}
+    </div>
+  );
+}

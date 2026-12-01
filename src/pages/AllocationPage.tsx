@@ -11,27 +11,34 @@ import RiskForm from "../components/allocation/RiskForm";
 import TargetEditor from "../components/allocation/TargetEditor";
 import ViewsEditor from "../components/allocation/ViewsEditor";
 import WeightsBars from "../components/allocation/WeightsBars";
-import { convertToUsd } from "../lib/analytics";
-import { DEFAULT_SETTINGS, KEY_KYC, KEY_SETTINGS, KEY_TARGET, KEY_VIEWS, sanitizeKyc, sanitizeSettings, sanitizeTarget, type AllocSettings, type KycState, type TargetAllocation } from "../lib/allocationStore";
-import { loadFxHistory, loadTicker } from "../lib/data";
+import RebalanceView from "../components/allocation/RebalanceView";
+import { useUsdPrices } from "../components/allocation/useUsdPrices";
+import {
+  DEFAULT_SETTINGS,
+  KEY_KYC,
+  KEY_SETTINGS,
+  KEY_TARGET,
+  KEY_VIEWS,
+  sanitizeKyc,
+  sanitizeSettings,
+  sanitizeTarget,
+  type AllocSettings,
+  type KycState,
+  type TargetAllocation,
+} from "../lib/allocationStore";
 import { t } from "../lib/i18n";
 import { assessRisk, kycComplete } from "../lib/riskProfile";
-import { allocationInsights, capFor, DEFAULT_TICKERS, MARKET_CAP_DATE, MAX_ASSETS, runAllocation, sanitizeViews, type PriceSeries, type View } from "../lib/robo";
-import { PORTFOLIO_HREF } from "../lib/route";
+import { allocationInsights, capFor, DEFAULT_TICKERS, MARKET_CAP_DATE, MAX_ASSETS, runAllocation, sanitizeViews, type View } from "../lib/robo";
+import { ALLOCATION_HREF, PORTFOLIO_HREF, REBALANCE_HREF } from "../lib/route";
 import { readStorage, writeStorage } from "../lib/storage";
-import type { Fundamentals, IndexData } from "../lib/types";
+import type { IndexData } from "../lib/types";
 
 interface Props {
   index: IndexData | null;
   indexError: string | null;
   redUp: boolean;
-}
-
-interface Loaded {
-  key: string;
-  series: PriceSeries[];
-  info: Record<string, (Pick<Fundamentals, "marketCap" | "quoteType"> & { currency: string }) | null>;
-  failed: string[];
+  /** plan = 配置（#/allocation）；rebalance = 再平衡（#/allocation/rebalance） */
+  tab: "plan" | "rebalance";
 }
 
 const pct = (v: number, d = 1) => `${(v * 100).toFixed(d)}%`;
@@ -46,7 +53,7 @@ function usePersisted<T>(key: string, sanitize: (raw: unknown) => T) {
   return [value, setValue] as const;
 }
 
-export default function AllocationPage({ index, indexError }: Props) {
+export default function AllocationPage({ index, indexError, tab }: Props) {
   const known = useMemo(() => new Set(index?.tickers.map((x) => x.symbol) ?? []), [index]);
   const [kyc, setKyc] = usePersisted<KycState>(KEY_KYC, sanitizeKyc);
   const [settings, setSettings] = usePersisted<AllocSettings>(KEY_SETTINGS, (r) => sanitizeSettings(r ?? DEFAULT_SETTINGS));
@@ -63,32 +70,7 @@ export default function AllocationPage({ index, indexError }: Props) {
 
   // ---- 讀價格（每檔一個檔案，有快取；台股換美元）----
   const key = tickers.join(",");
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const fxAll = await loadFxHistory();
-      const fxHist = fxAll?.USDTWD ?? null;
-      const res = await Promise.all(tickers.map((s) => loadTicker(s).then((d) => d, () => null)));
-      const series: PriceSeries[] = [];
-      const info: Loaded["info"] = {};
-      const failed: string[] = [];
-      res.forEach((d, i) => {
-        const sym = tickers[i];
-        if (!d) return void failed.push(sym);
-        const usd = convertToUsd({ time: d.daily.time, close: d.daily.close as number[] }, d.currency, fxHist, index?.fx?.USDTWD);
-        if (!usd) return void failed.push(sym);
-        series.push({ symbol: sym, time: usd.series.time, close: usd.series.close });
-        info[sym] = { marketCap: d.fundamentals?.marketCap ?? null, quoteType: d.fundamentals?.quoteType ?? null, currency: d.currency };
-      });
-      if (!cancelled) setLoaded({ key, series, info, failed });
-    })();
-    return () => {
-      cancelled = true;
-    };
-    // tickers 用 key 判斷有沒有變
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, index?.fx?.USDTWD]);
+  const loaded = useUsdPrices(tickers, index?.fx?.USDTWD);
 
   const risk = kycComplete(kyc.answers) ? assessRisk(kyc.answers, kyc.texts) : null;
   const rf = typeof index?.riskFree === "number" ? index.riskFree : 0.02;
@@ -114,7 +96,12 @@ export default function AllocationPage({ index, indexError }: Props) {
   const addable = (index?.tickers ?? []).filter((x) => !tickers.includes(x.symbol));
   const missingCaps = tickers.filter((s) => caps[s]?.source === "missing" || caps[s]?.source === "user");
 
-  if (indexError) return <div className="card"><p className="error">{t("資料讀取失敗：{0}", [indexError])}</p></div>;
+  if (indexError)
+    return (
+      <div className="card">
+        <p className="error">{t("資料讀取失敗：{0}", [indexError])}</p>
+      </div>
+    );
 
   return (
     <div className="alloc">
@@ -126,201 +113,211 @@ export default function AllocationPage({ index, indexError }: Props) {
         <a className="btn-ghost" href={PORTFOLIO_HREF}>
           ← {t("投資組合")}
         </a>
+        <nav className="segmented alloc-tabs" aria-label={t("資產配置分頁")}>
+          <a href={ALLOCATION_HREF} className={tab === "plan" ? "active" : ""} aria-current={tab === "plan" ? "page" : undefined}>
+            {t("配置")}
+          </a>
+          <a href={REBALANCE_HREF} className={tab === "rebalance" ? "active" : ""} aria-current={tab === "rebalance" ? "page" : undefined}>
+            {t("再平衡")}
+          </a>
+        </nav>
       </div>
 
-      <RiskForm kyc={kyc} onChange={setKyc} result={risk} />
+      {tab === "rebalance" ? (
+        <RebalanceView index={index} target={target} years={settings.years} />
+      ) : (
+        <>
+          <RiskForm kyc={kyc} onChange={setKyc} result={risk} />
 
-      <section className="card" aria-labelledby="alloc-assets">
-        <h2 id="alloc-assets" className="section-title">{t("② 資產與估計期")}</h2>
-        <div className="alloc-chips">
-          {tickers.map((s) => (
-            <span key={s} className="alloc-chip">
-              {s}
-              {!DEFAULT_TICKERS.includes(s) && (
-                <button type="button" aria-label={t("移除 {0}", [s])} onClick={() => setSettings({ ...settings, extra: settings.extra.filter((x) => x !== s) })}>
-                  ×
-                </button>
-              )}
-            </span>
-          ))}
-          {tickers.length < MAX_ASSETS && addable.length > 0 && (
-            <select
-              aria-label={t("加入資產")}
-              value=""
-              onChange={(e) => e.target.value && setSettings({ ...settings, extra: [...settings.extra, e.target.value] })}
-            >
-              <option value="">{t("＋ 加入資產")}</option>
-              {addable.map((x) => (
-                <option key={x.symbol} value={x.symbol}>
-                  {x.symbol} {x.name}
-                </option>
+          <section className="card" aria-labelledby="alloc-assets">
+            <h2 id="alloc-assets" className="section-title">
+              {t("② 資產與估計期")}
+            </h2>
+            <div className="alloc-chips">
+              {tickers.map((s) => (
+                <span key={s} className="alloc-chip">
+                  {s}
+                  {!DEFAULT_TICKERS.includes(s) && (
+                    <button type="button" aria-label={t("移除 {0}", [s])} onClick={() => setSettings({ ...settings, extra: settings.extra.filter((x) => x !== s) })}>
+                      ×
+                    </button>
+                  )}
+                </span>
               ))}
-            </select>
-          )}
-        </div>
-        {missingCaps.length > 0 && (
-          <div className="alloc-caps">
-            <p className="small">{t("下面的資產沒有市值資料（多半是 ETF），請填資產規模（十億美元），用來算市值權重：")}</p>
-            <div className="alloc-target-grid">
-              {missingCaps.map((s) => (
-                <label key={s} className="field">
-                  <span>{s}</span>
-                  <input
-                    className="text-input num"
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="any"
-                    placeholder="50"
-                    value={settings.caps[s] ?? ""}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      const next = { ...settings.caps };
-                      if (v > 0) next[s] = v;
-                      else delete next[s];
-                      setSettings({ ...settings, caps: next });
-                    }}
-                  />
-                </label>
-              ))}
-            </div>
-          </div>
-        )}
-        <div className="field alloc-years">
-          <span>{t("估計期（用最近幾年的日報酬估計報酬與風險）")}</span>
-          <div className="segmented" role="radiogroup" aria-label={t("估計期")}>
-            {([3, 5] as const).map((y) => (
-              <button key={y} type="button" role="radio" aria-checked={settings.years === y} className={settings.years === y ? "active" : ""} onClick={() => setSettings({ ...settings, years: y })}>
-                {t("近 {0} 年", [y])}
-              </button>
-            ))}
-          </div>
-        </div>
-        <p className="hint">{t("原本 10 檔的市值權重用 {0} 的市值／ETF 規模（和原本的版本一致）；加入的個股用基本面資料的市值。", [MARKET_CAP_DATE])}</p>
-        {loaded?.failed.length ? <p className="warn-text small">{t("讀不到這些資產的價格，先略過：{0}", [loaded.failed.join("、")])}</p> : null}
-      </section>
-
-      <ViewsEditor views={safeViews} tickers={tickers} onChange={setViews} />
-
-      <section className="card" aria-labelledby="alloc-result">
-        <h2 id="alloc-result" className="section-title">{t("④ 配置結果")}</h2>
-        {!risk ? (
-          <p className="muted">{t("先完成 ① 風險屬性問卷。")}</p>
-        ) : !loaded || loaded.key !== key ? (
-          <p className="muted empty">{t("載入中…")}</p>
-        ) : !result ? (
-          <p className="muted">{t("價格資料不足，無法計算。")}</p>
-        ) : (
-          <>
-            <p className="muted small">
-              {t("估計期 {0} ～ {1}（{2} 個交易日）・無風險利率 {3}・λ = {4}（{5}）・δ = 2.5・τ = 0.05", [result.from, result.to, result.nDays, pct(rf, 2), risk.lambda, t(risk.profile)])}
-            </p>
-            <h3 className="alloc-sub">{t("權重比較")}</h3>
-            <WeightsBars
-              tickers={result.tickers}
-              series={[
-                { label: t("市值權重"), color: "var(--s1)", w: result.wMkt },
-                { label: "MVO", color: "var(--s2)", w: result.wMvo },
-                { label: "Black–Litterman", color: "var(--s3)", w: result.wBl },
-              ]}
-            />
-            <h3 className="alloc-sub">{t("效率前緣")}</h3>
-            <AllocFrontier
-              mvo={result.frontierMvo.map(([v, r]) => ({ vol: v, ret: r + rf }))}
-              bl={result.frontierBl.map(([v, r]) => ({ vol: v, ret: r + rf }))}
-              points={[
-                { label: t("市值組合"), color: "var(--s1)", p: { vol: result.summary.market.vol, ret: result.summary.market.ret } },
-                { label: t("MVO 最適"), color: "var(--s2)", p: { vol: result.summary.mvo.vol, ret: result.summary.mvo.ret }, star: true },
-                { label: t("BL 最適"), color: "var(--s3)", p: { vol: result.summary.bl.vol, ret: result.summary.bl.ret }, star: true },
-              ]}
-            />
-            <h3 className="alloc-sub">{t("配置摘要")}</h3>
-            <div className="alloc-scroll">
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>{t("組合")}</th>
-                    <th className="num">{t("預期報酬")}</th>
-                    <th className="num">{t("波動")}</th>
-                    <th className="num">{t("夏普值")}</th>
-                    <th>{t("最大權重")}</th>
-                    <th className="num">{t("有效資產數")}</th>
-                    <th className="num">{t("與市值權重偏離")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(
-                    [
-                      [t("市值權重"), result.summary.market],
-                      ["MVO", result.summary.mvo],
-                      ["Black–Litterman", result.summary.bl],
-                    ] as const
-                  ).map(([name, s]) => (
-                    <tr key={name}>
-                      <td>{name}</td>
-                      <td className="num">{pct(s.ret)}</td>
-                      <td className="num">{pct(s.vol)}</td>
-                      <td className="num">{s.sharpe === null ? "—" : s.sharpe.toFixed(2)}</td>
-                      <td>
-                        {s.maxTicker} <span className="num">{pct(s.maxW)}</span>
-                      </td>
-                      <td className="num">{s.effective.toFixed(1)}</td>
-                      <td className="num">{pct(s.deviation)}</td>
-                    </tr>
+              {tickers.length < MAX_ASSETS && addable.length > 0 && (
+                <select aria-label={t("加入資產")} value="" onChange={(e) => e.target.value && setSettings({ ...settings, extra: [...settings.extra, e.target.value] })}>
+                  <option value="">{t("＋ 加入資產")}</option>
+                  {addable.map((x) => (
+                    <option key={x.symbol} value={x.symbol}>
+                      {x.symbol} {x.name}
+                    </option>
                   ))}
-                </tbody>
-              </table>
+                </select>
+              )}
             </div>
-            <ul className="alloc-insights">
-              {allocationInsights(result).map((x, i) => (
-                <li key={i}>{t(x.text, x.params)}</li>
-              ))}
-            </ul>
-            <details className="alloc-details">
-              <summary>{t("預期報酬估計：歷史平均、均衡先驗、BL 後驗")}</summary>
-              <div className="alloc-scroll">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>{t("資產")}</th>
-                      <th className="num">{t("市值權重")}</th>
-                      <th className="num">{t("歷史平均報酬")}</th>
-                      <th className="num">{t("均衡先驗 Π")}</th>
-                      <th className="num">{t("BL 後驗")}</th>
-                      <th className="num">{t("後驗 − 先驗")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.tickers.map((s, i) => (
-                      <tr key={s}>
-                        <td>{s}</td>
-                        <td className="num">{pct(result.wMkt[i])}</td>
-                        <td className="num">{pct(result.annRet[i], 2)}</td>
-                        <td className="num">{pct(result.bl.pi[i] + rf, 2)}</td>
-                        <td className="num">{pct(result.bl.muBl[i] + rf, 2)}</td>
-                        <td className="num">{signed(result.bl.muBl[i] - result.bl.pi[i])}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            {missingCaps.length > 0 && (
+              <div className="alloc-caps">
+                <p className="small">{t("下面的資產沒有市值資料（多半是 ETF），請填資產規模（十億美元），用來算市值權重：")}</p>
+                <div className="alloc-target-grid">
+                  {missingCaps.map((s) => (
+                    <label key={s} className="field">
+                      <span>{s}</span>
+                      <input
+                        className="text-input num"
+                        type="number"
+                        inputMode="decimal"
+                        min="0"
+                        step="any"
+                        placeholder="50"
+                        value={settings.caps[s] ?? ""}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          const next = { ...settings.caps };
+                          if (v > 0) next[s] = v;
+                          else delete next[s];
+                          setSettings({ ...settings, caps: next });
+                        }}
+                      />
+                    </label>
+                  ))}
+                </div>
               </div>
-              <p className="hint">
-                {t("均衡先驗 Π = δΣw_mkt（市值權重反推的市場共識報酬）；BL 後驗 = 依觀點與信心調整後的報酬。數字都是根據歷史資料與假設參數算出的模型結果，不代表未來報酬。")}
-              </p>
-            </details>
-          </>
-        )}
-      </section>
+            )}
+            <div className="field alloc-years">
+              <span>{t("估計期（用最近幾年的日報酬估計報酬與風險）")}</span>
+              <div className="segmented" role="radiogroup" aria-label={t("估計期")}>
+                {([3, 5] as const).map((y) => (
+                  <button
+                    key={y}
+                    type="button"
+                    role="radio"
+                    aria-checked={settings.years === y}
+                    className={settings.years === y ? "active" : ""}
+                    onClick={() => setSettings({ ...settings, years: y })}
+                  >
+                    {t("近 {0} 年", [y])}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="hint">{t("原本 10 檔的市值權重用 {0} 的市值／ETF 規模（和原本的版本一致）；加入的個股用基本面資料的市值。", [MARKET_CAP_DATE])}</p>
+            {loaded?.failed.length ? <p className="warn-text small">{t("讀不到這些資產的價格，先略過：{0}", [loaded.failed.join("、")])}</p> : null}
+          </section>
 
-      {result && candidates && (
-        <TargetEditor
-          tickers={result.tickers}
-          candidates={candidates}
-          profile={risk?.profile ?? null}
-          saved={target}
-          onSave={setTarget}
-          onDelete={() => setTarget(null)}
-        />
+          <ViewsEditor views={safeViews} tickers={tickers} onChange={setViews} />
+
+          <section className="card" aria-labelledby="alloc-result">
+            <h2 id="alloc-result" className="section-title">
+              {t("④ 配置結果")}
+            </h2>
+            {!risk ? (
+              <p className="muted">{t("先完成 ① 風險屬性問卷。")}</p>
+            ) : !loaded || loaded.key !== key ? (
+              <p className="muted empty">{t("載入中…")}</p>
+            ) : !result ? (
+              <p className="muted">{t("價格資料不足，無法計算。")}</p>
+            ) : (
+              <>
+                <p className="muted small">
+                  {t("估計期 {0} ～ {1}（{2} 個交易日）・無風險利率 {3}・λ = {4}（{5}）・δ = 2.5・τ = 0.05", [result.from, result.to, result.nDays, pct(rf, 2), risk.lambda, t(risk.profile)])}
+                </p>
+                <h3 className="alloc-sub">{t("權重比較")}</h3>
+                <WeightsBars
+                  tickers={result.tickers}
+                  series={[
+                    { label: t("市值權重"), color: "var(--s1)", w: result.wMkt },
+                    { label: "MVO", color: "var(--s2)", w: result.wMvo },
+                    { label: "Black–Litterman", color: "var(--s3)", w: result.wBl },
+                  ]}
+                />
+                <h3 className="alloc-sub">{t("效率前緣")}</h3>
+                <AllocFrontier
+                  mvo={result.frontierMvo.map(([v, r]) => ({ vol: v, ret: r + rf }))}
+                  bl={result.frontierBl.map(([v, r]) => ({ vol: v, ret: r + rf }))}
+                  points={[
+                    { label: t("市值組合"), color: "var(--s1)", p: { vol: result.summary.market.vol, ret: result.summary.market.ret } },
+                    { label: t("MVO 最適"), color: "var(--s2)", p: { vol: result.summary.mvo.vol, ret: result.summary.mvo.ret }, star: true },
+                    { label: t("BL 最適"), color: "var(--s3)", p: { vol: result.summary.bl.vol, ret: result.summary.bl.ret }, star: true },
+                  ]}
+                />
+                <h3 className="alloc-sub">{t("配置摘要")}</h3>
+                <div className="alloc-scroll">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>{t("組合")}</th>
+                        <th className="num">{t("預期報酬")}</th>
+                        <th className="num">{t("波動")}</th>
+                        <th className="num">{t("夏普值")}</th>
+                        <th>{t("最大權重")}</th>
+                        <th className="num">{t("有效資產數")}</th>
+                        <th className="num">{t("與市值權重偏離")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(
+                        [
+                          [t("市值權重"), result.summary.market],
+                          ["MVO", result.summary.mvo],
+                          ["Black–Litterman", result.summary.bl],
+                        ] as const
+                      ).map(([name, s]) => (
+                        <tr key={name}>
+                          <td>{name}</td>
+                          <td className="num">{pct(s.ret)}</td>
+                          <td className="num">{pct(s.vol)}</td>
+                          <td className="num">{s.sharpe === null ? "—" : s.sharpe.toFixed(2)}</td>
+                          <td>
+                            {s.maxTicker} <span className="num">{pct(s.maxW)}</span>
+                          </td>
+                          <td className="num">{s.effective.toFixed(1)}</td>
+                          <td className="num">{pct(s.deviation)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <ul className="alloc-insights">
+                  {allocationInsights(result).map((x, i) => (
+                    <li key={i}>{t(x.text, x.params)}</li>
+                  ))}
+                </ul>
+                <details className="alloc-details">
+                  <summary>{t("預期報酬估計：歷史平均、均衡先驗、BL 後驗")}</summary>
+                  <div className="alloc-scroll">
+                    <table className="data-table">
+                      <thead>
+                        <tr>
+                          <th>{t("資產")}</th>
+                          <th className="num">{t("市值權重")}</th>
+                          <th className="num">{t("歷史平均報酬")}</th>
+                          <th className="num">{t("均衡先驗 Π")}</th>
+                          <th className="num">{t("BL 後驗")}</th>
+                          <th className="num">{t("後驗 − 先驗")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {result.tickers.map((s, i) => (
+                          <tr key={s}>
+                            <td>{s}</td>
+                            <td className="num">{pct(result.wMkt[i])}</td>
+                            <td className="num">{pct(result.annRet[i], 2)}</td>
+                            <td className="num">{pct(result.bl.pi[i] + rf, 2)}</td>
+                            <td className="num">{pct(result.bl.muBl[i] + rf, 2)}</td>
+                            <td className="num">{signed(result.bl.muBl[i] - result.bl.pi[i])}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="hint">{t("均衡先驗 Π = δΣw_mkt（市值權重反推的市場共識報酬）；BL 後驗 = 依觀點與信心調整後的報酬。數字都是根據歷史資料與假設參數算出的模型結果，不代表未來報酬。")}</p>
+                </details>
+              </>
+            )}
+          </section>
+
+          {result && candidates && <TargetEditor tickers={result.tickers} candidates={candidates} profile={risk?.profile ?? null} saved={target} onSave={setTarget} onDelete={() => setTarget(null)} />}
+        </>
       )}
       <p className="hint alloc-foot">{t("本頁的模型結果只供學習參考，非投資建議。")}</p>
     </div>
