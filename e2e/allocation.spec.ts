@@ -130,3 +130,35 @@ test("資產配置：滾動回測（機器人算的準不準）展開才計算�
   await expectNoHorizontalScroll(page);
   await errs.expectNoErrors();
 });
+
+test("資產配置和我的投資組合聯動：我的組合一起比較、資產清單改成我的持股、維持現在當目標", async ({ page }) => {
+  const errs = trackErrors(page);
+  await page.goto("/#/allocation");
+  // 範例持股 → 不能用「我的持股」
+  await fillKyc(page);
+  await expect(page.getByRole("radio", { name: /我的持股/ })).toBeDisabled();
+  await page.evaluate(() => {
+    const h = (symbol: string, shares: number, type = "core") => ({ id: symbol + type, symbol, shares, cost: 1, type, tpPct: null, slPct: null });
+    localStorage.setItem("stockdash:portfolio:holdings", JSON.stringify([h("VOO", 10), h("QQQ", 5), h("0050.TW", 100), h("NVDA", 3, "short")]));
+    localStorage.setItem("stockdash:portfolio:isSample", "false");
+  });
+  await page.reload();
+  // 有自己的持股 → 預設就用我的持股；切回原本 10 檔：我的組合一起比，0050 不在清單 → 提醒
+  await expect(page.getByRole("radio", { name: "我的持股（3 檔）" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("radio", { name: "原本的 10 檔" }).click();
+  const cmp = page.locator(".my-compare");
+  await expect(cmp).toContainText("我的組合（現在）");
+  await expect(cmp).toContainText("0050.TW");
+  await expect(page.locator(".wbars-legend")).toContainText("我的組合");
+  // 切換成我的持股：只算核心持股（短線的 NVDA 不算）
+  await page.getByRole("radio", { name: "我的持股（3 檔）" }).click();
+  await expect(page.locator(".wbars-table tbody tr")).toHaveCount(3);
+  await expect(cmp.locator(".warn-text")).toHaveCount(0);
+  // 維持現在的配置 → 目標配置 source = current
+  await cmp.getByRole("button", { name: "維持現在的配置" }).click();
+  await expect(cmp).toContainText("目標配置是維持現在");
+  const target = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:allocation:target") ?? "null"));
+  expect(target.source).toBe("current");
+  expect(Object.keys(target.weights).sort()).toEqual(["0050.TW", "QQQ", "VOO"]);
+  await errs.expectNoErrors();
+});

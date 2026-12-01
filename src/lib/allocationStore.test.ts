@@ -11,7 +11,8 @@ describe("allocationStore", () => {
   });
   it("設定：去重、只留觀察清單的代號、ETF 規模要是正數、估計期 3、5 或 10 年", () => {
     const s = sanitizeSettings({ extra: ["AAPL", "AAPL", "ZZZ", 3], caps: { SMH: 20, X: -1, Y: "a" }, years: 9 }, new Set(["AAPL", "SMH"]));
-    expect(s).toEqual({ extra: ["AAPL"], caps: { SMH: 20 }, years: 5, capSource: "latest" });
+    expect(s).toEqual({ extra: ["AAPL"], caps: { SMH: 20 }, years: 5, capSource: "latest", universe: "auto" });
+    expect(sanitizeSettings({ universe: "holdings" }).universe).toBe("holdings");
     expect(sanitizeSettings({ years: 3 }).years).toBe(3);
     expect(sanitizeSettings({ years: 10, capSource: "2023" })).toMatchObject({ years: 10, capSource: "2023" });
   });

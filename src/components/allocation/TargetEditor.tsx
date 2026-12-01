@@ -7,18 +7,19 @@ import { t } from "../../lib/i18n";
 
 interface Props {
   tickers: string[];
-  candidates: Record<Exclude<TargetSource, "manual">, number[]>;
+  /** current = 我現在的組合（有自己的持股才有） */
+  candidates: Record<Exclude<TargetSource, "manual" | "current">, number[]> & { current?: number[] };
   profile: string | null;
   saved: TargetAllocation | null;
   onSave: (t: TargetAllocation) => void;
   onDelete: () => void;
 }
 
-const SOURCE_LABEL: Record<TargetSource, string> = { bl: "Black–Litterman", mvo: "MVO", market: "市值權重", equal: "等權重 1/N", manual: "手動調整" };
+const SOURCE_LABEL: Record<TargetSource, string> = { bl: "Black–Litterman", mvo: "MVO", market: "市值權重", equal: "等權重 1/N", current: "我的組合（維持現在）", manual: "手動調整" };
 
 export default function TargetEditor({ tickers, candidates, profile, saved, onSave, onDelete }: Props) {
   const [source, setSource] = useState<TargetSource>("bl");
-  const fill = (src: Exclude<TargetSource, "manual">) => Object.fromEntries(tickers.map((tk, i) => [tk, String(Math.round(candidates[src][i] * 1000) / 10)]));
+  const fill = (src: Exclude<TargetSource, "manual">) => Object.fromEntries(tickers.map((tk, i) => [tk, String(Math.round((candidates[src]?.[i] ?? 0) * 1000) / 10)]));
   const [pcts, setPcts] = useState<Record<string, string>>(() => fill("bl"));
   // 資產或計算結果改變時（例如換了觀點），沒有手動改過就跟著更新
   useEffect(() => {
@@ -55,7 +56,7 @@ export default function TargetEditor({ tickers, candidates, profile, saved, onSa
         <p className="muted">{t("還沒有目標配置。從下面選一個起點、需要的話微調權重，再按「儲存」。")}</p>
       )}
       <div className="segmented alloc-src" role="radiogroup" aria-label={t("從哪一種權重開始")}>
-        {(["bl", "mvo", "market", "equal"] as const).map((s) => (
+        {(candidates.current ? (["current", "bl", "mvo", "market", "equal"] as const) : (["bl", "mvo", "market", "equal"] as const)).map((s) => (
           <button
             key={s}
             type="button"

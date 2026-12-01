@@ -14,6 +14,10 @@ import WeightsBars from "../components/allocation/WeightsBars";
 import OosCard from "../components/allocation/OosCard";
 import WalkForwardCard from "../components/allocation/WalkForwardCard";
 import BiasChecklist from "../components/BiasChecklist";
+import MyPortfolioCompare from "../components/allocation/MyPortfolioCompare";
+import { splitsOf } from "../lib/corporateActions";
+import { alignToUniverse, heldWeights } from "../lib/myPortfolio";
+import { loadHoldings } from "../lib/portfolioStore";
 import RebalanceView from "../components/allocation/RebalanceView";
 import GoalView from "../components/allocation/GoalView";
 import JournalView from "../components/allocation/JournalView";
@@ -30,6 +34,7 @@ import {
   type AllocSettings,
   type KycState,
   type TargetAllocation,
+  type TargetSource,
 } from "../lib/allocationStore";
 import { t } from "../lib/i18n";
 import { assessRisk, kycComplete } from "../lib/riskProfile";
@@ -44,6 +49,11 @@ interface Props {
   redUp: boolean;
   /** plan = 配置（#/allocation）；rebalance = 再平衡；goal = 目標試算；journal = 交易日誌（#/allocation/<分頁>） */
   tab: "plan" | "rebalance" | "goal" | "journal";
+}
+
+/** 權重陣列 → 目標配置（只留 > 0 的） */
+function toTarget(tickers: string[], w: number[], source: TargetSource, profile: string | null): TargetAllocation {
+  return { weights: Object.fromEntries(tickers.map((tk, i) => [tk, w[i]]).filter(([, v]) => (v as number) > 0)), source, profile, savedAt: new Date().toISOString().slice(0, 10) };
 }
 
 const pct = (v: number, d = 1) => `${(v * 100).toFixed(d)}%`;
@@ -64,11 +74,25 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
   const [settings, setSettings] = usePersisted<AllocSettings>(KEY_SETTINGS, (r) => sanitizeSettings(r ?? DEFAULT_SETTINGS));
   const [target, setTarget] = usePersisted<TargetAllocation | null>(KEY_TARGET, sanitizeTarget);
 
-  // 資產清單：原本 10 檔＋自己加的（只留觀察清單裡有的）
+  // 我的投資組合（持股或交易紀錄算出來的；範例持股不算）→ 權重，和機器人的建議放在一起比
+  const held = useMemo(() => loadHoldings(splitsOf(index)), [index]);
+  const usdTwd = index?.fx?.USDTWD && index.fx.USDTWD > 0 ? index.fx.USDTWD : 32;
+  const mine = useMemo(() => {
+    if (!index || held.isSample) return null;
+    const quotes = Object.fromEntries(index.tickers.map((x) => [x.symbol, { price: x.lastClose, currency: x.currency }]));
+    return heldWeights(held.holdings, quotes, usdTwd);
+  }, [index, held, usdTwd]);
+  // 我的持股裡在觀察清單（有價格）的，依市值大到小
+  const mySymbols = useMemo(() => (mine ? mine.symbols.filter((s) => known.size === 0 || known.has(s)) : []), [mine, known]);
+  const canUseHoldings = mySymbols.length >= 2;
+  const useHoldings = canUseHoldings && (settings.universe === "holdings" || settings.universe === "auto");
+
+  // 資產清單：原本 10 檔（或我的持股）＋自己加的（只留觀察清單裡有的）
+  const base = useHoldings ? mySymbols : DEFAULT_TICKERS;
   const tickers = useMemo(() => {
-    const extra = settings.extra.filter((s) => !DEFAULT_TICKERS.includes(s) && (known.size === 0 || known.has(s)));
-    return [...DEFAULT_TICKERS, ...extra].slice(0, MAX_ASSETS);
-  }, [settings.extra, known]);
+    const extra = settings.extra.filter((s) => !base.includes(s) && (known.size === 0 || known.has(s)));
+    return [...base, ...extra].slice(0, MAX_ASSETS);
+  }, [settings.extra, known, base]);
   const [views, setViews] = usePersisted<View[]>(KEY_VIEWS, (r) => sanitizeViews(r ?? undefined, DEFAULT_TICKERS));
   // 資產被移除時，觀點裡用到它的要換掉
   const safeViews = useMemo(() => sanitizeViews(views, tickers), [views, tickers]);
@@ -98,7 +122,13 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
     });
   }, [risk?.lambda, loaded, capNumbers, safeViews, rf, settings.years]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const candidates = useMemo(() => (result ? { bl: result.wBl, mvo: result.wMvo, market: result.wMkt, equal: result.tickers.map(() => 1 / result.tickers.length) } : null), [result]);
+  // 我的組合對齊到資產清單（清單外的持股先拿掉；用「我的持股」當清單時不會有）
+  const aligned = useMemo(() => (mine && result ? alignToUniverse(mine, result.tickers) : null), [mine, result]);
+  const mineSummary = useMemo(
+    () => (aligned && result ? summarize(aligned.w, result.bl.muBl, result.bl.covBl, result.wMkt, result.tickers, rf) : null),
+    [aligned, result, rf],
+  );
+  const candidates = useMemo(() => (result ? { bl: result.wBl, mvo: result.wMvo, market: result.wMkt, equal: result.tickers.map(() => 1 / result.tickers.length), ...(aligned ? { current: aligned.w } : {}) } : null), [result, aligned]);
   // 四種方法現在各自的預期報酬與波動（等權重用歷史平均，和滾動回測的算法一致）
   const current = useMemo(() => {
     if (!result || !candidates) return null;
@@ -163,11 +193,38 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
             <h2 id="alloc-assets" className="section-title">
               {t("② 資產與估計期")}
             </h2>
+            <div className="field alloc-years">
+              <span>{t("資產清單")}</span>
+              <div className="segmented" role="radiogroup" aria-label={t("資產清單")}>
+                <button type="button" role="radio" aria-checked={!useHoldings} className={!useHoldings ? "active" : ""} onClick={() => setSettings({ ...settings, universe: "default" })}>
+                  {t("原本的 10 檔")}
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={useHoldings}
+                  className={useHoldings ? "active" : ""}
+                  disabled={!canUseHoldings}
+                  onClick={() => setSettings({ ...settings, universe: "holdings" })}
+                >
+                  {t("我的持股（{0} 檔）", [mySymbols.length])}
+                </button>
+              </div>
+            </div>
+            {!canUseHoldings && (
+              <p className="muted small">
+                {held.isSample || !mine ? t("投資組合目前是範例或空的：輸入自己的持股後，可以直接分析你持有的資產，並和建議的配置比較。") : t("你的持股在觀察清單裡少於 2 檔，無法只用持股計算。")}{" "}
+                <a href={PORTFOLIO_HREF}>{t("去投資組合 →")}</a>
+              </p>
+            )}
+            {useHoldings && mine && (
+              <p className="muted small">{mine.coreOnly ? t("用你的核心持股（依市值排序，短線部位不算）。持股改了，這裡會跟著變。") : t("用你的持股（依市值排序）。持股改了，這裡會跟著變。")}</p>
+            )}
             <div className="alloc-chips">
               {tickers.map((s) => (
                 <span key={s} className="alloc-chip">
                   {s}
-                  {!DEFAULT_TICKERS.includes(s) && (
+                  {!base.includes(s) && (
                     <button type="button" aria-label={t("移除 {0}", [s])} onClick={() => setSettings({ ...settings, extra: settings.extra.filter((x) => x !== s) })}>
                       ×
                     </button>
@@ -276,6 +333,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                 <WeightsBars
                   tickers={result.tickers}
                   series={[
+                    ...(aligned ? [{ label: t("我的組合"), color: "var(--s4)", w: aligned.w }] : []),
                     { label: t("市值權重"), color: "var(--s1)", w: result.wMkt },
                     { label: "MVO", color: "var(--s2)", w: result.wMvo },
                     { label: "Black–Litterman", color: "var(--s3)", w: result.wBl },
@@ -289,6 +347,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                     { label: t("市值組合"), color: "var(--s1)", p: { vol: result.summary.market.vol, ret: result.summary.market.ret } },
                     { label: t("MVO 最適"), color: "var(--s2)", p: { vol: result.summary.mvo.vol, ret: result.summary.mvo.ret }, star: true },
                     { label: t("BL 最適"), color: "var(--s3)", p: { vol: result.summary.bl.vol, ret: result.summary.bl.ret }, star: true },
+                    ...(mineSummary ? [{ label: t("我的組合"), color: "var(--s4)", p: { vol: mineSummary.vol, ret: mineSummary.ret } }] : []),
                   ]}
                 />
                 <h3 className="alloc-sub">{t("配置摘要")}</h3>
@@ -306,13 +365,12 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                       </tr>
                     </thead>
                     <tbody>
-                      {(
-                        [
-                          [t("市值權重"), result.summary.market],
-                          ["MVO", result.summary.mvo],
-                          ["Black–Litterman", result.summary.bl],
-                        ] as const
-                      ).map(([name, s]) => (
+                      {[
+                        ...(mineSummary ? ([[t("我的組合（現在）"), mineSummary]] as const) : []),
+                        [t("市值權重"), result.summary.market] as const,
+                        ["MVO", result.summary.mvo] as const,
+                        ["Black–Litterman", result.summary.bl] as const,
+                      ].map(([name, s]) => (
                         <tr key={name}>
                           <td>{name}</td>
                           <td className="num">{pct(s.ret)}</td>
@@ -333,6 +391,18 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                     <li key={i}>{t(x.text, x.params)}</li>
                   ))}
                 </ul>
+                {aligned && mineSummary && (
+                  <MyPortfolioCompare
+                    tickers={result.tickers}
+                    mine={aligned}
+                    mineSummary={mineSummary}
+                    bl={result.wBl}
+                    blSummary={result.summary.bl}
+                    targetSource={target?.source ?? null}
+                    onSaveBl={() => setTarget(toTarget(result.tickers, result.wBl, "bl", risk.profile))}
+                    onKeepMine={() => setTarget(toTarget(result.tickers, aligned.w, "current", risk.profile))}
+                  />
+                )}
                 {candidates && current && (
                   <WalkForwardCard
                     tickers={result.tickers}

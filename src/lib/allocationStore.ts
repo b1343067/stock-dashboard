@@ -38,19 +38,21 @@ export interface AllocSettings {
   years: 3 | 5 | 10;
   /** 市值權重的來源：latest = 最新市值與 ETF 規模、2023 = 原本版本的常數 */
   capSource: CapSource;
+  /** 資產清單：default = 原本的 10 檔；holdings = 我的持股；auto（沒選過）= 有自己的持股就用持股（都會加上自己加的資產） */
+  universe: "auto" | "default" | "holdings";
 }
 
-export const DEFAULT_SETTINGS: AllocSettings = { extra: [], caps: {}, years: 5, capSource: "latest" };
+export const DEFAULT_SETTINGS: AllocSettings = { extra: [], caps: {}, years: 5, capSource: "latest", universe: "auto" };
 
 export function sanitizeSettings(raw: unknown, known?: Set<string>): AllocSettings {
   const o = (raw ?? {}) as Partial<AllocSettings>;
   const extra = Array.isArray(o.extra) ? [...new Set(o.extra.filter((s): s is string => typeof s === "string" && (!known || known.has(s))))] : [];
   const caps: Record<string, number> = {};
   for (const [k, v] of Object.entries(o.caps ?? {})) if (typeof v === "number" && Number.isFinite(v) && v > 0) caps[k] = v;
-  return { extra, caps, years: o.years === 3 || o.years === 10 ? o.years : 5, capSource: o.capSource === "2023" ? "2023" : "latest" };
+  return { extra, caps, years: o.years === 3 || o.years === 10 ? o.years : 5, capSource: o.capSource === "2023" ? "2023" : "latest", universe: o.universe === "holdings" || o.universe === "default" ? o.universe : "auto" };
 }
 
-export type TargetSource = "bl" | "mvo" | "market" | "equal" | "manual";
+export type TargetSource = "bl" | "mvo" | "market" | "equal" | "current" | "manual";
 
 export interface TargetAllocation {
   /** 代號 → 權重（0～1，總和 1） */
@@ -68,7 +70,7 @@ export function sanitizeTarget(raw: unknown): TargetAllocation | null {
   const sum = Object.values(w).reduce((a, b) => a + b, 0);
   if (sum <= 0) return null;
   for (const k of Object.keys(w)) w[k] /= sum;
-  const source: TargetSource = o.source === "mvo" || o.source === "market" || o.source === "equal" || o.source === "manual" ? o.source : "bl";
+  const source: TargetSource = o.source === "mvo" || o.source === "market" || o.source === "equal" || o.source === "current" || o.source === "manual" ? o.source : "bl";
   return { weights: w, source, profile: typeof o.profile === "string" ? o.profile : null, savedAt: typeof o.savedAt === "string" ? o.savedAt : "" };
 }
 

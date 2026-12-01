@@ -1616,3 +1616,12 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .wf-done { color: var(--accent); font-weight: 600; }
 .wf-more { margin-top: 8px; }
 .wf-more > summary { cursor: pointer; color: var(--text-2); }
+
+/* 資產配置：我的組合 vs 建議 */
+.my-compare { margin: 14px 0; padding: 14px 16px; border: 1px solid var(--border); border-left: 4px solid var(--s4); border-radius: 12px; }
+.my-compare .alloc-sub { margin-top: 0; }
+.my-compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; }
+.my-compare-grid > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; }
+.my-gaps { margin: 4px 0 8px; padding-left: 18px; }
+.my-compare-actions { flex-wrap: wrap; margin-top: 6px; }
+@media (max-width: 480px) { .my-compare-grid { grid-template-columns: 1fr; } }
