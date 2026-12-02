@@ -1631,3 +1631,6 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .sell-form .btn-link { align-self: flex-start; padding: 0; }
 .realized-scroll { overflow-x: auto; }
 .realized-scroll .data-table th, .realized-scroll .data-table td { white-space: nowrap; }
+.sell-preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; }
+.sell-preview-grid > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+@media (max-width: 480px) { .sell-preview-grid { grid-template-columns: 1fr 1fr; } .sell-preview-grid > span:last-child { grid-column: 1 / -1; } }

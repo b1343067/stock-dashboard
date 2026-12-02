@@ -33,6 +33,29 @@ describe("持股模式賣出", () => {
   });
 });
 
+describe("券商用先進先出：填這次賣出的總成本", () => {
+  // 範例：兩批各 3 股，早的一批便宜。平均成本 100，賣出早的那批（總成本 270、每股 90）
+  const lots = [h("t", "TTT", 6, 100)];
+  it("損益和對帳單一致：收入 = 股數 × 成交價 − 手續費，損益 = 收入 − 這批成本", () => {
+    const r = sellHolding(lots, "t", { shares: 3, price: 120, fee: 1, date: "2026-12-01", costTotal: 270 }, "USD", id);
+    if ("error" in r) throw new Error(r.error);
+    expect(r.record.pnl).toBe(89); // 359 − 270
+    expect(r.record.cost).toBe(90);
+    // 剩下 3 股的平均成本 = (600 − 270) ÷ 3 = 110 → 總成本不變
+    expect(r.holdings[0]).toMatchObject({ shares: 3, cost: 110 });
+  });
+  it("預覽：收入、成本、損益、報酬率", async () => {
+    const { sellPreview } = await import("./sell");
+    expect(sellPreview({ shares: 6, cost: 100 }, { shares: 3, price: 120, fee: 1, costTotal: 270 })).toEqual({ proceeds: 359, cost: 270, pnl: 89, pct: (89 / 270) * 100 });
+    // 沒填成本 → 股數 × 平均成本
+    expect(sellPreview({ shares: 6, cost: 100 }, { shares: 3, price: 120, fee: 0 }).cost).toBe(300);
+  });
+  it("成本不合理 → 錯誤", () => {
+    expect(sellHolding(lots, "t", { shares: 3, price: 120, fee: 0, date: "2026-12-01", costTotal: -1 }, "USD", id)).toEqual({ error: "成本不能是負的" });
+    expect(sellHolding(lots, "t", { shares: 3, price: 120, fee: 0, date: "2026-12-01", costTotal: 700 }, "USD", id)).toEqual({ error: "這次的成本超過全部持股的成本" });
+  });
+});
+
 describe("已實現損益紀錄", () => {
   it("讀回來的格式檢查：壞的略過、新的在前", () => {
     const raw = [
@@ -58,6 +81,6 @@ describe("已實現損益紀錄", () => {
 describe("錯誤訊息都有英文", () => {
   it("sellHolding 的每個錯誤", async () => {
     const { EN } = await import("./i18n-en");
-    for (const msg of ["找不到這筆持股", "賣出股數要大於 0", "賣出股數不能超過持有的股數", "請輸入成交價", "手續費不能是負的", "請輸入日期"]) expect(EN[msg], msg).toBeTruthy();
+    for (const msg of ["找不到這筆持股", "賣出股數要大於 0", "賣出股數不能超過持有的股數", "請輸入成交價", "手續費不能是負的", "請輸入日期", "成本不能是負的", "這次的成本超過全部持股的成本"]) expect(EN[msg], msg).toBeTruthy();
   });
 });

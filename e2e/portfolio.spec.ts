@@ -148,6 +148,16 @@ test("賣出：持股模式扣股數＋記已實現損益、賣完移除；交�
   expect(saved.find((x: { symbol: string }) => x.symbol === "VOO").shares).toBe(6);
   await expect(page.locator(".realized-card")).toContainText("195");
 
+  // 券商用先進先出：填這次賣出的總成本 360 → 損益 = 2 × 150 − 0 − 360 = −60；剩下 4 股平均成本 (600 − 360) ÷ 4 = 60
+  await rows.filter({ hasText: "VOO" }).getByRole("button", { name: "賣出" }).click();
+  await form.getByLabel("賣出股數").fill("2");
+  await form.getByLabel(/成交價/).fill("150");
+  await form.getByLabel(/這次賣出的總成本/).fill("360");
+  await expect(form.locator(".sell-preview")).toContainText("-US$60.00");
+  await form.getByRole("button", { name: "確認賣出" }).click();
+  const after = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:portfolio:holdings") ?? "[]"));
+  expect(after.find((x: { symbol: string }) => x.symbol === "VOO")).toMatchObject({ shares: 4, cost: 60 });
+
   // 超過持有 → 錯誤；全部賣出 → 從持股移除
   await rows.filter({ hasText: "QQQ" }).getByRole("button", { name: "賣出" }).click();
   await form.getByLabel("賣出股數").fill("3");
@@ -156,9 +166,9 @@ test("賣出：持股模式扣股數＋記已實現損益、賣完移除；交�
   await form.getByRole("button", { name: "全部賣出" }).click();
   await form.getByRole("button", { name: "確認賣出" }).click();
   await expect(rows).toHaveCount(1);
-  await expect(page.locator(".realized-card tbody tr")).toHaveCount(2);
+  await expect(page.locator(".realized-card tbody tr")).toHaveCount(3);
   await page.reload();
-  await expect(page.locator(".realized-card tbody tr")).toHaveCount(2);
+  await expect(page.locator(".realized-card tbody tr")).toHaveCount(3);
 
   // 交易紀錄模式：賣出 = 新增一筆 sell 交易
   await page.getByRole("radio", { name: "用交易紀錄計算" }).click();

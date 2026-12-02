@@ -1437,4 +1437,11 @@ export const EN: Record<string, string> = {
   "請輸入成交價": "Enter the sale price",
   "手續費不能是負的": "Fees can't be negative",
   "請輸入日期": "Enter a date",
+  "成本不能是負的": "Cost can't be negative",
+  "這次的成本超過全部持股的成本": "This cost exceeds the total cost of the holding",
+  "這次賣出的總成本（{0}，選填）": "Total cost of the shares sold ({0}, optional)",
+  "空白 = 股數 × 平均成本。券商用「先進先出」算的話，填對帳單上的投資成本，損益就會一樣。": "Blank = shares × average cost. If your broker uses first-in-first-out, enter the cost from your statement so the P&L matches.",
+  "帳面收入": "Proceeds",
+  "投資成本": "Cost",
+  "剩下 {0} 股的平均成本會調整為 {1}（總成本不變）。": "The remaining {0} shares will have an average cost of {1} (total cost unchanged).",
 };

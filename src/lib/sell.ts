@@ -29,6 +29,21 @@ export interface SellInput {
   price: number;
   fee: number;
   date: string;
+  /**
+   * 這次賣出的總成本（選填，原幣）。沒填 = 股數 × 平均成本。
+   * 為什麼要能改？券商多半用「先進先出」：賣掉的是最早買的那一批，成本和平均成本不一樣
+   * （例如早買的比較便宜 → 券商算出的獲利比平均成本法多）。填對帳單上的「投資成本」，損益就會一致；
+   * 剩下股數的平均成本會跟著調整，讓總成本不變。
+   */
+  costTotal?: number | null;
+}
+
+/** 這次賣出的收入、成本、損益與報酬率（原幣），表單預覽和記錄共用 */
+export function sellPreview(h: Pick<Holding, "shares" | "cost">, input: Omit<SellInput, "date">): { proceeds: number; cost: number; pnl: number; pct: number | null } {
+  const cost = input.costTotal != null && input.costTotal >= 0 ? input.costTotal : input.shares * h.cost;
+  const proceeds = input.shares * input.price - input.fee;
+  const pnl = proceeds - cost;
+  return { proceeds, cost, pnl, pct: cost > 0 ? (pnl / cost) * 100 : null };
 }
 
 /** 股數的小數誤差容許（例如 0.1 + 0.2 這種浮點數） */
@@ -53,12 +68,17 @@ export function sellHolding(
   if (!(price > 0)) return { error: "請輸入成交價" };
   if (!(fee >= 0)) return { error: "手續費不能是負的" };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: "請輸入日期" };
+  if (input.costTotal != null && !(input.costTotal >= 0)) return { error: "成本不能是負的" };
   const left = Math.round((h.shares - shares) * 1e6) / 1e6;
-  const next = left > EPS ? holdings.map((x) => (x.id === id ? { ...x, shares: left } : x)) : holdings.filter((x) => x.id !== id);
-  const pnl = shares * (price - h.cost) - fee;
+  const p = sellPreview(h, input);
+  // 剩下的股數：總成本扣掉這次賣出的成本 → 新的平均成本（填了先進先出的成本時，剩下的會比較貴或比較便宜）
+  const leftCost = h.shares * h.cost - p.cost;
+  if (left > EPS && leftCost < -1e-6) return { error: "這次的成本超過全部持股的成本" };
+  const newAvg = left > EPS ? Math.round((Math.max(leftCost, 0) / left) * 1e6) / 1e6 : h.cost;
+  const next = left > EPS ? holdings.map((x) => (x.id === id ? { ...x, shares: left, cost: newAvg } : x)) : holdings.filter((x) => x.id !== id);
   return {
     holdings: next,
-    record: { id: newId(), date, symbol: h.symbol, currency, shares, price, cost: h.cost, fee, pnl: Math.round(pnl * 100) / 100 },
+    record: { id: newId(), date, symbol: h.symbol, currency, shares, price, cost: Math.round((p.cost / shares) * 1e6) / 1e6, fee, pnl: Math.round(p.pnl * 100) / 100 },
   };
 }
 
