@@ -30,6 +30,8 @@ export function loadStoredHoldings(): { holdings: Holding[]; isSample: boolean }
 }
 export const KEY_SETTINGS = "portfolio:settings";
 export const KEY_SAMPLE = "portfolio:isSample";
+/** 持股模式的已實現損益紀錄（lib/sell.ts） */
+export const KEY_REALIZED = "portfolio:realized";
 /** 已處理過的股票分割（代號 → 分割日期），避免同一次分割一直提醒 */
 export const KEY_SPLITS_HANDLED = "portfolio:splitsHandled";
 

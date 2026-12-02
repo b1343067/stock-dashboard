@@ -71,6 +71,7 @@
 - 篩選器：`lib/screener.ts`（條件型別、`evaluateCondition`、`runScreen`、`sanitizeConditions`、內建範例組合；均線交叉 `maCrossUp/Down` 用 `ma`＋`ma2`、成交量 `volSpike` 用 screener.json 的 `volume`，平均不含最新一根）、`pages/ScreenerPage.tsx`、`components/screener/`
 - 每日 Discord 通知：`config/notify.json`（公開檔案，只放關注清單與條件、不放持股：`benchmarks`、`exclude`（使用者不想看 0050）、`topMovers`、`watch`、`bigMovePct`、`near52wPct`、`priceAlerts`（穿越才通知）、`danger`／`rules` 規則＝篩選器條件格式）→ `scripts/notify.ts`（Actions 用 `npx vite-node` 執行）＋`lib/notify.ts` 純函式（`sanitizeNotifyConfig`、`evaluateSignals` 依股票合併並和昨天比較標 🆕、`findAlerts` 特別注意、`stockLine` 用 signals.ts 的狀態、`buildMessages` 產生 Discord embed：第 1 則 🚨 特別注意（有大事才有）、第 2 則 📊 市場 → 📰 重大財經新聞 → 👀 關注 → 🔎 關注股票新聞 → 📅 財報 → ⚠️ 危險 → ✅ 偏多（0 檔不列），超過 6000 字拆則）；新聞與財報 `buildNewsEmbeds()`（`NewsBundle` 每部分可為 null＝略過；去重；`safeTitle`／`safeUrl` 避免 Markdown 連結壞掉），`scripts/notify.ts` 的 `fetchNews()` 讀 GitHub Secret `FINNHUB_API_KEY`（兩個 workflow 都有帶），每部分各自 try/catch。使用者要的是「精簡卡片＋危險股票也要列出」。紀錄存 `public/data/notify-state.json`（用 `dataKeyOf()`＝各幣別的最新日期判斷同一份資料只通知一次，不能只看單一最新日期：台股盤中資料曾讓隔天通知被誤判成已送；`NOTIFY_FORCE=1` 強制，手動執行「更新股價資料」時自動帶入；`NOTIFY_STRICT=1` 失敗時結束碼 1）；`.github/workflows/notify-test.yml`「測試 Discord 通知」只下載 data 分支＋強制送出；Webhook 在 GitHub Secret `DISCORD_WEBHOOK_URL`（已設定）；範例資料不通知。篩選器新增事件型條件 `priceCrossUpMa`／`priceCrossDownMa`、`rsiDrop`
 - 訊號回測：`lib/signalStats.ts`（`windowAt` 每天只給 `evaluateCondition` 最近 30 根＝和 screener.json 相同、`signalDays` 只算第一天出現、`forwardReturn` 從**隔天收盤**算 5／20 天、基準＝同一批股票每一天、`statVerdict` 20 天平均差 > 1 個百分點才算有差、< 30 次「樣本太少」；只回測日線，週月線與基本面規則列在 `skipped`）→ `scripts/signal-stats.ts`（update-data.yml 在通知前執行，約 2 秒，略過 notify.json 的 exclude；規則＝notify 的 danger／rules＋`BUILTIN_PRESETS`（同名以通知為準））寫 `signal-stats.json`。前端 `components/screener/SignalStatsCard.tsx`（篩選器頁最下方 `<details>`，展開才 `loadSignalStats`；`data.ts` 只 import 型別，避免把篩選器程式帶進首頁）；Discord `notify.ts` 的 `statLines` 附在危險／偏多卡片最後；AI 素材 `tech.ruleHistory`。2026-11 結果：危險訊號之後 20 天大多和平常差不多，死亡交叉、跌破布林下軌反而比平常好（均值回歸）；超賣反彈比平常好
+- 賣出（使用者：「我賣出了但是這裡根本沒選項」）：`lib/sell.ts`（`sellHolding` 持股模式扣股數、賣完移除，回傳 `RealizedTrade`（pnl＝股數×（成交價−平均成本）−手續費，原幣）；`sanitizeRealized`（最多 500 筆、新的在前）、`realizedSummary`（台股用最新匯率換美元））＋`components/portfolio/SellForm.tsx`（兩種模式共用，股數預設全部、成交價預設現價、即時顯示損益、開啟時捲到表單）＋`RealizedCard.tsx`（持股模式才顯示，可刪除記錯的紀錄、不會加回股數）。HoldingsTable 的 `onSell`（範例持股不顯示）；交易紀錄模式按賣出＝新增一筆 sell 交易
 - 投資組合：`lib/portfolio.ts`（`computePortfolio`、`toUsd`、`stopStatus`、`sanitizeHoldings`、`parseImport`／`buildExport`、`sampleHoldings`）、`lib/portfolioStore.ts`（讀 localStorage，分析頁共用）、`pages/PortfolioPage.tsx`、`components/portfolio/`
 - 多語系（加碼 C-2）：`lib/i18n.ts`（`t(中文原文, [參數])` 依 `{0}{1}` 代入、`getLang`／`setLang`／`useLang`、`locale()` 給數字與圖表日期格式）、`lib/i18n-en.ts` 英文對照表（key = 中文原文，查不到就顯示中文）。**模組最上層的常數不能呼叫 t()**（載入時就決定了），要在顯示的地方 `t(常數)`；`i18n.test.ts` 會檢查所有 `t("…")`、條件名稱、分類名稱都有英文。App 用 `key={lang}` 讓切換語言時整個畫面重建；`data.ts` 的 `localizeName` 在英文模式把 `name` 換成設定檔的 `nameEn`。E2E 固定 `locale: "zh-TW"`，英文版在 `e2e/i18n.spec.ts`（用英文瀏覽器打開每一頁、確認沒有中文殘留）。少數依語言不同的格式直接判斷 `getLang()`：市值單位（兆億／T B）、K 線週期按鈕（日週月／D W M）、漲跌色按鈕（漲跌／▲▼）
 - 交易紀錄（加碼 C）：`lib/transactions.ts`（`buildLedger` 移動平均成本法、`positionsToHoldings`、`xirr` 牛頓＋二分、`positionStats`、`totals` 台股每筆依當天 `fxAt` 匯率換美元、`sanitizeTransactions`、`sampleTransactions`）、`components/portfolio/TransactionsPanel.tsx`／`TransactionForm.tsx`；`portfolioStore.loadHoldings()` 依 `portfolio:mode` 回傳交易計算出的持股（分析頁共用），交易模式下 `portfolio:holdings` 只當「類型／停利停損」設定用（HoldingForm `metaOnly`）
@@ -107,7 +108,7 @@
 - `public/data/fx.json`：`{USDTWD:{time,close}}`；沒有時分析頁用最新匯率近似並提示
 
 ### localStorage key（都有 `stockdash:` 前綴）
-- 投資組合：`portfolio:holdings`、`portfolio:settings`、`portfolio:isSample`（沒有 holdings key 時顯示範例持股）、`portfolio:mode`（holdings｜transactions）、`portfolio:transactions`（`[{id,date,symbol,type:buy|sell|dividend,shares,price,fee,amount}]`）
+- 投資組合：`portfolio:realized`（持股模式的已實現損益 `RealizedTrade[]`）、`portfolio:holdings`、`portfolio:settings`、`portfolio:isSample`（沒有 holdings key 時顯示範例持股）、`portfolio:mode`（holdings｜transactions）、`portfolio:transactions`（`[{id,date,symbol,type:buy|sell|dividend,shares,price,fee,amount}]`）
 - 篩選器：`screener:current`（目前條件＋AND/OR＋分類範圍 `category`）、`screener:presets`（我的組合）
 - 分析：`analysis:period`、`analysis:source`
 - 介面：`lang`（zh｜en）、`overlays`（含 ma10/20/50/200、bb、macd、rsi）、`showTrend`、`redUp`、`theme`、`watchlist:collapsed`、`market:period`
@@ -163,7 +164,7 @@
 - [x] 再平衡政策升級：規則（日曆／混合／門檻）、目的地（目標／邊界／部分）、現金權重、價差與衝擊成本、週轉率、政策摘要、9 種政策回測、實際成交價紀錄
 - [x] 資產配置 第三階段：蒙地卡羅目標試算、交易日誌分析（先進先出配對）；managemoney. 的功能已全部搬完（原本網址先保留，使用者之後決定要不要關）
 - [x] 資料正確性：公司行動（分割、股利口徑、下市／併購）、四大偏誤（樣本外驗證、多重檢定校正、偏誤檢查表）、完整備份還原、目標試算通膨與匯率、最新市值與 10 年歷史
-- [x] 資產配置滾動回測（機器人的預測 vs 實際）、和我的投資組合聯動
+- [x] 資產配置滾動回測（機器人的預測 vs 實際）、和我的投資組合聯動、持股「賣出」與已實現損益
 - [x] 組合分析自我檢查（VOO 對自己 = 1）、資料品質防護；觀察清單擴充到 49 檔＋分類＋搜尋＋篩選器分類範圍
 
 ### 已知事實（不要當成 bug 重查）

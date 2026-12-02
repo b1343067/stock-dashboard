@@ -121,3 +121,54 @@ test("股票分割：持股模式提醒、套用後股數 ×10、成本 ÷10，�
   await expect(page.locator(".ca-notice")).toHaveCount(0);
   await errors.expectNoErrors();
 });
+
+test("賣出：持股模式扣股數＋記已實現損益、賣完移除；交易紀錄模式新增賣出交易", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/#/portfolio");
+  // 範例資料（不是真實持股）
+  await page.evaluate(() => {
+    const h = (id: string, symbol: string, shares: number, cost: number) => ({ id, symbol, shares, cost, type: "short", tpPct: null, slPct: null });
+    localStorage.setItem("stockdash:portfolio:holdings", JSON.stringify([h("a", "VOO", 10, 100), h("b", "QQQ", 2, 100)]));
+    localStorage.setItem("stockdash:portfolio:isSample", "false");
+  });
+  await page.reload();
+  const rows = page.locator(".holdings-table tbody tr");
+  await expect(rows).toHaveCount(2);
+
+  // 賣 4 股 VOO（成交價 150、手續費 5）→ 剩 6 股，已實現 4 ×（150 − 100）− 5 = 195
+  await rows.filter({ hasText: "VOO" }).getByRole("button", { name: "賣出" }).click();
+  const form = page.locator(".sell-form");
+  await form.getByLabel("賣出股數").fill("4");
+  await form.getByLabel(/成交價/).fill("150");
+  await form.getByLabel(/手續費/).fill("5");
+  await expect(form.locator(".sell-preview")).toContainText("195");
+  await form.getByRole("button", { name: "確認賣出" }).click();
+  await expect(form).toHaveCount(0);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:portfolio:holdings") ?? "[]"));
+  expect(saved.find((x: { symbol: string }) => x.symbol === "VOO").shares).toBe(6);
+  await expect(page.locator(".realized-card")).toContainText("195");
+
+  // 超過持有 → 錯誤；全部賣出 → 從持股移除
+  await rows.filter({ hasText: "QQQ" }).getByRole("button", { name: "賣出" }).click();
+  await form.getByLabel("賣出股數").fill("3");
+  await form.getByRole("button", { name: "確認賣出" }).click();
+  await expect(form.locator(".error")).toContainText("不能超過持有的股數");
+  await form.getByRole("button", { name: "全部賣出" }).click();
+  await form.getByRole("button", { name: "確認賣出" }).click();
+  await expect(rows).toHaveCount(1);
+  await expect(page.locator(".realized-card tbody tr")).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator(".realized-card tbody tr")).toHaveCount(2);
+
+  // 交易紀錄模式：賣出 = 新增一筆 sell 交易
+  await page.getByRole("radio", { name: "用交易紀錄計算" }).click();
+  await page.getByRole("button", { name: "載入範例交易看看" }).click();
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:portfolio:transactions") ?? "[]").length);
+  await rows.first().getByRole("button", { name: "賣出" }).click();
+  await form.getByRole("button", { name: "全部賣出" }).click();
+  await form.getByRole("button", { name: "確認賣出" }).click();
+  const tx = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:portfolio:transactions") ?? "[]"));
+  expect(tx).toHaveLength(before + 1);
+  expect(tx.at(-1).type).toBe("sell");
+  await errors.expectNoErrors();
+});

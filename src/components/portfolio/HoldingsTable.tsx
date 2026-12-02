@@ -12,6 +12,8 @@ interface Props {
   onEdit: (id: string) => void;
   /** 交易紀錄模式下持股由交易計算，不能直接刪除 → 不傳 */
   onDelete?: (id: string) => void;
+  /** 賣出（持股模式扣股數並記已實現損益；交易紀錄模式新增賣出交易） */
+  onSell?: (id: string) => void;
 }
 
 const STATUS_LABEL: Record<StopStatus, string> = {
@@ -23,7 +25,7 @@ const STATUS_LABEL: Record<StopStatus, string> = {
   "sl-hit": "已觸及停損",
 };
 
-export default function HoldingsTable({ rows, redUp, alertPct, onEdit, onDelete }: Props) {
+export default function HoldingsTable({ rows, redUp, alertPct, onEdit, onDelete, onSell }: Props) {
   if (rows.length === 0) {
     return <p className="muted empty">{t("還沒有持股。按「＋ 新增持股」開始，或匯入之前匯出的檔案。")}</p>;
   }
@@ -110,6 +112,11 @@ export default function HoldingsTable({ rows, redUp, alertPct, onEdit, onDelete 
                   )}
                 </td>
                 <td className="cell-actions">
+                  {onSell && h.shares > 0 && (
+                    <button type="button" className="btn-ghost btn-sm" onClick={() => onSell(h.id)}>
+                      {t("賣出")}
+                    </button>
+                  )}
                   <button type="button" className="btn-ghost btn-sm" onClick={() => onEdit(h.id)}>
                     {t("編輯")}
                   </button>

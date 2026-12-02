@@ -14,12 +14,13 @@ import SettingsPanel from "../components/portfolio/SettingsPanel";
 import SummaryCards from "../components/portfolio/SummaryCards";
 import TransactionsPanel from "../components/portfolio/TransactionsPanel";
 import { loadFxHistory } from "../lib/data";
-import { buildLedger, parseTransactionsFile, positionsToHoldings, sampleTransactions, type Transaction } from "../lib/transactions";
+import { newTxId, buildLedger, parseTransactionsFile, positionsToHoldings, sampleTransactions, type Transaction } from "../lib/transactions";
 import { buildExport, computePortfolio, parseImport, type Holding, type PortfolioSettings, type Quote } from "../lib/portfolio";
-import { writeStorage } from "../lib/storage";
+import { readStorage, writeStorage } from "../lib/storage";
 import {
   KEY_HOLDINGS,
   KEY_MODE,
+  KEY_REALIZED,
   KEY_SAMPLE,
   KEY_SETTINGS,
   KEY_TX,
@@ -34,6 +35,9 @@ import { t } from "../lib/i18n";
 import { ALLOCATION_HREF, ANALYSIS_HREF } from "../lib/route";
 import RebalanceAlert from "../components/allocation/RebalanceAlert";
 import BackupCard from "../components/BackupCard";
+import RealizedCard from "../components/portfolio/RealizedCard";
+import SellForm from "../components/portfolio/SellForm";
+import { sanitizeRealized, sellHolding, type RealizedTrade, type SellInput } from "../lib/sell";
 import CorporateActionsNotice from "../components/portfolio/CorporateActionsNotice";
 import { adjustForSplits, splitsOf } from "../lib/corporateActions";
 
@@ -61,6 +65,10 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
     text: string;
     tone: "ok" | "error";
   } | null>(null);
+  // 賣出：正在賣哪一檔（持股 id）、錯誤訊息；持股模式的已實現損益紀錄
+  const [selling, setSelling] = useState<string | null>(null);
+  const [sellError, setSellError] = useState<string | null>(null);
+  const [realized, setRealized] = useState<RealizedTrade[]>(() => sanitizeRealized(readStorage<unknown>(KEY_REALIZED, [])));
   // 匯入後讓設定面板重新讀取數值
   const [settingsVersion, setSettingsVersion] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -77,6 +85,9 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
   useEffect(() => {
     writeStorage(KEY_MODE, mode);
   }, [mode]);
+  useEffect(() => {
+    writeStorage(KEY_REALIZED, realized);
+  }, [realized]);
   useEffect(() => {
     writeStorage(KEY_TX, transactions);
   }, [transactions]);
@@ -222,6 +233,27 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
   };
 
   const editingHolding = editing && editing !== "new" ? effectiveHoldings.find((h) => h.id === editing) : undefined;
+  const sellingHolding = selling ? effectiveHoldings.find((h) => h.id === selling) : undefined;
+
+  /** 確認賣出：持股模式扣股數＋記已實現損益；交易紀錄模式新增一筆賣出交易 */
+  const confirmSell = (input: SellInput) => {
+    const h = sellingHolding;
+    if (!h) return;
+    const currency = quotes[h.symbol]?.currency ?? (/\.TWO?$/.test(h.symbol) ? "TWD" : "USD");
+    if (isTx) {
+      if (!(input.shares > 0) || input.shares > h.shares + 1e-9) return setSellError("賣出股數不能超過持有的股數");
+      if (!(input.price > 0)) return setSellError("請輸入成交價");
+      setTransactions((ts) => [...ts, { id: newTxId(), date: input.date, symbol: h.symbol, type: "sell", shares: input.shares, price: input.price, fee: input.fee, amount: 0 }]);
+    } else {
+      const r = sellHolding(holdings, h.id, input, currency, () => `r-${Date.now().toString(36)}`);
+      if ("error" in r) return setSellError(r.error);
+      setHoldings(r.holdings);
+      setRealized((list) => sanitizeRealized([r.record, ...list]));
+    }
+    setMessage({ text: t("已記錄賣出 {0} {1} 股", [h.symbol, String(input.shares)]), tone: "ok" });
+    setSelling(null);
+    setSellError(null);
+  };
   const today = localDate();
   const priceDate = index?.tickers[0]?.lastDate;
   const usdtwd = fx.USDTWD;
@@ -366,6 +398,28 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
         </div>
       )}
 
+      {sellingHolding && (
+        <div className="card">
+          <SellForm
+            key={sellingHolding.id}
+            symbol={sellingHolding.symbol}
+            currency={quotes[sellingHolding.symbol]?.currency ?? (/\.TWO?$/.test(sellingHolding.symbol) ? "TWD" : "USD")}
+            shares={sellingHolding.shares}
+            cost={sellingHolding.cost}
+            price={quotes[sellingHolding.symbol]?.price ?? null}
+            today={today}
+            redUp={redUp}
+            asTransaction={isTx}
+            error={sellError}
+            onSubmit={confirmSell}
+            onCancel={() => {
+              setSelling(null);
+              setSellError(null);
+            }}
+          />
+        </div>
+      )}
+
       <div className="card">
         <h3 className="section-title">{t("持股明細")}</h3>
         {isTx && summary.rows.length === 0 ? (
@@ -376,6 +430,15 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
             redUp={redUp}
             alertPct={settings.alertPct}
             onEdit={(id) => setEditing(id)}
+            onSell={
+              isSample && !isTx
+                ? undefined
+                : (id) => {
+                    setEditing(null);
+                    setSellError(null);
+                    setSelling(id);
+                  }
+            }
             onDelete={
               isTx
                 ? undefined
@@ -408,6 +471,8 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
           priceDate={priceDate ?? today}
         />
       )}
+
+      {!isTx && <RealizedCard records={realized} usdTwd={usdtwd ?? 32} redUp={redUp} onDelete={(id) => setRealized((list) => list.filter((r) => r.id !== id))} />}
 
       <BackupCard />
     </div>
