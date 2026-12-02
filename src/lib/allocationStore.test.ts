@@ -31,6 +31,20 @@ describe("allocationStore", () => {
     expect(c.sum).toBe(60);
     expect(c.scaled).toEqual({ A: 50, B: 50, C: 0 });
   });
+  it("依比例調整後總和一定剛好 100（各自四捨五入會變成 99.9／100.1，按了還是存不了）", () => {
+    // 三等分：33.3 ×3 = 99.9 → 多出的 0.1 給餘數最大的那一檔
+    const thirds = checkPercents({ A: 1, B: 1, C: 1 }).scaled;
+    expect(Object.values(thirds).reduce((a, b) => a + b, 0)).toBeCloseTo(100, 9);
+    // 亂數權重 200 組：調整後再檢查一定 ok
+    let seed = 1;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let k = 0; k < 200; k++) {
+      const p = Object.fromEntries(Array.from({ length: 2 + (k % 13) }, (_, i) => [`S${i}`, rnd() * 50]));
+      const scaled = checkPercents(p).scaled;
+      expect(checkPercents(scaled).ok).toBe(true);
+      for (const v of Object.values(scaled)) expect(Math.round(v * 10)).toBeCloseTo(v * 10, 9);
+    }
+  });
 });
 
 describe("目標試算設定", () => {

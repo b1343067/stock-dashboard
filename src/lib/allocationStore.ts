@@ -81,7 +81,19 @@ export function sanitizeTarget(raw: unknown): TargetAllocation | null {
 export function checkPercents(p: Record<string, number>): { sum: number; ok: boolean; scaled: Record<string, number> } {
   const clean = Object.fromEntries(Object.entries(p).map(([k, v]) => [k, Number.isFinite(v) && v > 0 ? v : 0]));
   const sum = Object.values(clean).reduce((a, b) => a + b, 0);
-  const scaled = Object.fromEntries(Object.entries(clean).map(([k, v]) => [k, sum > 0 ? Math.round((v / sum) * 1000) / 10 : 0]));
+  // 依比例調成 100%（到 0.1%）：每一檔各自四捨五入，加起來可能變成 99.9 或 100.1，按了還是存不了。
+  // 改用「最大餘數法」：先全部無條件捨去到 0.1%，差幾個 0.1% 就補給捨去最多的那幾檔，總和一定剛好 100.0
+  const keys = Object.keys(clean);
+  const raw = keys.map((k) => (sum > 0 ? (clean[k] / sum) * 1000 : 0));
+  const tenths = raw.map((x) => Math.floor(x + 1e-9));
+  let left = sum > 0 ? 1000 - tenths.reduce((a, b) => a + b, 0) : 0;
+  const order = raw.map((x, i) => [x - tenths[i], i] as const).sort((a, b) => b[0] - a[0]);
+  for (const [, i] of order) {
+    if (left <= 0) break;
+    tenths[i]++;
+    left--;
+  }
+  const scaled = Object.fromEntries(keys.map((k, i) => [k, tenths[i] / 10]));
   return { sum, ok: Math.abs(sum - 100) < 0.05, scaled };
 }
 
