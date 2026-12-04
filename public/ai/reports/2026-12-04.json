@@ -1,0 +1,726 @@
+{
+  "version": 1,
+  "sample": false,
+  "date": "2026-12-04",
+  "generatedAt": "2026-12-04T00:26:32Z",
+  "dataDates": {
+    "us": "2026-12-03",
+    "tw": "2026-12-03",
+    "news": "2026-12-03"
+  },
+  "staleNote": null,
+  "roles": {
+    "tech": {
+      "status": "done",
+      "dataDate": "2026-12-03",
+      "summary": {
+        "zh": "TSLA 出現 50／200 日線黃金交叉；JPM 跌破 200 日線，BND、SGOV 出現 RSI 急轉直下",
+        "en": "TSLA formed a 50/200-day golden cross; JPM fell below the 200-day MA; BND and SGOV showed sharp RSI drops"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "關注股票",
+            "en": "Watch list"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "TSLA 上漲 0.04%，RSI 62.7、MACD 偏多，均線轉為多頭排列",
+                "en": "TSLA rose 0.04%; RSI 62.7, MACD bullish, MAs now in bullish alignment"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.04
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST 上漲 0.46%，RSI 67.3 接近過熱區、MACD 偏空，均線多頭排列",
+                "en": "COST rose 0.46%; RSI 67.3 nearing overbought, MACD bearish, MAs in bullish alignment"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.46
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLE 下跌 1.27%，RSI 48.4、MACD 偏多，均線盤整",
+                "en": "XLE fell 1.27%; RSI 48.4, MACD bullish, MAs range-bound"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": -1.27
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN 下跌 1.41%，RSI 51.0、MACD 偏多，均線盤整",
+                "en": "AMZN fell 1.41%; RSI 51.0, MACD bullish, MAs range-bound"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": -1.41
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY 下跌 1.39%，RSI 54.5、MACD 偏空，均線盤整",
+                "en": "LLY fell 1.39%; RSI 54.5, MACD bearish, MAs range-bound"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": -1.39
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "危險訊號",
+            "en": "Danger signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "JPM 下跌 1.29%，跌破 200 日線",
+                "en": "JPM fell 1.29% and broke below the 200-day MA"
+              },
+              "refs": [
+                {
+                  "symbol": "JPM",
+                  "changePct": -1.29
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "債券 ETF BND（0%）、SGOV（+0.02%）出現 RSI 急轉直下",
+                "en": "Bond ETFs BND (0%) and SGOV (+0.02%) showed sharp RSI drops"
+              },
+              "refs": [
+                {
+                  "symbol": "BND",
+                  "changePct": 0
+                },
+                {
+                  "symbol": "SGOV",
+                  "changePct": 0.02
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "過去 5 年跌破 200 日線之後 20 天平均 +1.33%、上漲機率 55.69%，和平常差不多",
+                "en": "Over 5 years, 20 days after a break below the 200-day MA averaged +1.33% with a 55.69% up rate, similar to normal"
+              }
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "偏多訊號",
+            "en": "Bullish signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "TSLA 出現 50／200 日線黃金交叉，也是今天唯一的偏多訊號",
+                "en": "TSLA formed a 50/200-day golden cross, today's only bullish signal"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.04
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "過去 5 年黃金交叉之後 20 天平均 +1.68%、上漲機率 58.58%，和平常（+1.66%）差不多",
+                "en": "Over 5 years, 20 days after a golden cross averaged +1.68% with a 58.58% up rate, similar to the baseline (+1.66%)"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "news": {
+      "status": "done",
+      "dataDate": "2026-12-03",
+      "summary": {
+        "zh": "新聞聚焦 Tesla 與 SpaceX 合併未達協議、油價下跌與中東衝突；AVGO、COST 下週財報",
+        "en": "News focused on Tesla and SpaceX not yet reaching a merger deal, lower oil and Middle East conflict; AVGO and COST report next week"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "重大財經新聞",
+            "en": "Market headlines"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "CNBC：Tesla 董事長表示尚未與 SpaceX 達成合併協議",
+                "en": "CNBC: Tesla's chair said the company has not reached a merger agreement with SpaceX"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.04
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "路透：供給增加與波灣油輪遇襲之間，油價每桶收低 2 美元",
+                "en": "Reuters: oil settled $2 a barrel lower as the market weighed rising supply and Gulf tanker attacks"
+              }
+            },
+            {
+              "text": {
+                "zh": "CNBC：新的 AI 疑慮帶動資安類股大漲",
+                "en": "CNBC: cyber security stocks soared on new AI fears"
+              }
+            },
+            {
+              "text": {
+                "zh": "CNBC：GE Vernova 執行長表示訂單強勁，股價上漲",
+                "en": "CNBC: GE Vernova shares climbed after its CEO signalled strong orders"
+              }
+            },
+            {
+              "text": {
+                "zh": "路透：葉門胡塞組織攻擊造成派駐沙烏地的敘利亞軍官死亡",
+                "en": "Reuters: a Houthi strike killed Syrian officers deployed in a Saudi mission"
+              }
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "關注股票新聞",
+            "en": "Watch-list news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "COST：11 月營收成長加速，美國銀行上調其獲利預估",
+                "en": "COST: November sales growth accelerated and Bank of America raised its earnings forecasts"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.46
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA：多則報導討論與 SpaceX 的合併談判，目前尚無協議",
+                "en": "TSLA: several reports discussed merger talks with SpaceX, with no agreement yet"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.04
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN：3M 擴大與 AWS 的企業 AI 合作",
+                "en": "AMZN: 3M expanded its collaboration with AWS to scale enterprise AI"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": -1.41
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLE：能源類股週三走高；另有報導指出通膨再度升溫",
+                "en": "XLE: energy stocks rose on Wednesday; another report said inflation is heating up again"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": -1.27
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY 相關：報導指道瓊 7 天漲 6.5%，NVDA 拖累科技股",
+                "en": "LLY-related: a report said the Dow rose 6.5% in 7 days while NVDA dragged tech down"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": -1.39
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "7 天內財報",
+            "en": "Earnings in 7 days"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "AVGO 12/9 盤後公布財報，EPS 預估 3.89",
+                "en": "AVGO reports after the close on Dec 9, EPS estimate 3.89"
+              },
+              "refs": [
+                {
+                  "symbol": "AVGO"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST 12/10 公布財報，EPS 預估 5.02",
+                "en": "COST reports on Dec 10, EPS estimate 5.02"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.46
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "fundamental": {
+      "status": "done",
+      "dataDate": "2026-12-03",
+      "summary": {
+        "zh": "TSLA 本益比 466.77 最高、GS 12.11 最低；PG、COST 近 52 週高點，債券 ETF 近低點",
+        "en": "TSLA has the highest P/E at 466.77 and GS the lowest at 12.11; PG and COST are near 52-week highs while bond ETFs sit near lows"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "本益比",
+            "en": "P/E"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "本益比最高：TSLA 466.77、PLTR 121.99、AMD 104.79",
+                "en": "Highest P/E: TSLA 466.77, PLTR 121.99, AMD 104.79"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA"
+                },
+                {
+                  "symbol": "PLTR"
+                },
+                {
+                  "symbol": "AMD"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "本益比最低：GS 12.11、JPM 13.46、VWO 13.73、鴻海 13.89",
+                "en": "Lowest P/E: GS 12.11, JPM 13.46, VWO 13.73, Hon Hai 13.89"
+              },
+              "refs": [
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "JPM"
+                },
+                {
+                  "symbol": "VWO"
+                },
+                {
+                  "symbol": "2317.TW"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股票中 COST 本益比 52.89、LLY 45.15，AMZN 20.92、XLE 15.69 較低",
+                "en": "Among watch-list names, COST's P/E is 52.89 and LLY's 45.15, while AMZN (20.92) and XLE (15.69) are lower"
+              },
+              "refs": [
+                {
+                  "symbol": "COST"
+                },
+                {
+                  "symbol": "LLY"
+                },
+                {
+                  "symbol": "AMZN"
+                },
+                {
+                  "symbol": "XLE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "殖利率",
+            "en": "Dividend yield"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "殖利率最高：TLT 4.49%、富邦台50 3.93%、BND 3.84%",
+                "en": "Highest yields: TLT 4.49%, Fubon Taiwan 50 3.93%, BND 3.84%"
+              },
+              "refs": [
+                {
+                  "symbol": "TLT"
+                },
+                {
+                  "symbol": "006208.TW"
+                },
+                {
+                  "symbol": "BND"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "VNQ 3.56%、CVX 3.35% 也在殖利率前五名",
+                "en": "VNQ (3.56%) and CVX (3.35%) are also in the top five by yield"
+              },
+              "refs": [
+                {
+                  "symbol": "VNQ"
+                },
+                {
+                  "symbol": "CVX"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "52 週高低點",
+            "en": "52-week high/low"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "接近 52 週高點：PG 距高點 -0.13%、SGOV -0.28%、COST -1.07%、XLP -1.9%",
+                "en": "Near 52-week highs: PG -0.13%, SGOV -0.28%, COST -1.07%, XLP -1.9% from the high"
+              },
+              "refs": [
+                {
+                  "symbol": "PG"
+                },
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "COST"
+                },
+                {
+                  "symbol": "XLP"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "接近 52 週低點：BND 距低點 +1.79%、SGOV +3.4%、TLT +4.94%",
+                "en": "Near 52-week lows: BND +1.79%, SGOV +3.4%, TLT +4.94% above the low"
+              },
+              "refs": [
+                {
+                  "symbol": "BND"
+                },
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "TLT"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA 距 52 週高點 -14.85%、AMZN -9.9%",
+                "en": "TSLA is 14.85% and AMZN 9.9% below their 52-week highs"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA"
+                },
+                {
+                  "symbol": "AMZN"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "debate": {
+      "status": "done",
+      "dataDate": "2026-12-03",
+      "summary": {
+        "zh": "上漲 28 家多於下跌 21、半導體反彈；但美台股仍處高波動狀態，QQQ 30 天跌 4.59%",
+        "en": "28 gainers vs 21 decliners and chips rebounded, but US and Taiwan remain in a high-volatility regime and QQQ is down 4.59% over 30 days"
+      },
+      "bull": [
+        {
+          "text": {
+            "zh": "漲跌家數 28 比 21，上漲比例 56%；QQQ 漲 0.89%",
+            "en": "Breadth was 28 up vs 21 down (56%), and QQQ rose 0.89%"
+          },
+          "refs": [
+            {
+              "symbol": "QQQ",
+              "changePct": 0.89
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "半導體反彈：AMD +7.14%、INTC +4.23%、SMH +3.02% 為漲幅前三",
+            "en": "Chips rebounded: AMD +7.14%, INTC +4.23% and SMH +3.02% led gainers"
+          },
+          "refs": [
+            {
+              "symbol": "AMD",
+              "changePct": 7.14
+            },
+            {
+              "symbol": "INTC",
+              "changePct": 4.23
+            },
+            {
+              "symbol": "SMH",
+              "changePct": 3.02
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "TSLA 出現黃金交叉，PG、COST、XLP 接近 52 週高點",
+            "en": "TSLA formed a golden cross, and PG, COST and XLP are near 52-week highs"
+          },
+          "refs": [
+            {
+              "symbol": "TSLA",
+              "changePct": 0.04
+            },
+            {
+              "symbol": "PG"
+            },
+            {
+              "symbol": "COST"
+            },
+            {
+              "symbol": "XLP"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "今天的危險訊號過去 5 年之後 20 天表現都和平常差不多",
+            "en": "Today's danger signals were historically followed by roughly normal 20-day returns"
+          }
+        }
+      ],
+      "bear": [
+        {
+          "text": {
+            "zh": "VOO 處於高波動（恐慌）狀態已 9 天，20 日波動 30.7%、距高點 -5.1%",
+            "en": "VOO has been in a high-volatility (panic) regime for 9 days, with 20-day volatility of 30.7% and a 5.1% drawdown"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.05
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "0050 高波動狀態已 18 天，20 日波動 68.4%、距高點 -16.5%",
+            "en": "0050 has been in a high-volatility regime for 18 days, with 20-day volatility of 68.4% and a 16.5% drawdown"
+          },
+          "refs": [
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "大型科技股走弱：META -2.91%、MSFT -1.98% 為跌幅前二",
+            "en": "Mega-cap tech weakened: META -2.91% and MSFT -1.98% were the top two decliners"
+          },
+          "refs": [
+            {
+              "symbol": "META",
+              "changePct": -2.91
+            },
+            {
+              "symbol": "MSFT",
+              "changePct": -1.98
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "JPM 跌破 200 日線；VOO、QQQ、VT 30 天都下跌",
+            "en": "JPM broke below its 200-day MA; VOO, QQQ and VT are all down over 30 days"
+          },
+          "refs": [
+            {
+              "symbol": "JPM",
+              "changePct": -1.29
+            },
+            {
+              "symbol": "VOO",
+              "changePct": 0.05
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 0.89
+            },
+            {
+              "symbol": "VT",
+              "changePct": 0.16
+            }
+          ]
+        }
+      ],
+      "sections": []
+    },
+    "lead": {
+      "status": "done",
+      "dataDate": "2026-12-03",
+      "summary": {
+        "zh": "美台股仍在高波動狀態，半導體反彈、大型科技股分歧；AVGO、COST 財報下週登場",
+        "en": "US and Taiwan stay in a high-volatility regime; chips rebounded while mega-cap tech diverged; AVGO and COST report next week"
+      },
+      "points": [
+        {
+          "text": {
+            "zh": "美股 VOO 高波動（恐慌）狀態第 9 天、台股 0050 第 18 天；VOO 小漲 0.05%，QQQ 漲 0.89%",
+            "en": "VOO is on day 9 of a high-volatility (panic) regime and 0050 on day 18; VOO edged up 0.05% and QQQ rose 0.89%"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.05
+            },
+            {
+              "symbol": "0050.TW"
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 0.89
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "半導體反彈：AMD +7.14%、INTC +4.23%、SMH +3.02%；META、MSFT 則下跌",
+            "en": "Chips rebounded: AMD +7.14%, INTC +4.23%, SMH +3.02%; META and MSFT fell"
+          },
+          "refs": [
+            {
+              "symbol": "AMD",
+              "changePct": 7.14
+            },
+            {
+              "symbol": "INTC",
+              "changePct": 4.23
+            },
+            {
+              "symbol": "SMH",
+              "changePct": 3.02
+            },
+            {
+              "symbol": "META",
+              "changePct": -2.91
+            },
+            {
+              "symbol": "MSFT",
+              "changePct": -1.98
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "TSLA 出現黃金交叉，同時有與 SpaceX 合併尚未達成協議的新聞",
+            "en": "TSLA formed a golden cross, alongside news that no merger deal with SpaceX has been reached yet"
+          },
+          "refs": [
+            {
+              "symbol": "TSLA",
+              "changePct": 0.04
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "JPM 跌破 200 日線，BND、SGOV 出現 RSI 急轉直下",
+            "en": "JPM broke below its 200-day MA, and BND and SGOV showed sharp RSI drops"
+          },
+          "refs": [
+            {
+              "symbol": "JPM",
+              "changePct": -1.29
+            },
+            {
+              "symbol": "BND",
+              "changePct": 0
+            },
+            {
+              "symbol": "SGOV",
+              "changePct": 0.02
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "AVGO 12/9、COST 12/10 公布財報",
+            "en": "AVGO reports on Dec 9 and COST on Dec 10"
+          },
+          "refs": [
+            {
+              "symbol": "AVGO"
+            },
+            {
+              "symbol": "COST",
+              "changePct": 0.46
+            }
+          ]
+        }
+      ],
+      "sections": []
+    }
+  }
+}
