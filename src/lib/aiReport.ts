@@ -23,6 +23,15 @@ export const ROLE_NAME: Record<AiRoleKey, string> = {
   lead: "主管",
 };
 
+/** 名牌用的短名稱：手機上五個名牌擠在一起會蓋住人物，只顯示短名稱（完整名稱放在 aria-label） */
+export const ROLE_SHORT: Record<AiRoleKey, string> = {
+  tech: "技術",
+  news: "新聞",
+  fundamental: "基本面",
+  debate: "多空",
+  lead: "主管",
+};
+
 export const LIMITS = { summaryZh: 60, itemZh: 80, enFactor: 3, itemsPerSection: 5, sections: 4, debateEach: 5, pointsMin: 3, pointsMax: 5 };
 
 /**

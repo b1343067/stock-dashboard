@@ -1371,6 +1371,7 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .office-tag i { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; flex: none; }
 .office-tag.is-off i { background: #9ca3af; box-shadow: none; }
 .office-tag-off { font-weight: 600; opacity: 0.7; }
+.office-tag .tag-short { display: none; }
 /* 物件標籤（門、窗、電視、看板、書櫃）：點了切換頁面，取代辦公室頁的底部導覽列 */
 .office-spot {
   position: absolute; z-index: 3; transform: translate(-50%, -50%);
@@ -1537,7 +1538,8 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .office-weekly .office-brief-go { margin: 0 0 0 auto; }
 /* 人物偶爾說的話（officeTalk.ts）：在名牌上方，點了打開報告 */
 .office-bubble {
-  position: absolute; z-index: 4; transform: translate(-50%, calc(-100% - 16px));
+  /* 往上多留一個名牌的高度：對話框和名牌的定位點一樣（頭頂），不這樣會把說話者的名字蓋住 */
+  position: absolute; z-index: 5; transform: translate(-50%, calc(-100% - 34px));
   max-width: min(46%, 240px); width: max-content; padding: 6px 10px; border-radius: 12px;
   font: 600 12.5px/1.4 var(--font-sans); text-align: left; color: var(--text); cursor: pointer;
   background: var(--surface); border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
@@ -1583,7 +1585,7 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
   .office-tag { padding: 0 4px; gap: 3px; font-size: 9px; border-radius: 4px; }
   /* 點擊範圍至少 24px 高（手指好點，也是無障礙檢查的標準） */
   .office-spot { padding: 1px 6px; font-size: 10px; min-height: 24px; }
-  .office-bubble { font-size: 11px; padding: 4px 8px; max-width: 62%; transform: translate(-50%, calc(-100% - 12px)); }
+  .office-bubble { font-size: 11px; padding: 4px 8px; max-width: 62%; transform: translate(-50%, calc(-100% - 22px)); }
   /* 手機：場景滿版，看起來大一點 */
   .office-scene { width: auto; min-width: 0; margin: 0 -14px; }
   .office-hud { top: 1%; }
@@ -1592,6 +1594,10 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
   .sst-row { grid-template-columns: minmax(0, 1fr) 84px 84px; gap: 8px; }
   .office-hud-right { right: 14px; }
   .office-tag i { width: 5px; height: 5px; }
+  /* 手機只顯示短名稱（技術、新聞、基本面、多空、主管） */
+  /* 完整名稱只是視覺上藏起來，螢幕閱讀器仍會念（短名稱是 aria-hidden） */
+  .office-tag .tag-full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .office-tag .tag-short { display: inline; }
 }
 
 /* 公司行動提醒（股票分割、可能下市／併購） */

@@ -1444,4 +1444,7 @@ export const EN: Record<string, string> = {
   "帳面收入": "Proceeds",
   "投資成本": "Cost",
   "剩下 {0} 股的平均成本會調整為 {1}（總成本不變）。": "The remaining {0} shares will have an average cost of {1} (total cost unchanged).",
+  "技術": "Tech",
+  "新聞": "News",
+  "多空": "Bull/Bear",
 };

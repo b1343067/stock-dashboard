@@ -7,7 +7,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { isDarkColor, NAV_SPOTS, project, ROOM, SCENE_H, SCENE_W, SEATS, shade, SIT_Z, spans, spotPosition, tagPosition, tagPositionAt, WALL_H, type Pt } from "../../lib/iso";
-import { ROLE_NAME, ROLE_ORDER } from "../../lib/aiReport";
+import { ROLE_NAME, ROLE_SHORT, ROLE_ORDER } from "../../lib/aiReport";
 import { moodFace, moodSpeed, tvBars, type OfficeMood } from "../../lib/officeMood";
 import { talkAt, talkLine } from "../../lib/officeTalk";
 import { clockHands, dayPhase, isWeekend, PHASE_SKY, type DayPhase } from "../../lib/officeTime";
@@ -1235,7 +1235,11 @@ export default function OfficeScene({ present, loading, redUp, chartHref, onOpen
           type="button"
           className={`office-tag ${present[r] ? "is-done" : "is-off"}`} style={{ left: `${left}%`, top: `${top}%` }} onClick={() => onOpen(r)} aria-haspopup="dialog">
           <i aria-hidden="true" />
-          {t(ROLE_NAME[r])}
+          {/* 桌機顯示完整名稱、手機（≤480px）顯示短名稱，避免名牌擠在一起蓋住人物 */}
+          <span className="tag-full">{t(ROLE_NAME[r])}</span>
+          <span className="tag-short" aria-hidden="true">
+            {t(ROLE_SHORT[r])}
+          </span>
           {!loading && <span className={present[r] ? "sr-only" : "office-tag-off"}>{present[r] ? t("已完成") : t("休假中")}</span>}
         </button>
       ))}

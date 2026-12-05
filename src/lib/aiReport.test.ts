@@ -112,3 +112,12 @@ describe("每日報告發布規則", () => {
     expect(validIndex({ dates: ["bad"] })).toBe(false);
   });
 });
+
+describe("名牌短名稱", () => {
+  it("每個角色都有短名稱與英文", async () => {
+    const { ROLE_NAME, ROLE_SHORT } = await import("./aiReport");
+    const { EN } = await import("./i18n-en");
+    expect(Object.keys(ROLE_SHORT).sort()).toEqual(Object.keys(ROLE_NAME).sort());
+    for (const s of Object.values(ROLE_SHORT)) expect(EN[s], s).toBeTruthy();
+  });
+});
