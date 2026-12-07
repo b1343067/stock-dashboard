@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "sample": false,
+  "week": "2026-11-30",
+  "basedOn": [
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07"
+  ],
+  "generatedAt": "2026-12-07T00:26:37Z",
+  "summary": {
+    "zh": "美台股整週處於高波動，週五科技股重挫，美股轉為修正下跌",
+    "en": "US and Taiwan stocks stayed volatile all week; tech slumped Friday and the US regime turned to correction"
+  },
+  "points": [
+    {
+      "text": {
+        "zh": "美股 VOO 恐慌狀態從第 6 天延續到第 9 天，週五轉為「修正下跌」；台股 0050 恐慌已達 20 天",
+        "en": "US VOO stayed in the panic regime from day 6 to day 9, then shifted to 'correction' on Friday; Taiwan's 0050 reached 20 days of panic"
+      },
+      "refs": [
+        {
+          "symbol": "VOO"
+        },
+        {
+          "symbol": "0050.TW"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "VOO 週初站回 200 日線，週五又跌破",
+        "en": "VOO reclaimed its 200-day MA early in the week, then fell back below it on Friday"
+      },
+      "refs": [
+        {
+          "symbol": "VOO"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "半導體來回震盪：AMD 週中兩度大漲 7～8%，週五跌 8.01%，SMH 出現死亡交叉",
+        "en": "Chips whipsawed: AMD jumped 7-8% twice midweek, then fell 8.01% Friday; SMH posted a death cross"
+      },
+      "refs": [
+        {
+          "symbol": "AMD"
+        },
+        {
+          "symbol": "SMH"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "防禦股多次撐盤：MCD、UNH、LLY 走強，PG、COST 一直接近 52 週高點",
+        "en": "Defensives repeatedly held up: MCD, UNH and LLY gained, while PG and COST stayed near 52-week highs"
+      },
+      "refs": [
+        {
+          "symbol": "MCD"
+        },
+        {
+          "symbol": "LLY"
+        },
+        {
+          "symbol": "PG"
+        },
+        {
+          "symbol": "COST"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "債券 ETF 轉弱：BND、TLT、SGOV 先後出現 MACD 死亡交叉或 RSI 急轉直下",
+        "en": "Bond ETFs weakened: BND, TLT and SGOV posted MACD death crosses or sharp RSI drops"
+      },
+      "refs": [
+        {
+          "symbol": "BND"
+        },
+        {
+          "symbol": "TLT"
+        },
+        {
+          "symbol": "SGOV"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "TSLA 出現 50／200 日線黃金交叉，本益比整週都是觀察清單最高",
+        "en": "TSLA posted a 50/200-day golden cross and had the highest P/E on the watch list all week"
+      },
+      "refs": [
+        {
+          "symbol": "TSLA"
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "heading": {
+        "zh": "本週新聞主題",
+        "en": "News themes this week"
+      },
+      "items": [
+        {
+          "text": {
+            "zh": "科技股經歷 18 年來最差的 11 月，AI 晶片需求與黃仁勳作證受關注",
+            "en": "Tech had its worst November in 18 years; AI chip demand and Jensen Huang's testimony drew attention"
+          },
+          "refs": [
+            {
+              "symbol": "NVDA"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "中東衝突與地緣政治新聞在週末明顯增加",
+            "en": "Middle East conflict and geopolitical headlines picked up notably over the weekend"
+          }
+        },
+        {
+          "text": {
+            "zh": "Tesla 與 SpaceX 合併尚未達成協議",
+            "en": "Tesla and SpaceX have not reached a merger agreement"
+          },
+          "refs": [
+            {
+              "symbol": "TSLA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "下週觀察",
+        "en": "What to watch next week"
+      },
+      "items": [
+        {
+          "text": {
+            "zh": "AVGO 12/9、COST 12/10 盤後公布財報",
+            "en": "AVGO (12/9) and COST (12/10) report after the close"
+          },
+          "refs": [
+            {
+              "symbol": "AVGO"
+            },
+            {
+              "symbol": "COST"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "VOO 能否站回 200 日線、台股恐慌狀態是否解除",
+            "en": "Whether VOO regains its 200-day MA and whether Taiwan's panic regime eases"
+          },
+          "refs": [
+            {
+              "symbol": "VOO"
+            },
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
