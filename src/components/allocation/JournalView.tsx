@@ -2,6 +2,7 @@
 // 資料來源：網站的交易紀錄（投資組合頁「交易紀錄」模式），或匯入原本 managemoney. 格式的 CSV。
 // 匯入的 CSV 只存在這個瀏覽器（localStorage），不會上傳。
 
+import Note from "../Note";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KEY_JOURNAL } from "../../lib/allocationStore";
 import { loadFxHistory, loadTicker } from "../../lib/data";
@@ -132,11 +133,11 @@ export default function JournalView({ index, redUp }: { index: IndexData | null;
               )}
               <input ref={fileRef} type="file" accept=".csv,text/csv" hidden aria-label={t("選擇 CSV 檔")} onChange={(e) => void onFile(e.target.files?.[0])} />
             </div>
-            <p className="hint">{t("格式：date,ticker,action,shares,price,fee（action 寫 BUY／SELL 或 買／賣；fee 可以省略）。檔案只在您的瀏覽器分析，不會上傳。")}</p>
+            <Note>{t("格式：date,ticker,action,shares,price,fee（action 寫 BUY／SELL 或 買／賣；fee 可以省略）。檔案只在您的瀏覽器分析，不會上傳。")}</Note>
           </div>
         )}
         {parsed.error && <p className="error small">{localizeMsg(parsed.error)}</p>}
-        <p className="hint">{t("用「先進先出」把每次賣出配對到最早買進的那批，算出每一筆完整交易。網站交易紀錄頁的已實現損益用「移動平均成本」，兩者合計會有一點差異。")}</p>
+        <Note>{t("用「先進先出」把每次賣出配對到最早買進的那批，算出每一筆完整交易。網站交易紀錄頁的已實現損益用「移動平均成本」，兩者合計會有一點差異。")}</Note>
       </section>
 
       {result.trades.length > 0 ? (
@@ -198,7 +199,7 @@ export default function JournalView({ index, redUp }: { index: IndexData | null;
                 </tbody>
               </table>
             </div>
-            <p className="hint">{t("成本含買進手續費、賣價已扣賣出手續費（原幣）；合計換成美元（台股用賣出當天的匯率）。同期 VOO：買進到賣出期間持有 VOO 的價格報酬（和每筆交易一樣不含股利；舊資料沒有股利紀錄時用還原價格），資料只有近 5 年，更早的交易不比較。")}</p>
+            <Note>{t("成本含買進手續費、賣價已扣賣出手續費（原幣）；合計換成美元（台股用賣出當天的匯率）。同期 VOO：買進到賣出期間持有 VOO 的價格報酬（和每筆交易一樣不含股利；舊資料沒有股利紀錄時用還原價格），資料只有近 5 年，更早的交易不比較。")}</Note>
             {Object.keys(result.open).length > 0 && (
               <p className="small">
                 {t("還沒賣掉：{0}", [

@@ -1,6 +1,7 @@
 // 再平衡紀錄：每次按「我已照這個建議下單」存一筆（localStorage），看累積成本與偏離的變化
 // 每一筆交易可以事後填「實際成交價」：累積自己的成交資料，用來檢驗成本模型（價差＋衝擊的估計）準不準。
 
+import Note from "../Note";
 import { t } from "../../lib/i18n";
 import { realizedSlippage, type RebalanceRecord } from "../../lib/rebalance";
 
@@ -63,7 +64,7 @@ export default function HistoryCard({ history, onChange }: { history: RebalanceR
 
           <details className="alloc-details">
             <summary>{t("填實際成交價（檢驗成本模型）")}</summary>
-            <p className="hint">{t("填下單後實際的成交價（美元；台股請換算成美元）。買進成交價比建議價高、賣出比建議價低，差距就是實際付出的價差與滑價。")}</p>
+            <Note>{t("填下單後實際的成交價（美元；台股請換算成美元）。買進成交價比建議價高、賣出比建議價低，差距就是實際付出的價差與滑價。")}</Note>
             {[...history].reverse().map((r) =>
               r.trades.length === 0 ? null : (
                 <div key={r.id} className="reb-fill">

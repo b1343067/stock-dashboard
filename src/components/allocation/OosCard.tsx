@@ -2,6 +2,7 @@
 // 預設收起來，展開才計算（要重新估計一次 BL 與 MVO）。
 // 重點是「樣本內 → 樣本外」掉了多少：MVO 通常在樣本內最好看、樣本外掉最多（過度配適歷史）。
 
+import Note from "../Note";
 import { useMemo, useState } from "react";
 import { t } from "../../lib/i18n";
 import { outOfSample, type OosRow } from "../../lib/outOfSample";
@@ -59,9 +60,9 @@ export default function OosCard(props: Props) {
               </tbody>
             </table>
           </div>
-          <p className="hint">
+          <Note>
             {t("樣本內＝訓練期自己的表現（事後看一定好看）；樣本外＝沒看過的期間。MVO 直接相信歷史平均報酬，通常樣本內最好、樣本外掉最多；等權重 1/N 不用估計任何東西，是很難打敗的基準。只有一段測試期，結果受運氣影響很大。")}
-          </p>
+          </Note>
         </>
       )}
     </details>

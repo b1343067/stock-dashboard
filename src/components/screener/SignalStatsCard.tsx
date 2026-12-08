@@ -3,6 +3,7 @@
 // 每條規則顯示：過去出現幾次、之後 5 天／20 天的平均報酬與上漲機率，和「平常任何一天」比較，
 // 結論文字由數字產生（verdictText），沒有參考價值就照實寫。
 
+import Note from "../Note";
 import BiasChecklist from "../BiasChecklist";
 import { useState } from "react";
 import { loadSignalStats } from "../../lib/data";
@@ -85,17 +86,17 @@ export default function SignalStatsCard({ redUp }: { redUp: boolean }) {
               </section>
             );
           })}
-          <p className="hint">
+          <Note>
             {t(
               "回測期間 {0} ～ {1}、{2} 檔股票。只算訊號「第一天出現」，並從隔天收盤價開始算（通知是隔天早上才送出）。和平常的 20 天平均報酬差 1 個百分點以上才算有差別；少於 {3} 次不下結論。",
               [data.from ?? "—", data.to ?? "—", data.tickers, MIN_EVENTS],
             )}
-          </p>
-          <p className="hint">
+          </Note>
+          <Note>
             {t("限制：觀察清單是現在挑的股票（整體偏強），所以要和「平常」比；大盤急跌時很多檔同一天出現訊號，彼此不是獨立的樣本。過去的統計不代表未來，也不是買賣建議。")}
             {data.tested ? " " + t("多重試驗：這裡一次檢定了 {0} 條規則，只看「最好的那條」很容易被運氣騙，所以 p 值用 Benjamini–Hochberg 校正；樣本彼此重疊，p 值仍然偏樂觀。", [data.tested]) : ""}
             {data.skipped.length > 0 && " " + t("週線、月線、基本面條件無法回測，略過：{0}。", [data.skipped.map((s) => t(s)).join("、")])}
-          </p>
+          </Note>
           <BiasChecklist context="signals" />
         </>
       )}

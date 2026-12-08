@@ -7,6 +7,7 @@
 //   localStorage（持股、設定） + index.json（現價、匯率）
 //     ──► computePortfolio() ──► 總覽卡片、持股明細
 
+import Note from "../components/Note";
 import { useEffect, useMemo, useRef, useState } from "react";
 import HoldingForm from "../components/portfolio/HoldingForm";
 import HoldingsTable from "../components/portfolio/HoldingsTable";
@@ -375,13 +376,13 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
           {summary.missingQuotes > 0 && t(" {0} 檔不在觀察清單、沒有報價，未計入總計。", [summary.missingQuotes])}
           {summary.missingFx && t(" 目前沒有匯率資料，台股未計入總計。")}
         </p>
-        <p className="hint">
+        <Note>
           {/* 報酬口徑：一個價格欄位不等於一種報酬，兩種口徑不能直接比較 */}
           {isTx
             ? t("報酬口徑：未實現損益是「價格報酬」（不含股利）；股利另外記在交易紀錄，總損益與 XIRR 有算進去。")
             : t("報酬口徑：損益是「價格報酬」（現價 − 成本，不含領到的股利）；K 線圖與組合分析用的還原價格是「總報酬」（股利再投入），兩者不能直接比較。")}
           {isTx && splitAdjusted.adjusted > 0 && " " + t("有 {0} 筆分割前的交易已自動依分割調整股數與價格（原始紀錄不變）。請照對帳單記錄當時實際的股數與價格，不要用 K 線圖上的還原價格，否則會被重複調整。", [splitAdjusted.adjusted])}
-        </p>
+        </Note>
       </div>
 
       {(editing === "new" || editingHolding) && (
@@ -451,7 +452,7 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
           />
         )}
         <SettingsPanel key={settingsVersion} settings={settings} onChange={setSettings} />
-        <p className="hint">{t("🔒 持股與交易紀錄只存在這個瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先「匯出」或用下方的完整備份。")}</p>
+        <Note>{t("🔒 持股與交易紀錄只存在這個瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先「匯出」或用下方的完整備份。")}</Note>
       </div>
 
       {isTx && (

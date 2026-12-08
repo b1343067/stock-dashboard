@@ -1,6 +1,7 @@
 // 多檔走勢比較：最多 4 檔，從同一天起算累積報酬 %，畫在同一張圖上
 // 網址 #/compare/NVDA,AMD,TSM，可以直接分享。計算邏輯在 src/lib/compare.ts。
 
+import Note from "../components/Note";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ColorType, LineSeries, createChart, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
 import { MAX_COMPARE, RANGE_LABEL, compareStats, normalize, parseSymbols, rangeStart, type Normalized, type Range } from "../lib/compare";
@@ -180,7 +181,7 @@ export default function ComparePage({ index, symbolsParam, redUp }: Props) {
             </tbody>
           </table>
         </div>
-        <p className="hint">{t("價格已含除權息調整。日線資料最多約 5 年。")}</p>
+        <Note>{t("價格已含除權息調整。日線資料最多約 5 年。")}</Note>
       </div>
     </div>
   );

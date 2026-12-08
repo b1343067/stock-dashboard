@@ -1,6 +1,7 @@
 // 看盤頁「未來 5 天波動預測」卡片（ML 實驗室 ① 的結果，資料在 public/data/ml.json）
 // 用途：停損要設多寬。預測只描述「波動幅度」，不預測方向。
 
+import Note from "./Note";
 import { useEffect, useState } from "react";
 import { loadMlVol } from "../lib/data";
 import { t } from "../lib/i18n";
@@ -52,12 +53,12 @@ export default function VolForecastCard({ symbol }: { symbol: string }) {
           </div>
         </dl>
       </div>
-      <p className="hint">
+      <Note>
         {v.model === "naive"
           ? t("這檔股票的模型在測試期輸給基準（{0}%），所以顯示基準：過去 20 天的波動。", [v.improvement ?? "—"])
           : t("這檔股票在測試期，模型的預測誤差比基準少 {0}%。", [v.improvement ?? "—"])}{" "}
         {t("只預測波動大小、不預測方向。停損距離比這個範圍還窄，容易被正常波動洗出場。資料日期 {0}。", [v.date])}
-      </p>
+      </Note>
     </section>
   );
 }

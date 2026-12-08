@@ -1,6 +1,7 @@
 // 價格提醒面板：新增提醒、看每個提醒的狀態、刪除
 // 桌機從右邊滑出、手機從下方滑出。提醒只存在這個瀏覽器（localStorage）。
 
+import Note from "./Note";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   KIND_META,
@@ -206,9 +207,9 @@ export default function AlertsPanel({ tickers, quotes, prefill, onClose }: Props
             ))}
           </ul>
         )}
-        <p className="hint">
+        <Note>
           {t("🔔 每次打開網站時，用最新的收盤資料檢查（資料每天台灣時間早上 6 點更新）。這是靜態網站，沒打開時無法推播通知。提醒只存在這個瀏覽器。")}
-        </p>
+        </Note>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 // 計算都在 lib/rebalance.ts（規則與成本控制的說明也在那裡），這裡只負責顯示與存檔。
 // 設定、紀錄存在 localStorage（allocation:rebalance、allocation:history），不會送出去。
 
+import Note from "../Note";
 import { useMemo, useState } from "react";
 import { KEY_REBALANCE, KEY_HISTORY, type TargetAllocation } from "../../lib/allocationStore";
 import { fmtPct } from "../../lib/format";
@@ -218,10 +219,10 @@ export default function RebalanceView({ index, target, years }: Props) {
             <b className="num">{usd(newCash)}</b>
           </div>
         </div>
-        <p className="hint">
+        <Note>
           {t("只計算投資組合裡標記為「核心」的部位；短線部位（{0}）照原本的停損停利規則，不納入。平常只在超過緊急門檻時提醒。", [usd(shortValue)])}
-          {held.isSample && " " + t("目前是範例持股。")}
-        </p>
+        </Note>
+        {held.isSample && <p className="hint">{t("目前是範例持股。")}</p>}
         {outside.length > 0 && (
           <p className="small">
             {t("不在目標配置裡的核心持股（不買不賣）：{0}", [outside.map((o) => `${o.symbol} ${usd(o.value)}`).join("、")])}
@@ -324,10 +325,10 @@ export default function RebalanceView({ index, target, years }: Props) {
                 </tfoot>
               </table>
             </div>
-            <p className="hint">
+            <Note>
               {t("實際權重 = 市值 ÷ 組合總市值（核心持股（目標內）＋累積現金），偏離用「百分點」表示。容忍區間取絕對門檻與相對門檻中比較窄的那個（任一超過就算越線）。")}
               {s.rule === "calendar" && " " + t("日曆式不看容忍區間：到檢查日就調回目標。")}
-            </p>
+            </Note>
           </section>
 
           <section className="card" aria-labelledby="reb-plan">
@@ -458,7 +459,7 @@ export default function RebalanceView({ index, target, years }: Props) {
                         : t("這次不需要交易。")}
                   </div>
                 )}
-                <p className="hint">{t("預期報酬與波動用近 {0} 年的歷史資料估計（年化），現金視為無風險；只是模型的估計，不代表未來。", [years])}</p>
+                <Note>{t("預期報酬與波動用近 {0} 年的歷史資料估計（年化），現金視為無風險；只是模型的估計，不代表未來。", [years])}</Note>
               </>
             )}
             {plan.trades.length > 0 && (
@@ -526,7 +527,7 @@ function PolicyCard({ s }: { s: RebalanceSettings }) {
           </div>
         ))}
       </dl>
-      <p className="hint">{t("在下面的「設定」調整；回測可以比較不同規則與目的地的成本和效果。")}</p>
+      <Note>{t("在下面的「設定」調整；回測可以比較不同規則與目的地的成本和效果。")}</Note>
     </section>
   );
 }

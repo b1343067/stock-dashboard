@@ -7,6 +7,7 @@
 //     ├─ maxSharpe()   → 夏普值最佳化的建議權重（5%～45%）
 //     └─ buyAndHold()  → 從使用者選的起始日買進持有，和 VOO 比較（修正 #5）
 
+import Note from "../components/Note";
 import { useEffect, useMemo, useState } from "react";
 import BacktestChart from "../components/analysis/BacktestChart";
 import CorrelationHeatmap from "../components/analysis/CorrelationHeatmap";
@@ -280,9 +281,9 @@ export default function AnalysisPage({ index, redUp }: Props) {
               <Stat label={t("年化波動度")} value={fmtPct(result.portfolio.annVol * 100, 1)} note={`${MARKET} ${fmtPct(result.market.annVol * 100, 1)}`} />
               <Stat label={t("夏普值")} value={fmtFixed(result.portfolio.sharpe, 2)} note={`${MARKET} ${fmtFixed(result.market.sharpe, 2)}`} />
             </div>
-            <p className="hint">
+            <Note>
               {t("以上用目前權重、每日維持固定比例計算，描述組合的風險特性；實際「買進持有」的結果請看下方回測。")}
-            </p>
+            </Note>
           </>
         )}
       </div>
@@ -322,12 +323,12 @@ export default function AnalysisPage({ index, redUp }: Props) {
               </tbody>
             </table>
           </div>
-          <p className="hint">
+          <Note>
             {t("CAPM 預期報酬 = 無風險利率 {0} + Beta × （市場預期報酬 {1} − 無風險利率）。", [fmtPct(rf * 100, 2), fmtPct(result.marketExpected * 100, 1)])}
-          </p>
-          <p className="hint">
+          </Note>
+          <Note>
             {t("Beta、Alpha、相關係數用「所選期間的日報酬、所有持股共同交易日」計算。財經網站常見的 Beta 多半是「5 年月報酬」， 期間與頻率不同，數字可能差很多；例如 BRK-B 在 2026 年和大盤的日報酬幾乎不連動，近 1 年 Beta 會明顯低於長期值。 切換「近 5 年」可以看到較長期的數字。")}
-          </p>
+          </Note>
         </div>
       )}
 
@@ -335,7 +336,7 @@ export default function AnalysisPage({ index, redUp }: Props) {
         <div className="card">
           <h3 className="section-title">{t("相關係數熱力圖（日報酬）")}</h3>
           <CorrelationHeatmap symbols={result.symbols} corr={result.corr} />
-          <p className="hint">{t("相關係數越接近 1，兩檔越常同漲同跌，分散風險的效果越小。台股和美股交易時間不同，同一天的報酬並非同時發生，相關係數會偏低。")}</p>
+          <Note>{t("相關係數越接近 1，兩檔越常同漲同跌，分散風險的效果越小。台股和美股交易時間不同，同一天的報酬並非同時發生，相關係數會偏低。")}</Note>
         </div>
       )}
 
@@ -373,9 +374,9 @@ export default function AnalysisPage({ index, redUp }: Props) {
                   </tbody>
                 </table>
               </div>
-              <p className="hint">
+              <Note>
                 {t("預期報酬用 CAPM 估計、風險用期間內的歷史共變異數。結果對假設很敏感（特別是市場預期報酬），只能當作參考方向，不是買賣建議。")}
-              </p>
+              </Note>
               {frontier && (
                 <>
                   <h3 className="section-title frontier-title">{t("效率前緣")}</h3>
@@ -385,9 +386,9 @@ export default function AnalysisPage({ index, redUp }: Props) {
                     current={{ vol: currentPerf.vol, ret: currentPerf.expReturn, sharpe: currentPerf.sharpe }}
                     suggested={{ vol: opt.vol, ret: opt.expReturn, sharpe: opt.sharpe }}
                   />
-                  <p className="hint">
+                  <Note>
                     {t("每個灰點是一組符合權重限制（{0}%～{1}%）的隨機組合；上緣的線是「同樣風險下預期報酬最高」的組合。 目前組合離線越遠，代表在同樣風險下還有更有效率的配置。建議組合是線上夏普值最高的點。", [W_LO * 100, W_HI * 100])}
-                  </p>
+                  </Note>
                 </>
               )}
             </>
@@ -469,9 +470,9 @@ export default function AnalysisPage({ index, redUp }: Props) {
                   </tbody>
                 </table>
               </div>
-              <p className="hint">
+              <Note>
                 {t("{0} 用 {1} 依權重一次買進，之後不再調整（不再平衡）。價格已含除權息調整（等同股利再投入），未計手續費與稅。 最大回撤滑鼠移上去可看起訖日期。", [bt.time[0], fmtMoney(INITIAL, "USD", 0)])}
-              </p>
+              </Note>
             </>
           ) : (
             <p className="muted empty">{t("起始日太接近最後一天，資料不足。")}</p>

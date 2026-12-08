@@ -1,6 +1,7 @@
 // 看盤頁的「基本面」卡片：52 週區間（含目前位置）、殖利率、本益比、股價淨值比、市值
 // 數字來自資料檔的 fundamentals 欄位（scripts/fundamentals.py）；計算與文字在 src/lib/fundamentals.ts。
 
+import Note from "./Note";
 import { fmtBigMoney, pctFrom, peComment, rangePosition } from "../lib/fundamentals";
 import { fmtFixed } from "../lib/format";
 import type { Fundamentals } from "../lib/types";
@@ -85,9 +86,9 @@ export default function FundamentalsCard({ data, close, currency, sample }: Prop
           <dd className="muted small">{data.marketCap ? currency : isEtf ? t("ETF 不適用") : ""}</dd>
         </div>
       </dl>
-      <p className="hint">
+      <Note>
         {t("{0}52 週高低與殖利率每天從價格計算（價格已含除權息調整）；本益比、市值來自 Yahoo Finance{1}。", [sample ? t("範例資料：數字是隨機產生的。") : "", data.infoDate ? t("，資料日期 {0}", [data.infoDate]) : t("，目前抓不到")])}
-      </p>
+      </Note>
     </div>
   );
 }

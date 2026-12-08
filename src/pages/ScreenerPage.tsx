@@ -4,6 +4,7 @@
 //   screener.json ──► runScreen(資料, 條件, AND/OR) ──► 結果列表
 //   目前的條件、AND/OR、我的組合 都存在 localStorage，下次打開還在。
 
+import Note from "../components/Note";
 import { useEffect, useMemo, useState } from "react";
 import ConditionRow from "../components/screener/ConditionRow";
 import PresetBar from "../components/screener/PresetBar";
@@ -234,9 +235,9 @@ export default function ScreenerPage({ redUp }: { redUp: boolean }) {
         ) : (
           <>
             <ResultsTable results={results} conditions={conditions} redUp={redUp} />
-            <p className="hint">
+            <Note>
               {t("資料日期：{0}。「最近 N 天內」包含最新一根 K 棒；週線、月線的最新一根可能是尚未結束的本週／本月。 篩選結果只是指標狀態，不代表買賣建議。", [data.tickers[0]?.lastDate ?? "—"])}
-            </p>
+            </Note>
           </>
         )}
       </div>

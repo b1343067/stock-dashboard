@@ -1,5 +1,6 @@
 // 持股模式的已實現損益紀錄（lib/sell.ts）：賣出時自動新增；可以刪除記錯的紀錄（不會把股數加回去）
 
+import Note from "../Note";
 import { fmtMoney, fmtSignedMoney, pnlClass } from "../../lib/format";
 import { t } from "../../lib/i18n";
 import { realizedSummary, type RealizedTrade } from "../../lib/sell";
@@ -58,7 +59,7 @@ export default function RealizedCard({ records, usdTwd, redUp, onDelete }: Props
           </tbody>
         </table>
       </div>
-      <p className="hint">{t("損益 = 賣出股數 ×（成交價 − 平均成本）− 手續費，不含持有期間領到的股利。想完整記錄股利與年化報酬，可以改用「用交易紀錄計算」。")}</p>
+      <Note>{t("損益 = 賣出股數 ×（成交價 − 平均成本）− 手續費，不含持有期間領到的股利。想完整記錄股利與年化報酬，可以改用「用交易紀錄計算」。")}</Note>
     </div>
   );
 }

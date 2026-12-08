@@ -1,5 +1,6 @@
 // 投資組合設定：短線上限、預設停利停損、提醒範圍、顯示幣別
 
+import Note from "../Note";
 import { useState } from "react";
 import type { PortfolioSettings } from "../../lib/portfolio";
 import { t } from "../../lib/i18n";
@@ -50,7 +51,7 @@ export default function SettingsPanel({ settings, onChange }: Props) {
           </div>
         </div>
       </div>
-      <p className="hint">{t("每檔短線部位也可以在「編輯」裡自訂停利停損 %，沒填就用這裡的預設值。")}</p>
+      <Note>{t("每檔短線部位也可以在「編輯」裡自訂停利停損 %，沒填就用這裡的預設值。")}</Note>
     </details>
   );
 }

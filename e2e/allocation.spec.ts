@@ -27,10 +27,14 @@ test("資產配置：從投資組合頁進入、填問卷、看結果、儲存�
 
   // 結果：10 檔資產、三種權重、效率前緣、摘要
   await expect(page.locator(".wbars-table tbody tr")).toHaveCount(10);
+  // 效率前緣收在「看詳細數字」裡
+  await page.getByText("看詳細數字（效率前緣、配置摘要）").click();
   await expect(page.locator(".alloc-frontier svg")).toBeVisible();
   await expect(page.locator(".alloc-insights li")).toHaveCount(3);
 
   // 關掉所有觀點 → 重點改成「沒有啟用任何觀點」
+  // 觀點是選填的進階功能，收在折疊區塊裡
+  await page.getByText("③ 加入你的看法（選填）").click();
   for (const cb of await page.locator(".alloc-view-on input").all()) await cb.uncheck();
   await expect(page.locator(".alloc-insights")).toContainText("沒有啟用任何觀點");
 
@@ -98,8 +102,10 @@ test("資產配置：樣本外驗證、偏誤檢查表、市值來源與 10 年�
   await expect(page.locator(".bias-check li")).toHaveCount(4);
 
   // 市值來源切換、10 年估計期（沒有長歷史的資產會退回日線，不會壞）
+  await page.getByText("進階設定（估計期、市值來源）").click();
   await page.getByRole("radio", { name: /固定值/ }).click();
-  await expect(page.getByText(/和原本的版本一致/)).toBeVisible();
+  // 說明文字收在「ⓘ 說明」裡，確認內容有切換就好
+  await expect(page.getByText(/和原本的版本一致/)).toBeAttached();
   await page.getByRole("radio", { name: "近 10 年" }).click();
   await expect(page.locator(".wbars-table tbody tr")).toHaveCount(10);
   const s = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:allocation:settings") ?? "{}"));

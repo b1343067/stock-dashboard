@@ -1,6 +1,7 @@
 // 交易紀錄模式（加碼 C）：報酬總覽（已實現、股利、未實現、XIRR）、每檔報酬、交易清單
 // 計算都在 src/lib/transactions.ts；這裡只負責顯示。
 
+import Note from "../Note";
 import { useMemo, useState } from "react";
 import TransactionForm from "./TransactionForm";
 import { fmtMoney, fmtPct, fmtSignedMoney, pnlClass } from "../../lib/format";
@@ -193,9 +194,9 @@ export default function TransactionsPanel(props: Props) {
               {showAll ? t("只顯示最近 15 筆") : t("顯示全部 {0} 筆", [sorted.length])}
             </button>
           )}
-          <p className="hint">
+          <Note>
             {t("成本用「移動平均成本法」：賣出時以當時的平均成本計算已實現損益。XIRR 把目前市值當成 {0} 拿回的錢， 依每筆現金流的日期計算年化報酬；整體以美元計算，台股每筆依交易當天的匯率換算{1}。持有不到幾個月時 XIRR 會被放大，參考就好。", [priceDate, fxHistory ? "" : t("（目前沒有歷史匯率，暫用最新匯率）")])}
-          </p>
+          </Note>
         </>
       )}
     </div>

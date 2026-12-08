@@ -1,6 +1,7 @@
 // 第 1 步：KYC 問卷＋行為財務問卷 → 風險屬性（計算在 lib/riskProfile.ts）
 // 答案只存在這個瀏覽器（localStorage），不會送出去。
 
+import Note from "../Note";
 import type { KycState } from "../../lib/allocationStore";
 import { t } from "../../lib/i18n";
 import { BEHAVIOR_QUESTIONS, KYC, type RiskResult } from "../../lib/riskProfile";
@@ -49,7 +50,7 @@ export default function RiskForm({ kyc, onChange, result }: Props) {
           />
         </label>
       ))}
-      <p className="hint">{t("心態用關鍵字判斷（例如出現「擔心」「想賣」就視為比較保守），不是 AI 語意分析。")}</p>
+      <Note>{t("心態用關鍵字判斷（例如出現「擔心」「想賣」就視為比較保守），不是 AI 語意分析。")}</Note>
 
       {result ? (
         <div className="alloc-profile" role="status">

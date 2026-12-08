@@ -2,6 +2,7 @@
 // 預設收起來；展開才下載約 10 年的價格（public/data/long/）並計算，不影響配置頁的載入速度。
 // 最上面是「結論與建議」（要用哪一種配置、預期報酬能不能當真、承不承受得了），詳細數字收在下面。
 
+import Note from "../Note";
 import { useMemo, useState } from "react";
 import type { TargetAllocation, TargetSource } from "../../lib/allocationStore";
 import { t } from "../../lib/i18n";
@@ -60,9 +61,7 @@ function WalkForwardBody({ tickers, usdTwd, caps, views, lambda, rf, candidates,
   if (!prices) return <p className="muted empty">{t("載入中…")}</p>;
   return (
     <>
-      <p className="muted small">
-        {t("每一季（63 個交易日）只用「當天以前」的價格重新估計、照建議的權重買進持有到下一季，換倉扣 0.1% 交易成本；再把每次預測的年化報酬與波動，和之後 12 個月實際發生的比較。")}
-      </p>
+      <Note label={t("ⓘ 怎麼回測的？")}>{t("每一季（63 個交易日）只用「當天以前」的價格重新估計、照建議的權重買進持有到下一季，換倉扣 0.1% 交易成本；再把每次預測的年化報酬與波動，和之後 12 個月實際發生的比較。")}</Note>
       <div className="field alloc-years">
         <span>{t("每次估計用最近幾年")}</span>
         <div className="segmented" role="radiogroup" aria-label={t("每次估計用最近幾年")}>
@@ -167,9 +166,9 @@ function WalkForwardBody({ tickers, usdTwd, caps, views, lambda, rf, candidates,
               <li key={i}>{t(c.text, c.params)}</li>
             ))}
           </ul>
-          <p className="hint">
+          <Note>
             {t("預測和實際都是「平均每一次」：誤差是每次預測和實際差多少的平均（不看正負）。12 個月的預測期每季取一次，前後重疊，相關係數只能當參考。限制：資產是現在挑的（存活者偏誤）、市值權重用現在的市值（前視偏誤）、只有一段歷史。結論：預期報酬只能當作「假設」，不要當成會實現的數字；風險的估計比較可靠。")}
-          </p>
+          </Note>
           </details>
         </>
       )}
@@ -209,19 +208,14 @@ function Advice({ r, tickers, candidates, current, isSaved, onSave, locked }: { 
           <p>
             {a.retErr === null
               ? t("{0} 現在預測年化報酬 {1}；資料不夠長，還無法比對過去的預測誤差。", [name, pct(now.ret)])
-              : t("{0} 現在預測年化報酬 {1}，但過去同樣的預測和之後 12 個月實際平均差 {2} 個百分點。做目標試算時別只看中位數，看「75%／90% 機率」需要每月投入多少比較保險。", [name, pct(now.ret), pp(a.retErr)])}
+              : t("預測年化報酬 {0}，但過去平均誤差 {1} 個百分點，只能當參考。", [pct(now.ret), pp(a.retErr)])}
           </p>
           <a href={GOAL_HREF}>{t("去目標試算 →")}</a>
         </li>
         <li>
           <b>{t("③ 風險：可以參考")}</b>
           <p>
-            {t("{0} 現在預測年化波動 {1}{2}；回測期間最大曾經跌了 {3}。如果跌這麼多你會想賣掉，請回到上面的風險屬性問卷，選保守一點的答案。", [
-              name,
-              pct(now.vol),
-              a.volErr === null ? "" : t("（過去平均只差 {0} 個百分點）", [pp(a.volErr)]),
-              pct(-a.mdd),
-            ])}
+            {t("回測期間最多跌過 {0}。跌這麼多你會想賣的話，問卷請選保守一點。", [pct(-a.mdd)])}
           </p>
         </li>
       </ol>

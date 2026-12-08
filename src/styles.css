@@ -1654,3 +1654,18 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .advice-gate ul { margin: 6px 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.55; }
 .advice-gate .gate-block b { color: var(--text); }
 .advice-gate .toolbar { flex-wrap: wrap; margin-top: 6px; }
+
+/* 收起來的說明（components/Note.tsx）：平常只看到一行小字，點開才顯示整段 */
+.note { margin-top: 8px; }
+.note > summary { display: inline-block; cursor: pointer; font-size: 12.5px; color: var(--text-3); list-style: none; padding: 2px 0; }
+.note > summary::-webkit-details-marker { display: none; }
+.note > summary:hover { color: var(--accent); }
+.note[open] > summary { color: var(--text-2); }
+.note > .hint { margin-top: 4px; }
+.advice-gate.is-ok { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; }
+/* 資產配置的進階區塊：收起來時只剩一行 */
+.alloc-views-fold > summary { cursor: pointer; }
+.alloc-views-fold > summary::marker { color: var(--text-3); }
+.alloc-views-fold > .card { border: 0; padding: 0; margin: 10px 0 0; box-shadow: none; background: transparent; }
+.alloc-advanced { margin-top: 10px; }
+.alloc-views-fold #alloc-views { display: none; }

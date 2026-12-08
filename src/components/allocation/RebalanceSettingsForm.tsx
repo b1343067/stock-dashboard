@@ -1,5 +1,6 @@
 // 再平衡的設定：容忍區間、緊急門檻、成本控制、檢查頻率、手續費（全部可以調；存在 localStorage）
 
+import Note from "../Note";
 import { t } from "../../lib/i18n";
 import type { FeeSettings, RebalanceSettings } from "../../lib/rebalance";
 
@@ -82,14 +83,14 @@ export default function RebalanceSettingsForm({ s, symbols, onChange }: Props) {
         {s.destination === "partial" && <NumField label={t("部分回復比例")} unit="%" step="5" value={s.partialPct} onChange={(v) => onChange({ ...s, partialPct: Math.min(100, Math.max(1, v)) })} />}
         <NumField label={t("現金目標權重")} unit="%" step="1" value={s.cashTargetPct} onChange={(v) => onChange({ ...s, cashTargetPct: Math.min(99, v) })} />
       </div>
-      <p className="hint">{t("「每月檢查」不等於「每月交易」：混合式到檢查日才看有沒有越線；門檻式每次打開都檢查（不會漏掉月中的極端偏離）；日曆式到檢查日就調回目標。目的地是政策參數，先決定好，不要交易時才臨時決定。")}</p>
+      <Note>{t("「每月檢查」不等於「每月交易」：混合式到檢查日才看有沒有越線；門檻式每次打開都檢查（不會漏掉月中的極端偏離）；日曆式到檢查日就調回目標。目的地是政策參數，先決定好，不要交易時才臨時決定。")}</Note>
       <h4 className="alloc-sub">{t("容忍區間")}</h4>
       <div className="alloc-target-grid">
         <NumField label={t("絕對門檻")} unit={t("百分點")} value={s.absPct} onChange={(v) => onChange({ ...s, absPct: v })} />
         <NumField label={t("相對門檻")} unit="%" step="1" value={s.relPct} onChange={(v) => onChange({ ...s, relPct: v })} />
         <NumField label={t("緊急門檻")} unit={t("百分點")} value={s.emergencyPct} onChange={(v) => onChange({ ...s, emergencyPct: v })} />
       </div>
-      <p className="hint">{t("偏離超過絕對門檻或相對門檻（目標權重 × %）任一個才算偏離；區間內不會為了再平衡而賣出。超過緊急門檻時頁面最上方會用紅色提醒。")}</p>
+      <Note>{t("偏離超過絕對門檻或相對門檻（目標權重 × %）任一個才算偏離；區間內不會為了再平衡而賣出。超過緊急門檻時頁面最上方會用紅色提醒。")}</Note>
       {symbols.length > 0 && (
         <div className="alloc-scroll">
           <table className="data-table reb-ov">
@@ -139,7 +140,7 @@ export default function RebalanceSettingsForm({ s, symbols, onChange }: Props) {
           </select>
         </label>
       </div>
-      <p className="hint">{t("單筆成本（手續費＋價差＋衝擊）超過該筆金額的這個比例就不交易，改成累積到下次；全部成本佔總資產超過門檻、而且波動降低不到設定值時，建議這次不動。")}</p>
+      <Note>{t("單筆成本（手續費＋價差＋衝擊）超過該筆金額的這個比例就不交易，改成累積到下次；全部成本佔總資產超過門檻、而且波動降低不到設定值時，建議這次不動。")}</Note>
 
       <h4 className="alloc-sub">{t("價差與市場衝擊")}</h4>
       <div className="alloc-target-grid">
@@ -147,7 +148,7 @@ export default function RebalanceSettingsForm({ s, symbols, onChange }: Props) {
         <NumField label={t("個股價差＋滑價")} unit="bps" step="0.5" value={s.spreadBpsStock} onChange={(v) => onChange({ ...s, spreadBpsStock: v })} />
         <NumField label={t("市場衝擊係數 k")} step="0.1" value={s.impactCoef} onChange={(v) => onChange({ ...s, impactCoef: v })} />
       </div>
-      <p className="hint">{t("1 bps = 0.01%。市場衝擊用平方根模型估計：k × 近 20 天日波動 × √(下單金額 ÷ 日均成交金額)；個人的下單量相對日均量很小，通常趨近 0。這是簡單的基準模型，可以在紀錄裡填實際成交價來檢驗。")}</p>
+      <Note>{t("1 bps = 0.01%。市場衝擊用平方根模型估計：k × 近 20 天日波動 × √(下單金額 ÷ 日均成交金額)；個人的下單量相對日均量很小，通常趨近 0。這是簡單的基準模型，可以在紀錄裡填實際成交價來檢驗。")}</Note>
 
       <h4 className="alloc-sub">{t("手續費")}</h4>
       <div className="alloc-target-grid">
@@ -159,7 +160,7 @@ export default function RebalanceSettingsForm({ s, symbols, onChange }: Props) {
         <NumField label={t("台股 ETF 交易稅（賣出）")} unit="%" step="0.01" value={s.fees.twTaxEtfPct} onChange={fee("twTaxEtfPct")} />
         <NumField label={t("台股個股交易稅（賣出）")} unit="%" step="0.01" value={s.fees.twTaxStockPct} onChange={fee("twTaxStockPct")} />
       </div>
-      <p className="hint">{t("預設是國泰複委託（美股 ETF 每筆 3 美元、個股 0.08%）與台股一般費率；請改成您自己的券商方案。")}</p>
+      <Note>{t("預設是國泰複委託（美股 ETF 每筆 3 美元、個股 0.08%）與台股一般費率；請改成您自己的券商方案。")}</Note>
     </details>
   );
 }

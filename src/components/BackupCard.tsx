@@ -2,6 +2,7 @@
 // 還原會整個取代目前的資料（先問過），完成後重新載入網頁，讓每個頁面重新讀取。
 
 import { useRef, useState } from "react";
+import Note from "./Note";
 import { backupFileName, buildBackup, parseBackup } from "../lib/backup";
 import { t } from "../lib/i18n";
 import { listStorage, replaceStorage } from "../lib/storage";
@@ -46,9 +47,8 @@ export default function BackupCard() {
   return (
     <div className="card backup-card">
       <h3 className="section-title">{t("💾 完整備份與還原")}</h3>
-      <p className="muted small">
-        {t("持股、交易紀錄、風險問卷、目標配置、再平衡紀錄、價格提醒、畫線、篩選條件與介面設定都只存在這個瀏覽器。換電腦或清除瀏覽資料前，先下載一份備份；在新的瀏覽器按「還原」選這個檔案就能全部搬過去。檔案只在你的電腦上，不會上傳。")}
-      </p>
+      <p className="muted small">{t("你的資料只存在這個瀏覽器，換電腦前先下載備份。")}</p>
+      <Note>{t("持股、交易紀錄、風險問卷、目標配置、再平衡紀錄、價格提醒、畫線、篩選條件與介面設定都只存在這個瀏覽器。換電腦或清除瀏覽資料前，先下載一份備份；在新的瀏覽器按「還原」選這個檔案就能全部搬過去。檔案只在你的電腦上，不會上傳。")}</Note>
       <div className="toolbar">
         <button type="button" className="btn-primary" onClick={download}>
           {t("下載完整備份")}

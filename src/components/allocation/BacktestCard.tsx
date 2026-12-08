@@ -1,6 +1,7 @@
 // 再平衡政策的歷史回測（展開才計算）：日曆式（每月、每季）、混合式、門檻式 × 三種目的地、只用新資金
 // 起始金額用目前的組合市值（沒有就 1 萬美元），每月投入用目前的設定；成本模型、整股、最低交易規則都和建議一樣。
 
+import Note from "../Note";
 import BiasChecklist from "../BiasChecklist";
 import { useMemo, useState } from "react";
 import { t } from "../../lib/i18n";
@@ -92,10 +93,10 @@ export default function BacktestCard(p: Props) {
               </tbody>
             </table>
           </div>
-          <p className="hint">
+          <Note>
             {t("「最划算」：年化報酬和最高的差 0.3 個百分點以內的，選全部成本（手續費＋價差＋衝擊）最低的。平均最大偏離 = 每個月檢查時偏離目標最多的那一檔；緊急天數 = 有資產偏離超過緊急門檻的交易日數（門檻式每天檢查，比較不會漏掉）。所有方式的新資金都用同樣規則投入，差別只在什麼時候賣、賣到哪裡。")}
-          </p>
-          <p className="hint">{t("報酬用時間加權計算（不受每月投入影響）；價格是含息的還原價格，沒有扣股利預扣稅；市場衝擊用最近的流動性估計。過去的結果不代表未來。")}</p>
+          </Note>
+          <Note>{t("報酬用時間加權計算（不受每月投入影響）；價格是含息的還原價格，沒有扣股利預扣稅；市場衝擊用最近的流動性估計。過去的結果不代表未來。")}</Note>
           <BiasChecklist context="rebalance" />
         </>
       )}

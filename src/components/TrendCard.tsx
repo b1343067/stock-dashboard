@@ -1,6 +1,7 @@
 // 短期趨勢外推（修正 #4：舊作業叫「AI 預測」，其實是線性回歸外推，所以改名）
 // 同時顯示歷史準確度，並和最簡單的「明天價格 = 今天價格」比較，讓使用者知道它到底準不準。
 
+import Note from "./Note";
 import { useMemo } from "react";
 import { fmtNum } from "../lib/format";
 import { backtestAccuracy, type AccuracyStats } from "../lib/trend";
@@ -67,9 +68,9 @@ export default function TrendCard({ closes, lastDate, currency, market, projecti
               ))}
             </tbody>
           </table>
-          <p className="hint">
+          <Note>
             {t("幣別 {0}。日期只算交易日（跳過週末{1}）。 回歸直線是「最適合過去 {2} 天」的線，不一定通過最新收盤價，所以第一天可能和今天有落差。", [currency, market === "US" ? t("與美股休市日") : t("；台股國定假日未排除"), TREND_LOOKBACK])}
-          </p>
+          </Note>
         </div>
 
         <div>
@@ -120,11 +121,11 @@ export default function TrendCard({ closes, lastDate, currency, market, projecti
             </tbody>
           </table>
           {acc.length > 0 && (
-            <p className="hint">
+            <Note>
               {t("{0}代表單靠過去走勢的直線無法可靠預測股價。粗體 = 誤差較小的方法；方向猜對率 50% 左右等於丟銅板。", [acc.every((a) => a.naiveMape < a.trendMape)
                 ? t("這檔股票過去一年，趨勢外推的誤差比「明天價格 = 今天價格」還大，")
                 : t("趨勢外推在部分情況誤差較小，但差距有限，")])}
-            </p>
+            </Note>
           )}
         </div>
       </div>

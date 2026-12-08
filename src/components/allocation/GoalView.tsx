@@ -2,6 +2,7 @@
 // 起始金額預設用目前的核心持股市值（換成台幣）、每月投入預設用再平衡頁的設定；
 // 預期報酬與波動用目標配置算（BL 後驗／市場均衡／歷史平均／自己輸入）。設定只存在 localStorage。
 
+import Note from "../Note";
 import { splitsOf } from "../../lib/corporateActions";
 import { useEffect, useMemo, useState } from "react";
 import { loadFxHistory } from "../../lib/data";
@@ -187,7 +188,7 @@ export default function GoalView({ index, target }: Props) {
             <input type="checkbox" checked={g.fxRisk} onChange={(e) => setG({ ...g, fxRisk: e.target.checked })} />
             <span>{t("計入匯率風險")}</span>
           </label>
-          <p className="hint">
+          <Note>
             {t("目標金額當作「今天的錢」，圖表與機率都換成今天的購買力（通膨越高，要存的名目金額越多）。")}{" "}
             {g.fxRisk
               ? fxEst
@@ -196,7 +197,7 @@ export default function GoalView({ index, target }: Props) {
                   ? t("匯率歷史載入中…")
                   : t("沒有匯率歷史資料，暫時不計入匯率波動。")
               : t("未計入匯率：等於假設匯率永遠不變。")}
-          </p>
+          </Note>
         </details>
         <details className="alloc-details">
           <summary>{t("成本")}</summary>
@@ -204,7 +205,7 @@ export default function GoalView({ index, target }: Props) {
             {numInput(t("每月手續費（台幣）"), g.feePerMonth, reb.fees.usEtfFlat * usdTwd, (v) => setG({ ...g, feePerMonth: v }), "10")}
             {numInput(t("換匯成本（%）"), g.fxCostPct, 0.1, (v) => setG({ ...g, fxCostPct: v ?? 0.1 }), "0.05")}
           </div>
-          <p className="hint">{t("每月手續費預設為美股 ETF 一筆手續費換成台幣；每次投入都扣換匯成本。")}</p>
+          <Note>{t("每月手續費預設為美股 ETF 一筆手續費換成台幣；每次投入都扣換匯成本。")}</Note>
         </details>
       </section>
 
@@ -251,14 +252,14 @@ export default function GoalView({ index, target }: Props) {
                 </tbody>
               </table>
             </div>
-            <p className="hint">
+            <Note>
               {t("起始 {0}、每月 {1}、預期年報酬 {2}、年化波動 {3}；每月報酬用常態分配隨機模擬 5,000 次（固定亂數種子，同樣的輸入結果一樣）。這是根據假設算出的機率，不代表一定會發生。", [
                 fmtTwdShort(initial),
                 fmtTwdShort(monthly),
                 `${(ms.mu * 100).toFixed(1)}%`,
                 `${(ms.sigma * 100).toFixed(1)}%`,
               ])}
-            </p>
+            </Note>
           </>
         )}
       </section>

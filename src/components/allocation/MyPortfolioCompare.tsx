@@ -2,6 +2,7 @@
 // 把使用者實際的持股和 Black–Litterman 的建議放在一起：預期報酬、風險、差最多的資產，
 // 最後給兩個選擇：照建議慢慢調（存成目標 → 再平衡會算要買賣什麼）或維持現在的配置。
 
+import Note from "../Note";
 import type { TargetSource } from "../../lib/allocationStore";
 import { t } from "../../lib/i18n";
 import { biggestGaps } from "../../lib/myPortfolio";
@@ -61,9 +62,7 @@ export default function MyPortfolioCompare({ tickers, mine, mineSummary, bl, blS
           </ul>
         </>
       )}
-      <p className="muted small">
-        {t("預期報酬都用同一套 Black–Litterman 假設計算，才能公平比較；回測顯示預期報酬誤差很大，請把重點放在風險和分散程度。")}
-      </p>
+      <Note>{t("預期報酬都用同一套 Black–Litterman 假設計算，才能公平比較；回測顯示預期報酬誤差很大，請把重點放在風險和分散程度。")}</Note>
       <div className="toolbar my-compare-actions">
         {targetSource === "bl" ? (
           <span className="wf-done">{t("✓ 目標配置已是 BL 建議")}</span>
@@ -83,7 +82,7 @@ export default function MyPortfolioCompare({ tickers, mine, mineSummary, bl, blS
           {t("去再平衡看要買賣什麼 →")}
         </a>
       </div>
-      <p className="hint">{t("存成目標配置後，「再平衡」會用你的實際持股算出要買賣什麼，並考慮手續費與容忍區間；可以選「只用新資金」，每月投入時慢慢補，不一定要賣。")}</p>
+      <Note>{t("存成目標配置後，「再平衡」會用你的實際持股算出要買賣什麼，並考慮手續費與容忍區間；可以選「只用新資金」，每月投入時慢慢補，不一定要賣。")}</Note>
     </div>
   );
 }

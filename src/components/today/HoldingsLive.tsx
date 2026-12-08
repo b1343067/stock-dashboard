@@ -1,6 +1,7 @@
 // 區塊一：持股即時損益（最上面）
 // 美股用即時價（每 60 秒更新）、台股用每日收盤；API 失敗時全部用收盤並標示「非即時」。
 
+import Note from "../Note";
 import { fmtMoney, fmtPct, fmtSignedMoney, pnlClass } from "../../lib/format";
 import { t, locale } from "../../lib/i18n";
 import type { LiveStatus } from "../../lib/live";
@@ -89,7 +90,7 @@ export default function HoldingsLive({ summary, settings, fx, redUp, status, upd
         })}
       </ul>
       {summary.missing > 0 && <p className="hint">{t(" {0} 檔不在觀察清單、沒有報價，未計入總計。", [summary.missing])}</p>}
-      <p className="hint">{t("美股為即時報價（Finnhub），台股為每日收盤資料。今日損益 = 股數 × (現價 − 昨收)，台股換成美元後加總。")}</p>
+      <Note>{t("美股為即時報價（Finnhub），台股為每日收盤資料。今日損益 = 股數 × (現價 − 昨收)，台股換成美元後加總。")}</Note>
     </section>
   );
 }

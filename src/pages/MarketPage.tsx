@@ -2,6 +2,7 @@
 // 只用 index.json（每檔最新價、漲跌、最近 30 天收盤），不用另外下載各股資料，所以打開很快。
 // 計算邏輯在 src/lib/market.ts。
 
+import Note from "../components/Note";
 import { useMemo } from "react";
 import Sparkline from "../components/Sparkline";
 import { fmtFixed, pnlClass } from "../lib/format";
@@ -191,7 +192,7 @@ export default function MarketPage({ index, indexError, redUp }: Props) {
             </div>
           ))}
         </div>
-        <p className="hint">{t("每格一檔股票（大小相同）；顏色越深代表{0}的程度越接近。點一下看 K 線。", [period === "day" ? t("今日漲跌超過 3%") : t("30 天漲跌超過 15%")])}</p>
+        <Note>{t("每格一檔股票（大小相同）；顏色越深代表{0}的程度越接近。點一下看 K 線。", [period === "day" ? t("今日漲跌超過 3%") : t("30 天漲跌超過 15%")])}</Note>
       </section>
     </div>
   );

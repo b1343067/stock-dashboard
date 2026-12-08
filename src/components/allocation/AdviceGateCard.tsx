@@ -1,6 +1,7 @@
 // 建議前檢查（lib/adviceGate.ts）＋可審查的建議單下載（lib/adviceRecord.ts）＋這個網站的自主程度
 // 課程第 12 單元：建議流程從客戶資料開始；資料缺漏、過期、矛盾時要補問或暫停個人化建議，不能自己假設。
 
+import Note from "../Note";
 import { isBlocked, type GateIssue } from "../../lib/adviceGate";
 import { t } from "../../lib/i18n";
 
@@ -14,6 +15,18 @@ interface Props {
 export default function AdviceGateCard({ issues, onConfirmKyc, onDownload }: Props) {
   const blocked = isBlocked(issues);
   const canConfirm = issues.some((i) => i.id === "kyc-expired" || i.id === "kyc-no-date");
+  // 沒有問題：只留一行＋下載按鈕，不要一大塊
+  if (issues.length === 0)
+    return (
+      <div className="advice-gate is-ok" role="status">
+        <span>{t("✓ 建議前檢查通過")}</span>
+        {onDownload && (
+          <button type="button" className="btn-link" onClick={onDownload}>
+            {t("📄 下載建議單")}
+          </button>
+        )}
+      </div>
+    );
   return (
     <div className={`advice-gate${blocked ? " is-blocked" : ""}`} role="status">
       <h3 className="alloc-sub">{blocked ? t("⏸ 暫停個人化建議") : issues.length ? t("⚠ 建議前檢查：請先確認") : t("✓ 建議前檢查通過")}</h3>
@@ -39,9 +52,9 @@ export default function AdviceGateCard({ issues, onConfirmKyc, onDownload }: Pro
           </button>
         )}
       </div>
-      <p className="hint">
+      <Note>
         {t("自主程度 L2（協作者）：網站負責算建議並說明理由，決定和下單都由你自己做。網站唯讀，不連接任何券商帳戶，不會自動交易。建議單記錄當時的輸入、假設、版本與檢查結果，方便日後對照；它不是交易指令。")}
-      </p>
+      </Note>
     </div>
   );
 }

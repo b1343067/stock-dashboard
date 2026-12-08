@@ -1,6 +1,7 @@
 // 「現在的狀態」：用白話卡片描述最新一根 K 棒的指標（RSI、均線、MACD、布林）
 // 判斷邏輯在 src/lib/signals.ts，這裡只負責顯示。
 
+import Note from "./Note";
 import { computeStatus, type Tone } from "../lib/signals";
 import type { SeriesData, Timeframe } from "../lib/types";
 import { t } from "../lib/i18n";
@@ -74,7 +75,7 @@ export default function StatusCards({ data, timeframe, redUp }: Props) {
           </div>
         ))}
       </div>
-      <p className="hint">{t("「偏多／偏空」「超買／超賣」只是描述指標狀態，不是買賣建議。")}</p>
+      <Note>{t("「偏多／偏空」「超買／超賣」只是描述指標狀態，不是買賣建議。")}</Note>
     </section>
   );
 }

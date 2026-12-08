@@ -2,6 +2,7 @@
 // 預設收起來；展開才讀約 10 年的價格（要重播 2018、2020 的情境）並計算。
 // 每個情境 × 每個組合（我的組合、目標配置、建議）的虧損，超過風險屬性能承受的程度會標示 ⚠（不用紅綠，避免和漲跌色混淆）。
 
+import Note from "../Note";
 import { useEffect, useMemo, useState } from "react";
 import { t } from "../../lib/i18n";
 import { LOSS_TOLERANCE, runStress, type AssetInfo } from "../../lib/stressTest";
@@ -88,9 +89,9 @@ function StressBody({ portfolios, info, usdTwd, profile, onResult, suggestedKey 
           </tbody>
         </table>
       </div>
-      <p className="hint">
+      <Note>
         {t("壓測是證據，不是保證：結果受情境、資料與假設限制。歷史情境用當時的實際價格（買進持有、不再平衡）；假設情境用最近 3 年週報酬估計的股市 β 與長債 β 換算，危機時資產之間的連動常常會變得更高。台幣升值情境是以台幣計算美元資產的價值。")}
-      </p>
+      </Note>
     </>
   );
 }

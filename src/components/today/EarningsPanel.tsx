@@ -1,5 +1,6 @@
 // 區塊四：財報提醒（7 天內有財報的持股與觀察清單；使用者的規則：財報前一週不開新倉）
 
+import Note from "../Note";
 import type { EarningsItem } from "../../lib/finnhub";
 import { t } from "../../lib/i18n";
 import { chartHref } from "../../lib/route";
@@ -47,7 +48,7 @@ export default function EarningsPanel({ items, failed, loading, holdings, today 
           </ul>
         </>
       )}
-      <p className="hint">{t("持股與觀察清單（美股）7 天內的財報日（Finnhub 財報日曆）。★ = 持股。")}</p>
+      <Note>{t("持股與觀察清單（美股）7 天內的財報日（Finnhub 財報日曆）。★ = 持股。")}</Note>
     </section>
   );
 }

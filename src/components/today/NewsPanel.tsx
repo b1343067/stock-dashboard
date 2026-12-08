@@ -1,5 +1,6 @@
 // 區塊三：重大新聞（只有標題、來源、時間、連結；點了開新分頁看原文，不轉載內文）
 
+import Note from "../Note";
 import { useState } from "react";
 import { fmtPct } from "../../lib/format";
 import type { NewsItem } from "../../lib/finnhub";
@@ -99,7 +100,7 @@ export default function NewsPanel({ items, failed, loading, movers, nowSec }: Pr
           )}
         </>
       )}
-      <p className="hint">{t("持股與有新訊號的美股，最近 24 小時的新聞（Finnhub）。只顯示標題，點擊在新分頁開啟原文。")}</p>
+      <Note>{t("持股與有新訊號的美股，最近 24 小時的新聞（Finnhub）。只顯示標題，點擊在新分頁開啟原文。")}</Note>
     </section>
   );
 }

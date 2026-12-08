@@ -5,6 +5,7 @@
 // 價格用網站每天更新的日線（data 分支），不在瀏覽器抓 Yahoo。台股先用歷史匯率換成美元再算。
 // 問卷、觀點、設定、目標配置都只存在 localStorage（allocationStore.ts），不會送到伺服器。
 
+import Note from "../components/Note";
 import { useEffect, useMemo, useState } from "react";
 import AllocFrontier from "../components/allocation/AllocFrontier";
 import RiskForm from "../components/allocation/RiskForm";
@@ -226,7 +227,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
       <div className="card alloc-head">
         <div>
           <h1 className="alloc-title">{t("資產配置")}</h1>
-          <p className="muted small">{t("風險屬性問卷 → Black–Litterman 模型 → 目標配置。全部在您的瀏覽器計算，問卷與配置只存在這台裝置。")}</p>
+          <p className="muted small">{t("依你的風險屬性算出建議配置；資料只存在這個瀏覽器。")}</p>
         </div>
         <a className="btn-ghost" href={PORTFOLIO_HREF}>
           ← {t("投資組合")}
@@ -282,7 +283,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
             </div>
             {!canUseHoldings && (
               <p className="muted small">
-                {held.isSample || !mine ? t("投資組合目前是範例或空的：輸入自己的持股後，可以直接分析你持有的資產，並和建議的配置比較。") : t("你的持股在觀察清單裡少於 2 檔，無法只用持股計算。")}{" "}
+                {held.isSample || !mine ? t("輸入自己的持股後，這裡會分析你持有的資產。") : t("你的持股在觀察清單裡少於 2 檔，無法只用持股計算。")}{" "}
                 <a href={PORTFOLIO_HREF}>{t("去投資組合 →")}</a>
               </p>
             )}
@@ -339,6 +340,9 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                 </div>
               </div>
             )}
+            {/* 估計期、市值來源是進階設定：一般使用者用預設值就好，收起來 */}
+            <details className="alloc-details alloc-advanced">
+            <summary>{t("進階設定（估計期、市值來源）")}</summary>
             <div className="field alloc-years">
               <span>{t("估計期（用最近幾年的日報酬估計報酬與風險）")}</span>
               <div className="segmented" role="radiogroup" aria-label={t("估計期")}>
@@ -371,17 +375,22 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                 ))}
               </div>
             </div>
-            <p className="hint">
+            <Note>
               {settings.capSource === "latest"
                 ? t("市值權重用最新資料：個股用市值、ETF 用資產規模（每天更新；抓不到的原本 10 檔用 {0} 的值）。注意：用「現在」的市值回頭看過去，是一種前視偏誤，樣本外驗證會用到。", [MARKET_CAP_DATE])
                 : t("原本 10 檔的市值權重用 {0} 的市值／ETF 規模（和原本的版本一致）；加入的個股用基本面資料的市值。", [MARKET_CAP_DATE])}
               {settings.years === 10 && " " + t("近 10 年：用約 10 年的每日收盤價（只有資產配置用，看盤頁仍是 5 年）。")}
-            </p>
+            </Note>
+            </details>
             {loaded?.shortHistory.length ? <p className="warn-text small">{t("這些資產沒有 10 年資料（上市較晚或資料還沒更新），用現有的日線：{0}；所有資產對齊到共同的日期，估計期可能比 10 年短。", [loaded.shortHistory.join("、")])}</p> : null}
             {loaded?.failed.length ? <p className="warn-text small">{t("讀不到這些資產的價格，先略過：{0}", [loaded.failed.join("、")])}</p> : null}
           </section>
 
-          <ViewsEditor views={safeViews} tickers={tickers} onChange={setViews} />
+          {/* 觀點是選填的進階功能，預設收起來 */}
+          <details className="card alloc-views-fold">
+            <summary className="section-title">{t("③ 加入你的看法（選填）")}</summary>
+            <ViewsEditor views={safeViews} tickers={tickers} onChange={setViews} />
+          </details>
 
           <section className="card" aria-labelledby="alloc-result">
             <h2 id="alloc-result" className="section-title">
@@ -396,9 +405,9 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
             ) : (
               <>
                 <AdviceGateCard issues={gate} onConfirmKyc={() => setKyc({ ...kyc, updatedAt: localToday() })} onDownload={downloadAdvice} />
-                <p className="muted small">
+                <Note label={t("ⓘ 計算參數")}>
                   {t("估計期 {0} ～ {1}（{2} 個交易日）・無風險利率 {3}・λ = {4}（{5}）・δ = 2.5・τ = 0.05", [result.from, result.to, result.nDays, pct(rf, 2), risk.lambda, t(risk.profile)])}
-                </p>
+                </Note>
                 <h3 className="alloc-sub">{t("權重比較")}</h3>
                 <WeightsBars
                   tickers={result.tickers}
@@ -409,6 +418,8 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                     { label: "Black–Litterman", color: "var(--s3)", w: result.wBl },
                   ]}
                 />
+                <details className="alloc-details">
+                <summary>{t("看詳細數字（效率前緣、配置摘要）")}</summary>
                 <h3 className="alloc-sub">{t("效率前緣")}</h3>
                 <AllocFrontier
                   mvo={result.frontierMvo.map(([v, r]) => ({ vol: v, ret: r + rf }))}
@@ -456,11 +467,15 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                     </tbody>
                   </table>
                 </div>
-                <ul className="alloc-insights">
-                  {allocationInsights(result).map((x, i) => (
-                    <li key={i}>{t(x.text, x.params)}</li>
-                  ))}
-                </ul>
+                </details>
+                {/* 白話重點很長：收起來，想看「為什麼這樣配」再點開 */}
+                <Note label={t("ⓘ 為什麼這樣配？")}>
+                  <ul className="alloc-insights">
+                    {allocationInsights(result).map((x, i) => (
+                      <li key={i}>{t(x.text, x.params)}</li>
+                    ))}
+                  </ul>
+                </Note>
                 {aligned && mineSummary && (
                   <MyPortfolioCompare
                     tickers={result.tickers}
@@ -519,7 +534,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                       </tbody>
                     </table>
                   </div>
-                  <p className="hint">{t("均衡先驗 Π = δΣw_mkt（市值權重反推的市場共識報酬）；BL 後驗 = 依觀點與信心調整後的報酬。數字都是根據歷史資料與假設參數算出的模型結果，不代表未來報酬。")}</p>
+                  <Note>{t("均衡先驗 Π = δΣw_mkt（市值權重反推的市場共識報酬）；BL 後驗 = 依觀點與信心調整後的報酬。數字都是根據歷史資料與假設參數算出的模型結果，不代表未來報酬。")}</Note>
                 </details>
                 <OosCard
                   series={loaded!.series}

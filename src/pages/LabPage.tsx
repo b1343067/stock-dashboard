@@ -3,6 +3,7 @@
 //   ② 漲跌方向實驗（誠實：大多贏不了「永遠猜漲」）
 // 資料：public/data/ml.json（scripts/ml_lab.py 每天用滾動式驗證重新計算）。結論文字由數字產生（src/lib/ml.ts）。
 
+import Note from "../components/Note";
 import { useEffect, useMemo, useState } from "react";
 import LabLineChart, { type LabLine } from "../components/lab/LabLineChart";
 import RegimeChart from "../components/lab/RegimeChart";
@@ -154,10 +155,10 @@ export default function LabPage() {
             </li>
           ))}
         </ul>
-        <p className="hint">
+        <Note>
           {t("觀察清單的股票合在一起訓練，大部分股票模型比較準；少數幾乎不波動或很特別的股票（例如短期國庫券 ETF）模型反而比較差，這些股票在看盤頁會改顯示基準的預測（灰色）。")}{" "}
           {t("用途：停損距離如果比「未來 5 天常見的波動範圍」還窄，很容易被正常波動洗出場。")}
-        </p>
+        </Note>
       </section>
 
       {/* ② 方向 */}
@@ -192,9 +193,9 @@ export default function LabPage() {
             </tbody>
           </table>
         </div>
-        <p className="hint">
+        <Note>
           {t("「永遠猜漲」的策略就是買進持有。其他策略：每 5 天只持有模型預測會漲的股票，扣 {0}% 交易成本。AUC 0.5 = 和亂猜一樣；p 值 < 0.05 才算有證據比永遠猜漲好。", [(data.cost * 100).toFixed(1)])}
-        </p>
+        </Note>
 
         <h4 className="sub-title">{t("策略累積報酬（測試期）")}</h4>
         <LabLineChart lines={dirLines} format={fmtRet} zeroLine label={t("策略累積報酬（測試期）")} />
@@ -289,9 +290,9 @@ export default function LabPage() {
                 </tbody>
               </table>
             </div>
-            <p className="hint">
+            <Note>
               {t("用 K-means 把每一天依「近 20 天報酬、近 20 天波動、距離一年高點」分成 4 群，名稱依各群的特性自動命名。這是描述現況，不是預測；「之後 20 天」是歷史上的平均，樣本不多（約 5 年），不代表這次一定會一樣。")}
-            </p>
+            </Note>
           </section>
         );
       })()}
@@ -304,7 +305,7 @@ export default function LabPage() {
           <li>{t("「永遠猜漲」看起來很準，是因為這段期間是多頭（大部分時候在漲），不是因為它聰明；換到空頭時期就會失準。")}</li>
           <li>{t("所以網站的「短期趨勢外推」只當作示範：它在這裡就是一個輸給基準的對照組。")}</li>
         </ul>
-        <p className="hint">{t("本頁是學習用的實驗，不是投資建議。模型和結果每天會隨新資料改變。")}</p>
+        <Note>{t("本頁是學習用的實驗，不是投資建議。模型和結果每天會隨新資料改變。")}</Note>
         <BiasChecklist context="ml" />
       </section>
     </div>

@@ -1,6 +1,7 @@
 // 第 5 步：儲存為我的目標配置（可以從 BL／MVO／市值權重開始，再手動微調）
 // 目標配置只存在這個瀏覽器（localStorage）。第二階段的再平衡會用它。
 
+import Note from "../Note";
 import { useEffect, useState } from "react";
 import { checkPercents, sanitizeTarget, type TargetAllocation, type TargetSource } from "../../lib/allocationStore";
 import { t } from "../../lib/i18n";
@@ -113,7 +114,7 @@ export default function TargetEditor({ tickers, candidates, profile, saved, onSa
           {t("儲存為我的目標配置")}
         </button>
       </div>
-      <p className="hint">{t("目標配置只存在這個瀏覽器，不會上傳。之後的再平衡功能會用它。")}</p>
+      <Note>{t("目標配置只存在這個瀏覽器，不會上傳。之後的再平衡功能會用它。")}</Note>
     </section>
   );
 }
