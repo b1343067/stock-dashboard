@@ -16,6 +16,8 @@ export const KEY_HISTORY = "allocation:history";
 export interface KycState {
   answers: KycAnswers;
   texts: [string, string, string];
+  /** 最後一次填寫或確認的日期（YYYY-MM-DD）：客戶資料要標記時間，太久沒確認就要重新確認；舊資料沒有 */
+  updatedAt?: string;
 }
 
 export function sanitizeKyc(raw: unknown): KycState {
@@ -26,7 +28,8 @@ export function sanitizeKyc(raw: unknown): KycState {
     if (typeof v === "string" && q.options.includes(v)) answers[q.key] = v;
   }
   const texts = [0, 1, 2].map((i) => (Array.isArray(o.texts) && typeof o.texts[i] === "string" ? o.texts[i].slice(0, 500) : "")) as [string, string, string];
-  return { answers, texts };
+  const updatedAt = typeof o.updatedAt === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.updatedAt) ? o.updatedAt : undefined;
+  return { answers, texts, ...(updatedAt ? { updatedAt } : {}) };
 }
 
 export interface AllocSettings {

@@ -35,6 +35,8 @@ interface Props {
   savedSource: TargetSource | null;
   profile: string | null;
   onSave: (t: TargetAllocation) => void;
+  /** 建議前檢查沒通過：暫停「存成目標配置」 */
+  locked?: boolean;
 }
 
 export default function WalkForwardCard(props: Props) {
@@ -47,7 +49,7 @@ export default function WalkForwardCard(props: Props) {
   );
 }
 
-function WalkForwardBody({ tickers, usdTwd, caps, views, lambda, rf, candidates, current, savedSource, profile, onSave }: Props) {
+function WalkForwardBody({ tickers, usdTwd, caps, views, lambda, rf, candidates, current, savedSource, profile, onSave, locked = false }: Props) {
   const [saved, setSaved] = useState(false);
   const [years, setYears] = useState<3 | 5>(3);
   const prices = useUsdPrices(tickers, usdTwd, true);
@@ -81,6 +83,7 @@ function WalkForwardBody({ tickers, usdTwd, caps, views, lambda, rf, candidates,
             candidates={candidates}
             current={current}
             isSaved={saved || savedSource === wfAdvice(r).pick}
+            locked={locked}
             onSave={(pick) => {
               const w = candidates[pick];
               onSave({ weights: Object.fromEntries(tickers.map((tk, i) => [tk, w[i]])), source: pick, profile, savedAt: new Date().toISOString().slice(0, 10) });
@@ -174,7 +177,7 @@ function WalkForwardBody({ tickers, usdTwd, caps, views, lambda, rf, candidates,
   );
 }
 
-function Advice({ r, tickers, candidates, current, isSaved, onSave }: { r: NonNullable<ReturnType<typeof walkForward>>; tickers: string[]; candidates: Props["candidates"]; current: Props["current"]; isSaved: boolean; onSave: (pick: Exclude<WfKey, "market">) => void }) {
+function Advice({ r, tickers, candidates, current, isSaved, onSave, locked }: { r: NonNullable<ReturnType<typeof walkForward>>; tickers: string[]; candidates: Props["candidates"]; current: Props["current"]; isSaved: boolean; onSave: (pick: Exclude<WfKey, "market">) => void; locked: boolean }) {
   const a = wfAdvice(r);
   const name = t(META[a.pick].name);
   const now = current[a.pick];
@@ -196,7 +199,7 @@ function Advice({ r, tickers, candidates, current, isSaved, onSave }: { r: NonNu
           {isSaved ? (
             <p className="wf-done">{t("✓ 你目前的目標配置就是 {0}（再平衡、目標試算都會用它）", [name])}</p>
           ) : (
-            <button type="button" className="btn-primary" onClick={() => onSave(a.pick)}>
+            <button type="button" className="btn-primary" onClick={() => onSave(a.pick)} disabled={locked} title={locked ? t("建議前檢查沒通過，先暫停") : undefined}>
               {t("用 {0} 存成我的目標配置", [name])}
             </button>
           )}

@@ -15,6 +15,12 @@ import OosCard from "../components/allocation/OosCard";
 import WalkForwardCard from "../components/allocation/WalkForwardCard";
 import BiasChecklist from "../components/BiasChecklist";
 import MyPortfolioCompare from "../components/allocation/MyPortfolioCompare";
+import StressTestCard from "../components/allocation/StressTestCard";
+import AdviceGateCard from "../components/allocation/AdviceGateCard";
+import { adviceGate, isBlocked } from "../lib/adviceGate";
+import { adviceFileName, buildAdviceRecord } from "../lib/adviceRecord";
+import { LOSS_TOLERANCE } from "../lib/stressTest";
+import { checkFreshness } from "../lib/freshness";
 import { splitsOf } from "../lib/corporateActions";
 import { alignToUniverse, heldWeights } from "../lib/myPortfolio";
 import { loadHoldings } from "../lib/portfolioStore";
@@ -49,6 +55,11 @@ interface Props {
   redUp: boolean;
   /** plan = 配置（#/allocation）；rebalance = 再平衡；goal = 目標試算；journal = 交易日誌（#/allocation/<分頁>） */
   tab: "plan" | "rebalance" | "goal" | "journal";
+}
+
+/** 使用者當地的今天 YYYY-MM-DD（問卷確認日期用） */
+function localToday(d = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
 /** 權重陣列 → 目標配置（只留 > 0 的） */
@@ -143,6 +154,63 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
     const pick = (x: { ret: number; vol: number }) => ({ ret: x.ret, vol: x.vol });
     return { bl: pick(result.summary.bl), mvo: pick(result.summary.mvo), market: pick(result.summary.market), equal: pick(eq) };
   }, [result, candidates, rf]);
+  // ---- 建議前檢查（課程第 12 單元：資料缺漏、過期、矛盾 → 補問或暫停個人化建議）----
+  const [stressRows, setStressRows] = useState<{ name: string; loss: number }[] | null>(null);
+  const today = localToday();
+  const dataMissed = useMemo(() => checkFreshness((index?.tickers ?? []).map((x) => x.lastDate))?.missed ?? null, [index]);
+  const gate = useMemo(() => {
+    const tol = risk ? LOSS_TOLERANCE[risk.profile] : undefined;
+    return adviceGate({
+      today,
+      kycComplete: kycComplete(kyc.answers),
+      kycUpdatedAt: kyc.updatedAt,
+      baseline: risk?.baseline ?? null,
+      profile: risk?.profile ?? null,
+      targetProfile: target?.profile ?? null,
+      dataMissedDays: dataMissed,
+      stressBreaches: tol === undefined ? [] : (stressRows ?? []).filter((r) => r.loss > tol),
+    });
+  }, [today, kyc, risk?.baseline, risk?.profile, target?.profile, dataMissed, stressRows]); // eslint-disable-line react-hooks/exhaustive-deps
+  const locked = isBlocked(gate);
+
+  // 壓力測試的組合：我的組合（全部核心持股）、已存的目標配置、BL 建議
+  const assetInfo = useMemo(() => Object.fromEntries((index?.tickers ?? []).map((x) => [x.symbol, { currency: x.currency, category: x.category }])), [index]);
+  const stressPortfolios = useMemo(() => {
+    const out: Record<string, Record<string, number>> = {};
+    if (mine) out["我的組合"] = Object.fromEntries(mySymbols.map((s) => [s, mine.weights[s]]));
+    if (target) out["目標配置"] = target.weights;
+    if (result) out["Black–Litterman"] = Object.fromEntries(result.tickers.map((s, i) => [s, result.wBl[i]]).filter(([, w]) => (w as number) > 0));
+    return out;
+  }, [mine, mySymbols, target, result]);
+
+  /** 下載可審查的建議單（建議 ≠ 交易指令；只在瀏覽器產生，不上傳） */
+  const downloadAdvice =
+    result && risk
+      ? () => {
+          const now = new Date();
+          const rec = buildAdviceRecord({
+            now,
+            profile: risk.profile,
+            lambda: risk.lambda,
+            kycUpdatedAt: kyc.updatedAt,
+            dataDate: index?.tickers[0]?.lastDate ?? null,
+            estimation: { from: result.from, to: result.to, years: settings.years, capSource: settings.capSource, rf, views: safeViews.filter((v) => v.on).length, universe: useHoldings ? "holdings" : "default" },
+            method: "Black–Litterman",
+            tickers: result.tickers,
+            weights: result.wBl,
+            rationale: allocationInsights(result).map((x) => x.text.replace(/\{(\d+)\}/g, (_, i) => String(x.params[Number(i)] ?? ""))),
+            checks: gate,
+            stress: stressRows?.map((r) => ({ scenario: r.name, loss: r.loss })),
+          });
+          const url = URL.createObjectURL(new Blob([JSON.stringify(rec, null, 2)], { type: "application/json" }));
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = adviceFileName(now);
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+      : null;
+
   const addable = (index?.tickers ?? []).filter((x) => !tickers.includes(x.symbol));
   const missingCaps = tickers.filter((s) => caps[s]?.source === "missing" || caps[s]?.source === "user");
 
@@ -187,7 +255,8 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
         <JournalView index={index} redUp={redUp} />
       ) : (
         <>
-          <RiskForm kyc={kyc} onChange={setKyc} result={risk} />
+          {/* 問卷每次修改都記下日期：客戶資料要標記時間，太久沒確認就暫停個人化建議 */}
+          <RiskForm kyc={kyc} onChange={(k) => setKyc({ ...k, updatedAt: localToday() })} result={risk} />
 
           <section className="card" aria-labelledby="alloc-assets">
             <h2 id="alloc-assets" className="section-title">
@@ -326,6 +395,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
               <p className="muted">{t("價格資料不足，無法計算。")}</p>
             ) : (
               <>
+                <AdviceGateCard issues={gate} onConfirmKyc={() => setKyc({ ...kyc, updatedAt: localToday() })} onDownload={downloadAdvice} />
                 <p className="muted small">
                   {t("估計期 {0} ～ {1}（{2} 個交易日）・無風險利率 {3}・λ = {4}（{5}）・δ = 2.5・τ = 0.05", [result.from, result.to, result.nDays, pct(rf, 2), risk.lambda, t(risk.profile)])}
                 </p>
@@ -401,8 +471,10 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                     targetSource={target?.source ?? null}
                     onSaveBl={() => setTarget(toTarget(result.tickers, result.wBl, "bl", risk.profile))}
                     onKeepMine={() => setTarget(toTarget(result.tickers, aligned.w, "current", risk.profile))}
+                    locked={locked}
                   />
                 )}
+                <StressTestCard portfolios={stressPortfolios} info={assetInfo} usdTwd={index?.fx?.USDTWD} profile={risk.profile} suggestedKey="Black–Litterman" onResult={setStressRows} />
                 {candidates && current && (
                   <WalkForwardCard
                     tickers={result.tickers}
@@ -416,6 +488,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                     savedSource={target?.source ?? null}
                     profile={risk.profile}
                     onSave={setTarget}
+                    locked={locked}
                   />
                 )}
                 <details className="alloc-details">
@@ -461,7 +534,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
             )}
           </section>
 
-          {result && candidates && <TargetEditor tickers={result.tickers} candidates={candidates} profile={risk?.profile ?? null} saved={target} onSave={setTarget} onDelete={() => setTarget(null)} />}
+          {result && candidates && <TargetEditor tickers={result.tickers} candidates={candidates} profile={risk?.profile ?? null} saved={target} onSave={setTarget} onDelete={() => setTarget(null)} locked={locked} />}
         </>
       )}
       <p className="hint alloc-foot">{t("本頁的模型結果只供學習參考，非投資建議。")}</p>

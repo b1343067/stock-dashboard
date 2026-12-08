@@ -1640,3 +1640,17 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .sell-preview-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 10px 12px; background: var(--surface-2); border-radius: 10px; }
 .sell-preview-grid > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 @media (max-width: 480px) { .sell-preview-grid { grid-template-columns: 1fr 1fr; } .sell-preview-grid > span:last-child { grid-column: 1 / -1; } }
+
+/* 壓力測試：超出承受度的格子用粗體＋⚠（不用紅綠，避免和漲跌色混淆） */
+.stress-table td { vertical-align: top; }
+.stress-table td:first-child { min-width: 200px; white-space: normal; }
+.stress-kind { margin-left: 6px; padding: 0 6px; border: 1px solid var(--border); border-radius: 999px; }
+.stress-over { font-weight: 800; background: var(--surface-2); }
+
+/* 建議前檢查 */
+.advice-gate { margin: 4px 0 14px; padding: 12px 14px; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; }
+.advice-gate.is-blocked { border-left-color: var(--text-2); background: var(--surface-2); }
+.advice-gate .alloc-sub { margin-top: 0; }
+.advice-gate ul { margin: 6px 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; line-height: 1.55; }
+.advice-gate .gate-block b { color: var(--text); }
+.advice-gate .toolbar { flex-wrap: wrap; margin-top: 6px; }

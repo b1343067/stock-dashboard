@@ -17,12 +17,14 @@ interface Props {
   targetSource: TargetSource | null;
   onSaveBl: () => void;
   onKeepMine: () => void;
+  /** 建議前檢查沒通過：暫停「存成目標配置」 */
+  locked?: boolean;
 }
 
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 const pp = (v: number) => `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)}`;
 
-export default function MyPortfolioCompare({ tickers, mine, mineSummary, bl, blSummary, targetSource, onSaveBl, onKeepMine }: Props) {
+export default function MyPortfolioCompare({ tickers, mine, mineSummary, bl, blSummary, targetSource, onSaveBl, onKeepMine, locked = false }: Props) {
   const gaps = biggestGaps(tickers, mine.w, bl);
   const sharpe = (s: PortfolioSummary) => (s.sharpe === null ? "—" : s.sharpe.toFixed(2));
   return (
@@ -66,14 +68,14 @@ export default function MyPortfolioCompare({ tickers, mine, mineSummary, bl, blS
         {targetSource === "bl" ? (
           <span className="wf-done">{t("✓ 目標配置已是 BL 建議")}</span>
         ) : (
-          <button type="button" className="btn-primary" onClick={onSaveBl}>
+          <button type="button" className="btn-primary" onClick={onSaveBl} disabled={locked} title={locked ? t("建議前檢查沒通過，先暫停") : undefined}>
             {t("照建議慢慢調：存成目標配置")}
           </button>
         )}
         {targetSource === "current" ? (
           <span className="wf-done">{t("✓ 目標配置是維持現在")}</span>
         ) : (
-          <button type="button" className="btn-ghost" onClick={onKeepMine}>
+          <button type="button" className="btn-ghost" onClick={onKeepMine} disabled={locked}>
             {t("維持現在的配置")}
           </button>
         )}

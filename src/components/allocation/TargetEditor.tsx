@@ -13,13 +13,19 @@ interface Props {
   saved: TargetAllocation | null;
   onSave: (t: TargetAllocation) => void;
   onDelete: () => void;
+  /** 建議前檢查沒通過：暫停儲存 */
+  locked?: boolean;
 }
 
 const SOURCE_LABEL: Record<TargetSource, string> = { bl: "Black–Litterman", mvo: "MVO", market: "市值權重", equal: "等權重 1/N", current: "我的組合（維持現在）", manual: "手動調整" };
 
-export default function TargetEditor({ tickers, candidates, profile, saved, onSave, onDelete }: Props) {
+export default function TargetEditor({ tickers, candidates, profile, saved, onSave, onDelete, locked = false }: Props) {
   const [source, setSource] = useState<TargetSource>("bl");
-  const fill = (src: Exclude<TargetSource, "manual">) => Object.fromEntries(tickers.map((tk, i) => [tk, String(Math.round((candidates[src]?.[i] ?? 0) * 1000) / 10)]));
+  // 起點的權重也用最大餘數法調成剛好 100.0%（各自四捨五入可能變成 99.9%，一打開就不能存）
+  const fill = (src: Exclude<TargetSource, "manual">) => {
+    const scaled = checkPercents(Object.fromEntries(tickers.map((tk, i) => [tk, (candidates[src]?.[i] ?? 0) * 100]))).scaled;
+    return Object.fromEntries(tickers.map((tk) => [tk, String(scaled[tk] ?? 0)]));
+  };
   const [pcts, setPcts] = useState<Record<string, string>>(() => fill("bl"));
   // 資產或計算結果改變時（例如換了觀點），沒有手動改過就跟著更新
   useEffect(() => {
@@ -103,7 +109,7 @@ export default function TargetEditor({ tickers, candidates, profile, saved, onSa
             {t("依比例調成 100%")}
           </button>
         )}
-        <button type="button" className="btn-primary" disabled={!check.ok} onClick={save}>
+        <button type="button" className="btn-primary" disabled={!check.ok || locked} onClick={save}>
           {t("儲存為我的目標配置")}
         </button>
       </div>

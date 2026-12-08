@@ -1,4 +1,5 @@
 // 資產配置（#/allocation）：問卷 → 風險屬性 → BL 配置結果 → 儲存目標配置；資料只存在 localStorage
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { expectNoHorizontalScroll, trackErrors, type Page } from "./helpers";
 
@@ -160,5 +161,40 @@ test("資產配置和我的投資組合聯動：我的組合一起比較、資�
   const target = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:allocation:target") ?? "null"));
   expect(target.source).toBe("current");
   expect(Object.keys(target.weights).sort()).toEqual(["0050.TW", "QQQ", "VOO"]);
+  await errs.expectNoErrors();
+});
+
+test("資產配置：問卷過期 → 暫停個人化建議；重新確認後恢復；壓力測試與建議單", async ({ page }) => {
+  const errs = trackErrors(page);
+  await page.goto("/#/allocation");
+  // 一年多以前填的問卷（範例資料）
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "stockdash:allocation:kyc",
+      JSON.stringify({ answers: { inc: "穩定正向", ast: "50-300萬", liq: "低 (閒置資金)", hor: "10年以上", lia: "無負債" }, texts: ["", "", ""], updatedAt: "2024-01-01" }),
+    ),
+  );
+  await page.reload();
+  const gate = page.locator(".advice-gate");
+  await expect(gate).toContainText("暫停個人化建議");
+  await expect(gate).toContainText("2024-01-01");
+  await expect(page.getByRole("button", { name: "儲存為我的目標配置" })).toBeDisabled();
+
+  // 重新確認 → 通過，可以儲存
+  await gate.getByRole("button", { name: /我的資料仍然正確/ }).click();
+  await expect(gate).toContainText("建議前檢查通過");
+  await expect(page.getByRole("button", { name: "儲存為我的目標配置" })).toBeEnabled();
+
+  // 建議單：不是交易指令、有版本與檢查結果
+  const [download] = await Promise.all([page.waitForEvent("download"), gate.getByRole("button", { name: /下載建議單/ }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^stockdash-advice-\d{8}-\d{4}\.json$/);
+  const rec = JSON.parse(readFileSync((await download.path())!, "utf8"));
+  expect(rec).toMatchObject({ type: "stockdash-advice", isOrder: false, approval: { required: true } });
+  expect(rec.versions.model).toMatch(/robo-/);
+
+  // 壓力測試：8 個情境
+  await page.getByText(/壓力測試：遇到崩盤/).click();
+  await expect(page.locator(".stress-table tbody tr")).toHaveCount(8);
+  await expectNoHorizontalScroll(page);
   await errs.expectNoErrors();
 });
