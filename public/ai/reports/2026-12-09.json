@@ -1,0 +1,717 @@
+{
+  "version": 1,
+  "sample": false,
+  "date": "2026-12-09",
+  "generatedAt": "2026-12-09T00:26:26Z",
+  "dataDates": {
+    "us": "2026-12-08",
+    "tw": "2026-12-08",
+    "news": "2026-12-08"
+  },
+  "staleNote": null,
+  "roles": {
+    "tech": {
+      "status": "done",
+      "dataDate": "2026-12-08",
+      "summary": {
+        "zh": "TSLA 出現 MACD 死亡交叉與 RSI 急轉直下，半導體股 MACD 轉弱，SMH 50／200 日線死亡交叉",
+        "en": "TSLA shows a MACD death cross and sharp RSI drop; chip names' MACD weakens and SMH has a 50/200-day death cross"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "關注股票",
+            "en": "Watch list"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "TSLA 跌 0.93%，同時出現 MACD 死亡交叉與 RSI 急轉直下；RSI 42.2、MACD 偏空、均線盤整",
+                "en": "TSLA fell 0.93% with both a MACD death cross and a sharp RSI drop; RSI 42.2, MACD bearish, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.93
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST 跌 0.99%，RSI 60.5、MACD 偏空、均線多頭排列",
+                "en": "COST fell 0.99%; RSI 60.5, MACD bearish, MAs in bullish alignment"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -0.99
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN 漲 1.63%，RSI 51.8、MACD 偏空、均線多頭排列",
+                "en": "AMZN rose 1.63%; RSI 51.8, MACD bearish, MAs in bullish alignment"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1.63
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY RSI 59.3、MACD 偏空、均線多頭排列；XLE RSI 47.7、MACD 偏多、均線盤整",
+                "en": "LLY: RSI 59.3, MACD bearish, bullish MA alignment; XLE: RSI 47.7, MACD bullish, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.31
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.27
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "危險訊號",
+            "en": "Warning signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "MACD 死亡交叉：AMD −2.27%、NVDA −0.77%、AVGO +0.59%，集中在半導體",
+                "en": "MACD death crosses concentrated in chips: AMD -2.27%, NVDA -0.77%, AVGO +0.59%"
+              },
+              "refs": [
+                {
+                  "symbol": "AMD",
+                  "changePct": -2.27
+                },
+                {
+                  "symbol": "NVDA",
+                  "changePct": -0.77
+                },
+                {
+                  "symbol": "AVGO",
+                  "changePct": 0.59
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "SMH 出現 50／200 日線死亡交叉，當日跌 0.1%",
+                "en": "SMH posted a 50/200-day death cross, down 0.1% on the day"
+              },
+              "refs": [
+                {
+                  "symbol": "SMH",
+                  "changePct": -0.1
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "今天沒有任何偏多訊號",
+                "en": "No bullish signals were triggered today"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "規則過去表現",
+            "en": "Rule track record"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "過去 5 年 MACD 死亡交叉之後 20 天平均 +1.45%，平常是 +1.66%，表現和平常差不多",
+                "en": "Over 5 years, MACD death crosses were followed by +1.45% avg over 20 days vs +1.66% normally — about the same as usual"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "50／200 日線死亡交叉之後 20 天平均 +2.6%、上漲機率 63.16%，結論同樣是和平常差不多",
+                "en": "50/200-day death crosses were followed by +2.6% avg over 20 days (63.16% up); verdict: about the same as usual"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "RSI 急轉直下之後 20 天平均 +1.74%，和平常差不多",
+                "en": "Sharp RSI drops were followed by +1.74% avg over 20 days, about the same as usual"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "news": {
+      "status": "done",
+      "dataDate": "2026-12-08",
+      "summary": {
+        "zh": "美眾議院週三表決延長政府經費，中東與伊朗制裁消息增加能源面不確定性；AVGO、COST 本週公布財報",
+        "en": "US House votes Wednesday on extending government funding; Middle East and Iran sanctions news adds energy uncertainty; AVGO and COST report this week"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "重大財經新聞",
+            "en": "Major headlines"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "美國眾議院安排週三表決延長政府經費，以避免政府關門",
+                "en": "The US House set a Wednesday vote to extend government funding and avert a shutdown"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "美財長稱伊朗經濟正在崩潰，新制裁鎖定石油運輸",
+                "en": "The US Treasury Secretary said Iran's economy is collapsing as fresh sanctions target oil transport"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "胡塞無人機擊中沙烏地天然氣設施",
+                "en": "A Houthi drone hit a Saudi gas facility"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "關注股票新聞",
+            "en": "Watch list news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "COST：有報導指出消費者在假期前減少信用卡消費，零售股漲勢可能受影響",
+                "en": "COST: a report says shoppers are pulling back on credit cards before the holidays, which could end the retail rally"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -0.99
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA：相關新聞提到 Fed 升息與 NVIDIA 10-Q 等即將到來的事件，以及 Robotaxi 月費方案",
+                "en": "TSLA: related headlines cite an upcoming Fed rate hike and Nvidia 10-Q, plus a Robotaxi monthly-fee plan"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.93
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY：減重療法突破引發討論；同日醫療類股午後走低",
+                "en": "LLY: a weight-loss breakthrough raises questions; healthcare stocks were lower late afternoon"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.31
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN：亞股連跌兩天後多數回升，但 AI 疑慮仍在",
+                "en": "AMZN: Asian stocks mostly rose after a two-day drop, but AI worries linger"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1.63
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "7 天內財報",
+            "en": "Earnings in 7 days"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "AVGO 12/9 盤後公布，EPS 預估 3.89",
+                "en": "AVGO reports 12/9 after close, EPS estimate 3.89"
+              },
+              "refs": [
+                {
+                  "symbol": "AVGO",
+                  "changePct": 0.59
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST 12/10 盤後公布，EPS 預估 5.02",
+                "en": "COST reports 12/10 after close, EPS estimate 5.02"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -0.99
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "ORCL 12/14 盤後公布，EPS 預估 1.93",
+                "en": "ORCL reports 12/14 after close, EPS estimate 1.93"
+              },
+              "refs": [
+                {
+                  "symbol": "ORCL",
+                  "changePct": 2.51
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "fundamental": {
+      "status": "done",
+      "dataDate": "2026-12-08",
+      "summary": {
+        "zh": "TSLA 本益比 400.77 居觀察清單之首；NVDA 距 52 週高點 −46.56%、接近低點",
+        "en": "TSLA's P/E of 400.77 tops the watch list; NVDA is 46.56% below its 52-week high and near its low"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "本益比",
+            "en": "P/E"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TSLA 400.77、PLTR 121.33、AMD 89.52、2454.TW 60.69",
+                "en": "Highest: TSLA 400.77, PLTR 121.33, AMD 89.52, 2454.TW 60.69"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.93
+                },
+                {
+                  "symbol": "PLTR",
+                  "changePct": 3.86
+                },
+                {
+                  "symbol": "AMD",
+                  "changePct": -2.27
+                },
+                {
+                  "symbol": "2454.TW"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "最低：GS 11.59、JPM 13.07、2317.TW 13.22、VWO 13.42",
+                "en": "Lowest: GS 11.59, JPM 13.07, 2317.TW 13.22, VWO 13.42"
+              },
+              "refs": [
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "JPM"
+                },
+                {
+                  "symbol": "2317.TW"
+                },
+                {
+                  "symbol": "VWO"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "NVDA 本益比 13.95、預估本益比 7.82",
+                "en": "NVDA: P/E 13.95, forward P/E 7.82"
+              },
+              "refs": [
+                {
+                  "symbol": "NVDA",
+                  "changePct": -0.77
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "殖利率",
+            "en": "Dividend yield"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TLT 4.47%、006208.TW 4.18%、BND 3.83%、VNQ 3.55%、CVX 3.35%",
+                "en": "Highest: TLT 4.47%, 006208.TW 4.18%, BND 3.83%, VNQ 3.55%, CVX 3.35%"
+              },
+              "refs": [
+                {
+                  "symbol": "TLT"
+                },
+                {
+                  "symbol": "006208.TW",
+                  "changePct": -5.06
+                },
+                {
+                  "symbol": "BND"
+                },
+                {
+                  "symbol": "VNQ"
+                },
+                {
+                  "symbol": "CVX"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "52 週高低點",
+            "en": "52-week range"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "接近高點：SGOV −0.23%、PG −0.65%、MA −0.69%、V −0.89%、AAPL −1.88%",
+                "en": "Near highs: SGOV -0.23%, PG -0.65%, MA -0.69%, V -0.89%, AAPL -1.88%"
+              },
+              "refs": [
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "PG"
+                },
+                {
+                  "symbol": "MA"
+                },
+                {
+                  "symbol": "V"
+                },
+                {
+                  "symbol": "AAPL"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "接近低點：NVDA 距低點 4.47%、GS 4.95%；BND、SGOV 波動小，同時靠近高低點",
+                "en": "Near lows: NVDA 4.47% above its low, GS 4.95%; low-volatility BND and SGOV sit near both ends"
+              },
+              "refs": [
+                {
+                  "symbol": "NVDA",
+                  "changePct": -0.77
+                },
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "BND"
+                },
+                {
+                  "symbol": "SGOV"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股：COST 距高點 −2.91%、LLY −3.47%、AMZN −9.67%、XLE −10.68%、TSLA −26.89%",
+                "en": "Watch list: COST -2.91% from high, LLY -3.47%, AMZN -9.67%, XLE -10.68%, TSLA -26.89%"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -0.99
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.31
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1.63
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.27
+                },
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.93
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "debate": {
+      "status": "done",
+      "dataDate": "2026-12-08",
+      "summary": {
+        "zh": "美股小幅反彈、上漲家數過半，但半導體訊號轉弱、台股仍在高波動",
+        "en": "US stocks bounced modestly with most names up, but chip signals weakened and Taiwan stays highly volatile"
+      },
+      "bull": [
+        {
+          "text": {
+            "zh": "VOO 漲 0.45%、QQQ 漲 0.86%，上漲 28 家、下跌 22 家",
+            "en": "VOO rose 0.45% and QQQ 0.86%; 28 names rose vs 22 fell"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.45
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 0.86
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "MSFT 漲 3.99%、PLTR 漲 3.86%、ORCL 漲 2.51%，軟體股帶頭",
+            "en": "MSFT +3.99%, PLTR +3.86%, ORCL +2.51% led with software"
+          },
+          "refs": [
+            {
+              "symbol": "MSFT",
+              "changePct": 3.99
+            },
+            {
+              "symbol": "PLTR",
+              "changePct": 3.86
+            },
+            {
+              "symbol": "ORCL",
+              "changePct": 2.51
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "今天的危險訊號過去 5 年之後 20 天表現都和平常差不多",
+            "en": "Today's warning rules were followed by roughly normal 20-day returns over the past 5 years"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "PG、MA、V、AAPL 都在 52 週高點 2% 以內",
+            "en": "PG, MA, V and AAPL are all within 2% of 52-week highs"
+          },
+          "refs": [
+            {
+              "symbol": "PG"
+            },
+            {
+              "symbol": "MA"
+            },
+            {
+              "symbol": "V"
+            },
+            {
+              "symbol": "AAPL"
+            }
+          ]
+        }
+      ],
+      "bear": [
+        {
+          "text": {
+            "zh": "美股市場狀態為修正下跌，VOO 近 20 天 −3.8%、回撤 −7%",
+            "en": "US regime is a correction: VOO -3.8% over 20 days, drawdown -7%"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.45
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "台股（0050）高波動（恐慌）已 21 天，波動 66.2%、回撤 −21.3%",
+            "en": "Taiwan (0050) has been in a high-volatility (panic) regime for 21 days: vol 66.2%, drawdown -21.3%"
+          },
+          "refs": [
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "AMD、NVDA、AVGO 出現 MACD 死亡交叉，SMH 50／200 日線死亡交叉",
+            "en": "AMD, NVDA, AVGO show MACD death crosses; SMH a 50/200-day death cross"
+          },
+          "refs": [
+            {
+              "symbol": "AMD",
+              "changePct": -2.27
+            },
+            {
+              "symbol": "NVDA",
+              "changePct": -0.77
+            },
+            {
+              "symbol": "AVGO",
+              "changePct": 0.59
+            },
+            {
+              "symbol": "SMH",
+              "changePct": -0.1
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "QQQ 近 30 天 −9.92%，今天沒有任何偏多訊號",
+            "en": "QQQ is down 9.92% over 30 days and no bullish signals fired today"
+          },
+          "refs": [
+            {
+              "symbol": "QQQ",
+              "changePct": 0.86
+            }
+          ]
+        }
+      ],
+      "sections": []
+    },
+    "lead": {
+      "status": "done",
+      "dataDate": "2026-12-08",
+      "summary": {
+        "zh": "美股小幅反彈但仍在修正，半導體訊號轉弱，台股維持高波動",
+        "en": "US stocks bounced but remain in a correction; chip signals weakened and Taiwan stays volatile"
+      },
+      "points": [
+        {
+          "text": {
+            "zh": "半導體轉弱：AMD、NVDA、AVGO 出現 MACD 死亡交叉，SMH 出現 50／200 日線死亡交叉",
+            "en": "Chips weaken: AMD, NVDA, AVGO show MACD death crosses and SMH a 50/200-day death cross"
+          },
+          "refs": [
+            {
+              "symbol": "AMD",
+              "changePct": -2.27
+            },
+            {
+              "symbol": "NVDA",
+              "changePct": -0.77
+            },
+            {
+              "symbol": "AVGO",
+              "changePct": 0.59
+            },
+            {
+              "symbol": "SMH",
+              "changePct": -0.1
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "美股小幅反彈：VOO +0.45%、QQQ +0.86%，但市場狀態仍是修正下跌",
+            "en": "US bounced modestly (VOO +0.45%, QQQ +0.86%) but the regime is still a correction"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.45
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 0.86
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "台股（0050）高波動（恐慌）已 21 天，006208.TW 當日跌 5.06%",
+            "en": "Taiwan (0050) has been in a panic regime for 21 days; 006208.TW fell 5.06%"
+          },
+          "refs": [
+            {
+              "symbol": "0050.TW"
+            },
+            {
+              "symbol": "006208.TW",
+              "changePct": -5.06
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "TSLA 出現 MACD 死亡交叉與 RSI 急轉直下，本益比 400.77 居清單之首",
+            "en": "TSLA shows a MACD death cross and sharp RSI drop; its 400.77 P/E is the list's highest"
+          },
+          "refs": [
+            {
+              "symbol": "TSLA",
+              "changePct": -0.93
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "財報：AVGO 12/9、COST 12/10、ORCL 12/14 盤後公布",
+            "en": "Earnings: AVGO 12/9, COST 12/10, ORCL 12/14, all after close"
+          },
+          "refs": [
+            {
+              "symbol": "AVGO",
+              "changePct": 0.59
+            },
+            {
+              "symbol": "COST",
+              "changePct": -0.99
+            },
+            {
+              "symbol": "ORCL",
+              "changePct": 2.51
+            }
+          ]
+        }
+      ],
+      "sections": []
+    }
+  }
+}
