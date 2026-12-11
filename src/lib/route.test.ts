@@ -1,12 +1,17 @@
 // 網址路由的單元測試。執行：npm test
 import { describe, expect, it } from "vitest";
-import { chartHref, compareHref, parseHash } from "./route";
+import { chartHref, compareHref, dcaHref, parseHash } from "./route";
 
 describe("parseHash", () => {
   it("剛打開網站（沒有 hash）→ 市場總覽", () => {
     for (const h of ["", "#", "#/", "#/office"]) expect(parseHash(h).page).toBe("office");
     expect(parseHash("#/today").page).toBe("today");
     expect(parseHash("#/market").page).toBe("market");
+    expect(parseHash("#/health").page).toBe("health");
+    expect(parseHash("#/dca")).toEqual({ page: "dca", symbol: null, timeframe: "daily" });
+    expect(parseHash("#/dca/0050.TW,VOO").symbol).toBe("0050.TW,VOO");
+    expect(dcaHref(["0050.TW", "VOO"])).toBe("#/dca/0050.TW,VOO");
+    expect(dcaHref()).toBe("#/dca");
     expect(parseHash("#/lab").page).toBe("lab");
     expect(parseHash("#/office").page).toBe("office");
   });

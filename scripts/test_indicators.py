@@ -189,6 +189,32 @@ def main() -> None:
     assert recent_splits({"lastDate": "2026-12-01", "events": {"splits": [{"date": "2020-08-31", "ratio": 4}, {"date": "2024-06-10", "ratio": 10}]}}) == [{"date": "2024-06-10", "ratio": 10}], "近 3 年的分割"
     assert recent_splits({"lastDate": "2026-12-01"}) == [], "舊檔沒有 events"
 
+    # 更新紀錄（runs.json）：全部成功／部分失敗／全部失敗、只保留 90 次、壞檔不擋住記錄
+    from datetime import datetime, timezone
+    from record_run import append_run, build_run
+    now = datetime(2026, 12, 11, 22, 30, tzinfo=timezone.utc)
+    idx = {"tickers": [{"currency": "USD", "lastDate": "2026-12-10"}, {"currency": "USD", "lastDate": "2026-12-09"},
+                       {"currency": "TWD", "lastDate": "2026-12-11"}]}
+    st = {"summary": {"total": 3, "ok": 2, "failed": ["AAA"], "incomplete": [], "fx": "ok", "riskFree": "沿用上次"},
+          "tickers": {"VOO": {"result": "ok", "repaired": ["修正 1 筆"]}, "BND": {"result": "ok", "repaired": []},
+                      "AAA": {"result": "download"}}}
+    env = {"STEP_FETCH": "success", "STEP_ML": "failure", "STEP_NOTIFY": "奇怪的值", "RUN_SOURCE": "cron",
+           "RUN_STARTED": str(int(now.timestamp()) - 300), "GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "42"}
+    r = build_run(st, idx, env, now)
+    assert r["result"] == "partial" and r["failed"] == ["AAA"] and r["repaired"] == ["VOO"], "部分失敗"
+    assert r["latest"] == {"USD": "2026-12-10", "TWD": "2026-12-11"}, "各幣別最新日期"
+    assert r["steps"]["ml"] == "failure" and r["steps"]["notify"] == "skipped" and r["steps"]["news"] == "skipped", "步驟結果"
+    assert r["durationSec"] == 300 and r["runUrl"] == "https://github.com/o/r/actions/runs/42" and r["source"] == "cron"
+    st_ok = {"summary": {"total": 1, "ok": 1, "failed": [], "incomplete": []}, "tickers": {"VOO": {"result": "ok"}}}
+    assert build_run(st_ok, idx, {"STEP_FETCH": "success"}, now)["result"] == "ok", "全部成功"
+    dead = build_run(st, idx, {"STEP_FETCH": "failure"}, now)
+    assert dead["result"] == "failed" and dead["ok"] == 0 and dead["failed"] == [], "抓資料失敗時不能用舊的 status.json"
+    assert "runUrl" not in build_run(st, idx, {"GITHUB_REPOSITORY": "o/r", "GITHUB_RUN_ID": "x;rm"}, now), "執行編號要是數字"
+    many = {"runs": [{"at": str(i)} for i in range(90)]}
+    out = append_run(many, {"at": "new"})
+    assert len(out["runs"]) == 90 and out["runs"][0]["at"] == "new" and out["runs"][-1]["at"] == "88", "只留 90 次、新的在前"
+    assert append_run({"runs": "壞掉"}, {"at": "x"}) == {"runs": [{"at": "x"}]} and append_run(None, {"at": "x"})["runs"][0]["at"] == "x"
+
     print(f"全部通過（RSI 與參考實作最大差異 {diff:.6f}）")
 
 

@@ -9,12 +9,14 @@
 //   #/screener    → 指標篩選器
 //   #/portfolio   → 投資組合
 //   #/analysis    → 組合分析
+//   #/health      → 資料健康（每次資料更新的紀錄，留痕；入口在頁尾）
+//   #/dca/A,B     → 定期定額回測（最多 2 檔比較；入口在市場總覽、看盤頁）
 // 好處：重新整理、分享連結、瀏覽器「上一頁」都能停在同一個畫面。
 
 import { useCallback, useEffect, useState } from "react";
 import type { Timeframe } from "./types";
 
-export type Page = "today" | "market" | "lab" | "office" | "chart" | "compare" | "screener" | "portfolio" | "analysis" | "allocation";
+export type Page = "today" | "market" | "lab" | "office" | "chart" | "compare" | "screener" | "portfolio" | "analysis" | "allocation" | "health" | "dca";
 
 export interface Route {
   page: Page;
@@ -31,6 +33,9 @@ export function parseHash(hash: string): Route {
   if (first === "today") return { page: "today", symbol: null, timeframe: "daily" };
   if (first === "market") return { page: "market", symbol: null, timeframe: "daily" };
   if (first === "lab") return { page: "lab", symbol: null, timeframe: "daily" };
+  if (first === "health") return { page: "health", symbol: null, timeframe: "daily" };
+  // 定期定額：symbol 放逗號分隔的代號（和比較頁一樣），沒有就用預設
+  if (first === "dca") return { page: "dca", symbol: tf ? decodeURIComponent(tf) : null, timeframe: "daily" };
   if (first === "allocation") return { page: "allocation", symbol: tf === "rebalance" || tf === "goal" || tf === "journal" ? tf : null, timeframe: "daily" };
   if (first === "screener" || first === "portfolio" || first === "analysis") return { page: first, symbol: null, timeframe: "daily" };
   // 比較頁：symbol 欄位放「逗號分隔的代號」（例如 NVDA,AMD），由比較頁自己解析
@@ -51,6 +56,12 @@ export const TODAY_HREF = "#/today";
 export const MARKET_HREF = "#/market";
 export const LAB_HREF = "#/lab";
 export const OFFICE_HREF = "#/office";
+export const HEALTH_HREF = "#/health";
+
+/** 定期定額回測連結，例如 dcaHref(["0050.TW","VOO"]) → "#/dca/0050.TW,VOO" */
+export function dcaHref(symbols: string[] = []): string {
+  return symbols.length ? `#/dca/${symbols.map(encodeURIComponent).join(",")}` : "#/dca";
+}
 
 /** 比較頁連結，例如 compareHref(["NVDA","AMD"]) → "#/compare/NVDA,AMD" */
 export function compareHref(symbols: string[]): string {
@@ -84,6 +95,10 @@ export function useHashRoute() {
         ? LAB_HREF
         : r.page === "office"
         ? OFFICE_HREF
+        : r.page === "health"
+        ? HEALTH_HREF
+        : r.page === "dca"
+        ? dcaHref(r.symbol ? r.symbol.split(",") : [])
         : r.page === "compare"
         ? `#/compare/${r.symbol ?? ""}`
         : r.page === "screener"

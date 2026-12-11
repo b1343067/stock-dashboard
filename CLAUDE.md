@@ -41,12 +41,13 @@
 - `.github/workflows/update-data.yml`：**主要觸發是 Vercel Cron**（`vercel.json` 的 `crons` → `api/cron.ts`，UTC 22:20 那個小時內，用 Vercel 環境變數 `GH_DISPATCH_TOKEN` 呼叫 GitHub workflow_dispatch，帶 `source=cron`；`CRON_SECRET` 驗證呼叫者）。Vercel 顯示「Cron jobs are deprecated（建議改用 Schedules）」，2026-11 仍正常運作，等 Vercel 真的停用再搬。使用者已在 Vercel 設好 `GH_DISPATCH_TOKEN`（fine-grained，只有這個儲存庫 Actions: Read and write，永不過期）與 `CRON_SECRET`（只能英數字：iPad 會把 `--` 變成「—」導致建置失敗，實際發生過）。GitHub 自己的 cron `17 22`、`47 23` 只當備援：GitHub 排程極不可靠（11/16 晚 3.5 小時、11/17 和 11/18 完全沒觸發，三天只觸發 1 次）。`source=cron` 和 schedule 一樣適用「今天已更新就略過」、不強制重送通知；手動 Run workflow 才會 `NOTIFY_FORCE`。「檢查今天是否已經更新過」步驟：排程觸發時，若 data 分支在最近一次 UTC 22:00 之後已更新且 status.json 的 `failed`＋`incomplete` 都是空的 → 後面步驟全部略過（不重抓、不部署、不重送通知），否則照跑補抓。手動觸發、改到 config/scripts 推到 main 時也會跑（一律不略過）。流程：從 data 分支取回舊資料 → 抓取 → 強制推送 data 分支（單一 commit）→ 改 main 的 `.data-version` 觸發 Vercel
 - `scripts/pull-data.sh`：從 codeload 下載 data 分支到 `public/data`（Vercel buildCommand、CI、`npm run data:pull` 都用它）；失敗回傳錯誤 → Vercel 建置失敗、線上維持上一版。`DATA_URL` 可覆蓋網址（測試用）
 - `public/data/status.json`：每次更新每檔的結果（ok／download／invalid）、原因、自動修正內容；線上 `/data/status.json` 可直接看
+- **留痕** `scripts/record_run.py`（`build_run`／`append_run`，測試在 test_indicators.py）→ `public/data/runs.json`（`{runs:[…]}` 新的在前、保留 90 次，每筆約 0.5 KB：at、source、result ok|partial|failed、total／ok、failed／incomplete／repaired 只記代號、steps（fetch／ml／signalStats／news／notify 的 outcome）、latest 各幣別日期、durationSec、runUrl）。update-data.yml 的「記錄這次更新的結果」步驟用 `always()`：抓資料全部失敗也記錄（其他檔是取回的舊資料，照樣推回去）；沒有 index.json（取回 data 分支失敗）腳本回傳 1 → 不推送。發布與通知 Vercel 步驟改成 `always() && 前一步 success`；RUN_STARTED 在取回資料步驟寫入 GITHUB_ENV
 - `vercel.json`：`git.deploymentEnabled.data = false`（data 分支不部署）
 - `.github/workflows/ci.yml`：先 `pull-data.sh` 下載資料，再跑單元測試＋建置＋Python 測試；另一個 job 跑 Playwright E2E（失敗時上傳報告）；`.data-version` 的 commit 不觸發
 
 ### 前端（`src/`）
 - `App.tsx`：外殼（Header 分頁、資料過期／範例資料 banner、Footer），依 `route.page` 以 `React.lazy` 載入 `pages/` 的頁面
-- `lib/route.ts`：hash 路由：空白或 `#/office`（AI 投研辦公室，**預設首頁**，使用者要求）、`#/today`（今日總覽，辦公室的門）、`#/market`（市場總覽）、`#/lab`（ML 實驗室）、`#/代號/週期`（daily|weekly|monthly；`#//daily` = 選第一檔）、`#/screener`、`#/portfolio`、`#/analysis`、`#/allocation`（資產配置；`/rebalance`、`/goal`、`/journal` 分頁放在 route.symbol）；`chartHref()` 產生看圖連結（測試在 route.test.ts）
+- `lib/route.ts`：hash 路由：空白或 `#/office`（AI 投研辦公室，**預設首頁**，使用者要求）、`#/today`（今日總覽，辦公室的門）、`#/market`（市場總覽）、`#/lab`（ML 實驗室）、`#/代號/週期`（daily|weekly|monthly；`#//daily` = 選第一檔）、`#/screener`、`#/portfolio`、`#/analysis`、`#/allocation`（資產配置；`/rebalance`、`/goal`、`/journal` 分頁放在 route.symbol）、`#/health`（資料健康）、`#/dca/A,B`（定期定額回測，route.symbol 放逗號字串；`dcaHref()`）；`chartHref()` 產生看圖連結（測試在 route.test.ts）
 - `lib/types.ts`：**JSON 格式的 TypeScript 定義，改 Python 輸出時必須同步修改**
 - `lib/data.ts`：讀 JSON（帶快取、驗證）：`loadIndex`、`loadTicker`、`loadScreener`、`loadFxHistory`（沒有檔案回傳 null）
 - `lib/freshness.ts`：`checkFreshness()`，最新資料落後 3 個平日以上就在頁首提醒
@@ -92,6 +93,8 @@
   - 目標試算的通膨與匯率：`monteCarloGoal` 的 `inflation`、`fxMu`／`fxSigma`／`fxRho`（**都是 0 時亂數序列不變，和 Python 一致**；開啟匯率才多抽一個亂數）、`fxStats`（fx.json＋目標組合每日美元報酬）；GoalSettings 加 `inflationPct`（預設 2）、`fxRisk`、`fxMuPct`
   - 市值與長歷史：`capFor(…, capSource)`（latest＝個股市值／ETF totalAssets，抓不到退回 2023 常數；"2023"＝原本行為，測試比對用）；AllocSettings 加 `capSource`（預設 latest）、`years` 3｜5｜10；`data.ts` 的 `loadLong`；`useUsdPrices(…, long)`（10 年才讀長歷史，沒有的回報 `shortHistory`）
 - 交易日誌（`#/allocation/journal`；投資組合頁交易紀錄區有「📒 交易日誌分析」連結）：`lib/journal.ts`（`analyzeJournal` 先進先出配對＝原本 analyze_journal，警告文字和 Python 逐字相同（畫面用 `localizeMsg` 拆參數翻譯）；`fromTransactions` 網站交易紀錄（股利略過）；`parseJournalCsv` 原本的 CSV 格式；`asOf`＝pandas asof；`journalStats` 勝率、平均獲利／虧損、獲利因子、持有天數、合計（可傳 toUsd：台股用賣出日匯率）、跑贏同期 VOO 比例）。和網站交易紀錄的「移動平均成本」已實現損益不同，畫面有說明
+- 資料健康（`#/health`，頁尾連結，`navActive` 亮「市場」）：`lib/health.ts`（`sanitizeRuns`（只接受 GitHub Actions 網址）、`taipeiDate`、`dailyTimeline` 台灣日期分組、一天有一次成功就算成功、`none`＝沒執行、`healthSummary`（有執行的天裡成功比例、紀錄開始後沒執行的天數、連續成功、常失敗的股票、步驟失敗次數）、`tickerIssues`、`latestLag`、`latestVerdict`）＋`pages/HealthPage.tsx`；`data.ts` 的 `loadRuns`（沒有檔 → 空陣列）／`loadStatus`。狀態顏色不用紅綠（成功＝主色、部分失敗＝琥珀、失敗＝深灰實心），每格都有符號；自動修正的小問題收在 details；英文模式不顯示 Python 寫的中文原因
+- 定期定額回測（`#/dca`，市場總覽入口卡片＋頁尾）：`lib/dca.ts`（`buyIndices` 每月指定日、假日延到下一交易日、延過下個扣款日就跳過；`dcaFee` 金額×費率、最低 minFee；`runDca` 用 long/<代號>.json 還原價、美股買進用當天 `fxAt` 匯率、市值每天換回台幣、`xirr`、`worstPct`／`worstDate` 帳面報酬最低、`maxDrawdownPct`、`lumpSumValue`、`fxApprox`；`commonStart`／`clampStart`／`defaultStart` 10 年前；`sanitizeDca`）＋`pages/DcaPage.tsx`＋`components/dca/DcaChart.tsx`（X 軸用日期（台美交易日不同）、線尾直接標代號、窄螢幕 ≤480px 換小畫布讓字變大）。預設比較 0050.TW 與 VOO
 - 組合分析：`lib/analytics.ts`（`convertToUsd`、`alignSeries`、`analyze`、`maxSharpe`、`buyAndHold`、`backtestStats`）、`pages/AnalysisPage.tsx`、`components/analysis/`
 - 趨勢外推：`lib/trend.ts`（線性回歸、`nextTradingDays`、`backtestAccuracy`）。**`NYSE_HOLIDAYS` 寫死到 2027 年，每年要補下一年**
 
@@ -110,6 +113,7 @@
 - `public/data/ml.json`／`ml-vol.json`：ML 實驗室結果（見 `lib/ml.ts` 的 `MlData`／`MlVolData`）
 - `public/data/signal-stats.json`：`SignalStatsFile`（`lib/signalStats.ts`）：`{generatedAt,from,to,tickers,baseline:{h5,h20},rules:[{name,group:danger|bullish|preset,events,symbols,h5,h20,lastDate}],skipped}`，`h5`／`h20` = `{n,avg,win}`（%）
 - `public/data/fx.json`：`{USDTWD:{time,close}}`；沒有時分析頁用最新匯率近似並提示
+- `public/data/runs.json`：每次資料更新的紀錄（見上方「留痕」）；`long/<代號>.json`：約 10 年收盤 `{time,close}`（資產配置、定期定額用）
 
 ### localStorage key（都有 `stockdash:` 前綴）
 - 投資組合：`portfolio:realized`（持股模式的已實現損益 `RealizedTrade[]`）、`portfolio:holdings`、`portfolio:settings`、`portfolio:isSample`（沒有 holdings key 時顯示範例持股）、`portfolio:mode`（holdings｜transactions）、`portfolio:transactions`（`[{id,date,symbol,type:buy|sell|dividend,shares,price,fee,amount}]`）
@@ -121,6 +125,7 @@
 - 資產配置：`allocation:kyc`（{answers, texts, updatedAt}）、`allocation:views`（最多 3 個 BL 觀點）、`allocation:settings`（{extra 加入的資產, caps ETF 規模（十億美元）, years 3|5|10, capSource latest|2023, universe auto|default|holdings}）、`allocation:target`（{weights 代號→0～1, source bl|mvo|market|manual, profile, savedAt}）。**個人資料，只在 localStorage，不可寫進 repo 或送到伺服器**
 - 目標試算：`allocation:goal`（GoalSettings：label、target、years、initial／monthly（null＝用持股／再平衡設定）、assumption bl|equilibrium|historical|manual、muPct、sigmaPct、feePerMonth、fxCostPct）；交易日誌：`allocation:journal`（匯入的 CSV 原文）
 - 再平衡：`allocation:rebalance`（RebalanceSettings：mode、contribution＋幣別、cashUsd、absPct／relPct／overrides、emergencyPct、minTradeFeePct、costThresholdPct、minImprovePct、frequency、fees）、`allocation:history`（RebalanceRecord[]，最多 200 筆）
+- 定期定額：`dca:settings`（monthly、day、start、feePct、minFee）
 - 價格提醒：`alerts:list`（`[{id,symbol,kind,value,repeat,createdAt,ackDate,disabled}]`）
 
 ## 視覺設計（改版後，使用者選定）
@@ -169,6 +174,7 @@
 - [x] 資產配置 第三階段：蒙地卡羅目標試算、交易日誌分析（先進先出配對）；managemoney. 的功能已全部搬完（原本網址先保留，使用者之後決定要不要關）
 - [x] 資料正確性：公司行動（分割、股利口徑、下市／併購）、四大偏誤（樣本外驗證、多重檢定校正、偏誤檢查表）、完整備份還原、目標試算通膨與匯率、最新市值與 10 年歷史
 - [x] 資產配置滾動回測（機器人的預測 vs 實際）、和我的投資組合聯動、持股「賣出」與已實現損益、壓力測試＋建議前檢查＋可審查建議單（課程第 12 單元）
+- [x] 資料健康頁（每次更新留痕 runs.json）、定期定額回測
 - [x] 組合分析自我檢查（VOO 對自己 = 1）、資料品質防護；觀察清單擴充到 49 檔＋分類＋搜尋＋篩選器分類範圍
 
 ### 已知事實（不要當成 bug 重查）

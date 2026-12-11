@@ -36,9 +36,10 @@ export const NAV_ITEMS = (chartHref: string): [Page, string, string, string][] =
   ["portfolio", t("投資組合"), t("組合"), PORTFOLIO_HREF],
 ];
 
-/** 目前頁面對應到哪一個分頁（分析頁、資產配置 → 組合；比較頁 → 看盤；ML 實驗室 → 市場；辦公室是首頁，不對應任何分頁） */
+/** 目前頁面對應到哪一個分頁（分析頁、資產配置 → 組合；比較頁 → 看盤；ML 實驗室、資料健康、定期定額 → 市場；辦公室是首頁，不對應任何分頁） */
 export function navActive(page: Page): Page {
-  return page === "analysis" || page === "allocation" ? "portfolio" : page === "compare" ? "chart" : page === "lab" ? "market" : page;
+  // 資料健康、定期定額回測 → 市場（入口在市場總覽與頁尾）
+  return page === "analysis" || page === "allocation" ? "portfolio" : page === "compare" ? "chart" : page === "lab" || page === "health" || page === "dca" ? "market" : page;
 }
 
 export default function Header({ index, redUp, onToggleRedUp, page, chartHref, onPickSymbol, alertCount, onOpenAlerts }: Props) {

@@ -49,6 +49,8 @@ jobs:
       # 先把現有資料拿回 public/data：某一檔今天抓失敗時，才能沿用它前一天的檔案。
       - name: 取回目前的資料（data 分支）
         run: |
+          # 記下開始時間，更新紀錄（runs.json）用來算這次花了多久
+          echo "RUN_STARTED=$(date -u +%s)" >> "$GITHUB_ENV"
           mkdir -p public/data
           if git fetch --depth 1 origin data; then
             git archive FETCH_HEAD | tar -x -C public/data
@@ -98,8 +100,9 @@ jobs:
         run: python scripts/test_indicators.py
 
       - name: 抓取資料並計算指標
+        id: fetch
         if: steps.fresh.outputs.skip != 'true'
-        # 個別股票失敗會保留舊檔；全部失敗才會讓這一步變紅色（後面的步驟就不會執行）
+        # 個別股票失敗會保留舊檔；全部失敗才會讓這一步變紅色（後面的 ML、通知不執行，但仍會記錄這次失敗並推回舊資料）
         env:
           # Yahoo 漏掉美股最新一天時，用 Finnhub 的收盤價補上（沒設定就不補）
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
@@ -108,6 +111,7 @@ jobs:
       # ---- ML 實驗室：波動度預測、漲跌方向實驗（寫 public/data/ml.json）----
       # 先跑自我檢查（含「沒有偷看未來」的測試）再訓練；失敗時保留上一次的 ml.json，不影響後面的步驟
       - name: ML 實驗室（波動度預測、漲跌方向實驗）
+        id: ml
         if: steps.fresh.outputs.skip != 'true'
         continue-on-error: true
         run: python scripts/test_ml.py && python scripts/ml_lab.py
@@ -129,6 +133,7 @@ jobs:
       # 訊號回測：危險／偏多規則過去 5 年出現後的表現（寫 signal-stats.json，篩選器頁、Discord、AI 報告用）
       # 和篩選器同一套程式（src/lib/signalStats.ts），約 2 秒；失敗時保留上一次的檔案
       - name: 訊號回測（signal-stats.json）
+        id: stats
         if: steps.fresh.outputs.skip != 'true'
         continue-on-error: true
         run: npx vite-node scripts/signal-stats.ts
@@ -136,6 +141,7 @@ jobs:
       # AI 投研辦公室的每日報告（Claude Code 排程任務）沒有 Finnhub 金鑰，所以在這裡把新聞存成 news.json，
       # 隨資料推到 data 分支；通知也直接用這份，不重複抓。抓不到就保留舊檔。
       - name: 存今天的新聞（news.json）
+        id: news
         if: steps.fresh.outputs.skip != 'true'
         continue-on-error: true
         env:
@@ -143,6 +149,7 @@ jobs:
         run: npx vite-node scripts/save-news.ts
 
       - name: 送出每日篩選通知
+        id: notify
         if: steps.fresh.outputs.skip != 'true'
         continue-on-error: true
         env:
@@ -154,8 +161,25 @@ jobs:
           NOTIFY_FORCE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.source != 'cron' && '1' || '0' }}
         run: npx vite-node scripts/notify.ts
 
+      # ---- 留痕：把這次更新的結果加到 runs.json（保留 90 次，網站「資料健康」頁會顯示）----
+      # always()：就算抓資料全部失敗也要記錄（這時其他檔案都是取回的舊資料，照樣推回去不會蓋掉任何東西）。
+      # public/data 沒有 index.json（取回 data 分支失敗）時腳本會回傳錯誤，後面就不會推送空資料。
+      # （continue-on-error 的步驟 outcome 仍會是 failure，所以能記到 ML、通知等步驟到底有沒有成功）
+      - name: 記錄這次更新的結果（runs.json）
+        id: record
+        if: always() && steps.fresh.outputs.skip != 'true'
+        env:
+          RUN_SOURCE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.source || github.event_name }}
+          STEP_FETCH: ${{ steps.fetch.outcome }}
+          STEP_ML: ${{ steps.ml.outcome }}
+          STEP_SIGNALSTATS: ${{ steps.stats.outcome }}
+          STEP_NEWS: ${{ steps.news.outcome }}
+          STEP_NOTIFY: ${{ steps.notify.outcome }}
+        run: python3 scripts/record_run.py
+
       - name: 發布資料到 data 分支（只保留最新一份）
-        if: steps.fresh.outputs.skip != 'true'
+        id: publish
+        if: always() && steps.fresh.outputs.skip != 'true' && steps.record.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -171,7 +195,7 @@ jobs:
           git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" HEAD:data
 
       - name: 通知 Vercel 重新部署（更新 main 上的資料版本檔）
-        if: steps.fresh.outputs.skip != 'true'
+        if: always() && steps.publish.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

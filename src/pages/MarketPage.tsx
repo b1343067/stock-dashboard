@@ -7,7 +7,7 @@ import { useMemo } from "react";
 import Sparkline from "../components/Sparkline";
 import { fmtFixed, pnlClass } from "../lib/format";
 import { breadth, categoryStats, heatIntensity, periodChange, topMovers, type Mover, type Period } from "../lib/market";
-import { chartHref, compareHref, LAB_HREF } from "../lib/route";
+import { chartHref, compareHref, LAB_HREF, dcaHref } from "../lib/route";
 import { useStoredState } from "../lib/storage";
 import type { IndexData, TickerSummary } from "../lib/types";
 import { t } from "../lib/i18n";
@@ -73,6 +73,15 @@ export default function MarketPage({ index, indexError, redUp }: Props) {
         <span>
           <b>{t("ML 實驗室")}</b>
           <span className="muted small"> {t("機器學習能預測股價嗎？波動度預測與漲跌方向實驗（滾動式驗證）")}</span>
+        </span>
+        <span className="lab-entry-go" aria-hidden="true">›</span>
+      </a>
+      {/* 定期定額回測入口 */}
+      <a className="lab-entry card" href={dcaHref()}>
+        <span className="lab-entry-icon" aria-hidden="true">📈</span>
+        <span>
+          <b>{t("定期定額回測")}</b>
+          <span className="muted small"> {t("如果 10 年前開始每個月買 0050 或 VOO，現在會變多少？")}</span>
         </span>
         <span className="lab-entry-go" aria-hidden="true">›</span>
       </a>

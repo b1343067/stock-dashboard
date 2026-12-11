@@ -45,7 +45,7 @@ test("英文版：自動選英文、各頁沒有漏翻、可以切回中文", as
     localStorage.setItem("stockdash:allocation:kyc", JSON.stringify({ answers: { inc: "穩定正向", ast: "50-300萬", liq: "中 (偶有資金需求)", hor: "10年以上", lia: "無負債" }, texts: ["", "", ""] })),
   );
   await page.addInitScript(() => localStorage.setItem("stockdash:allocation:target", JSON.stringify({ weights: { VOO: 0.6, TLT: 0.4 }, source: "manual" })));
-  for (const hash of ["#/today", "#/market", "#/lab", "#/office", "#/NVDA/daily", "#/compare/VOO,QQQ", "#/screener", "#/portfolio", "#/analysis", "#/allocation", "#/allocation/rebalance", "#/allocation/goal", "#/allocation/journal"]) {
+  for (const hash of ["#/today", "#/market", "#/lab", "#/office", "#/NVDA/daily", "#/compare/VOO,QQQ", "#/screener", "#/portfolio", "#/analysis", "#/allocation", "#/allocation/rebalance", "#/allocation/goal", "#/allocation/journal", "#/health", "#/dca"]) {
     await page.goto(`/${hash}`);
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(300);

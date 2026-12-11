@@ -10,6 +10,7 @@ import type { AiReport, AiWeekly } from "./types";
 import { validateWeekly, validWeeklyIndex } from "./aiWeekly";
 // 只 import 型別：signalStats.ts 會帶進整個篩選器程式，首頁不需要
 import type { SignalStatsFile } from "./signalStats";
+import { sanitizeRuns, type RunRecord, type StatusFile } from "./health";
 
 const DATA_BASE = `${import.meta.env.BASE_URL}data`;
 
@@ -209,4 +210,17 @@ export function loadAiWeekly(): Promise<AiWeekly | null> {
     })();
   }
   return aiWeeklyPromise;
+}
+
+// ---- 資料健康（#/health）----
+// runs.json：每次資料更新的紀錄（scripts/record_run.py，最多 90 次）；還沒有這個檔（剛上線）→ 空陣列
+// status.json：最新一次的逐檔結果。兩個都是讀不到就回傳空／null，頁面顯示提示
+export function loadRuns(): Promise<RunRecord[]> {
+  return fetchJson<unknown>(`${DATA_BASE}/runs.json`).then(sanitizeRuns).catch(() => []);
+}
+
+export function loadStatus(): Promise<StatusFile | null> {
+  return fetchJson<StatusFile>(`${DATA_BASE}/status.json`)
+    .then((d) => (d && typeof d === "object" && d.tickers && typeof d.tickers === "object" ? d : null))
+    .catch(() => null);
 }
