@@ -25,6 +25,8 @@ export function trackErrors(page: Page) {
 
 /** 頁面不能出現橫向捲軸 */
 export async function expectNoHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  // 用 clientWidth 而不是 window.innerWidth：手機模擬（isMobile）時，頁面被撐寬後瀏覽器會把
+  // innerWidth 一起放大（縮小顯示整頁），兩者相減永遠是 0，測不出橫向捲軸（ML 實驗室就是這樣漏掉的）
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow, "不應出現橫向捲軸").toBeLessThanOrEqual(0);
 }

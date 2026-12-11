@@ -3,13 +3,19 @@ import { expect, test } from "@playwright/test";
 import { expectNoHorizontalScroll, trackErrors } from "./helpers";
 
 for (const [name, path] of [
-  ["今日總覽", "/"],
+  ["辦公室（首頁）", "/"],
   ["市場總覽", "/#/market"],
   ["看盤", "/#/VOO/daily"],
   ["走勢比較", "/#/compare/NVDA,AMD,TSM,2330.TW"],
   ["篩選器", "/#/screener"],
   ["投資組合", "/#/portfolio"],
   ["組合分析", "/#/analysis"],
+  ["今日總覽", "/#/today"],
+  ["ML 實驗室", "/#/lab"],
+  ["資產配置", "/#/allocation"],
+  ["再平衡", "/#/allocation/rebalance"],
+  ["目標試算", "/#/allocation/goal"],
+  ["交易日誌", "/#/allocation/journal"],
 ] as const) {
   test(`手機版 ${name}頁 @mobile`, async ({ page }) => {
     const t = trackErrors(page);
