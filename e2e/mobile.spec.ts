@@ -23,6 +23,10 @@ for (const [name, path] of [
     await expect(page.locator(".footer")).toBeVisible();
     await page.waitForLoadState("networkidle");
     await expectNoHorizontalScroll(page);
+    // 再用比較窄的手機（iPhone SE／mini 375px）檢查一次：Pixel 7 是 412px，差幾個像素的跑版會漏掉
+    await page.setViewportSize({ width: 375, height: 800 });
+    await page.waitForTimeout(300);
+    await expectNoHorizontalScroll(page);
     await t.expectNoErrors();
   });
 }
