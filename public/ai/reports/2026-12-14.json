@@ -1,0 +1,757 @@
+{
+  "version": 1,
+  "sample": false,
+  "date": "2026-12-14",
+  "generatedAt": "2026-12-14T00:26:44Z",
+  "dataDates": {
+    "us": "2026-12-11",
+    "tw": "2026-12-11",
+    "news": "2026-12-13"
+  },
+  "staleNote": null,
+  "roles": {
+    "tech": {
+      "status": "done",
+      "dataDate": "2026-12-11",
+      "summary": {
+        "zh": "能源股重挫：XLE、XOM 同時出現四項危險訊號，聯發科跌 8.17% 跌破 200 日線；HD 出現黃金交叉",
+        "en": "Energy slumped: XLE and XOM printed four danger signals each, MediaTek fell 8.17% below its 200-day line; HD shows a golden cross"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "關注股票",
+            "en": "Watch list"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "XLE 跌 4.81%，RSI 32.3、MACD 偏空、均線盤整",
+                "en": "XLE fell 4.81%; RSI 32.3, MACD bearish, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": -4.81
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST 跌 1.64% 跌破布林下軌；RSI 46.2、MACD 偏空、均線盤整",
+                "en": "COST fell 1.64% and broke below the lower Bollinger band; RSI 46.2, MACD bearish, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -1.64
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN 漲 1%，RSI 46.7、MACD 偏空、均線盤整",
+                "en": "AMZN rose 1%; RSI 46.7, MACD bearish, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA 漲 0.37%，RSI 38.6、MACD 偏空、均線盤整",
+                "en": "TSLA rose 0.37%; RSI 38.6, MACD bearish, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.37
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY 漲 0.36%，RSI 48.9、MACD 偏空、均線盤整",
+                "en": "LLY rose 0.36%; RSI 48.9, MACD bearish, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.36
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "危險訊號",
+            "en": "Danger signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "XLE、XOM 同時出現 MACD 死亡交叉、RSI 急轉直下、跌破 200 日線與布林下軌",
+                "en": "XLE and XOM both printed a MACD death cross, an RSI plunge, and breaks below the 200-day line and lower Bollinger band"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": -4.81
+                },
+                {
+                  "symbol": "XOM",
+                  "changePct": -5.26
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "CVX 跌 5.53%，出現 MACD 死亡交叉、RSI 急轉直下、跌破布林下軌",
+                "en": "CVX fell 5.53% with a MACD death cross, an RSI plunge and a lower-band break"
+              },
+              "refs": [
+                {
+                  "symbol": "CVX",
+                  "changePct": -5.53
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "聯發科跌 8.17% 跌破 200 日線；鴻海出現 50／200 日線死亡交叉，兩者都有 MACD 死亡交叉",
+                "en": "MediaTek fell 8.17% below its 200-day line; Hon Hai printed a 50/200-day death cross; both show MACD death crosses"
+              },
+              "refs": [
+                {
+                  "symbol": "2454.TW",
+                  "changePct": -8.17
+                },
+                {
+                  "symbol": "2317.TW",
+                  "changePct": -3.29
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSM 雖漲 2.07% 仍出現 50／200 日線死亡交叉；富邦台50、V、VT 出現 MACD 死亡交叉",
+                "en": "TSM rose 2.07% yet printed a 50/200-day death cross; Fubon Taiwan 50, V and VT show MACD death crosses"
+              },
+              "refs": [
+                {
+                  "symbol": "TSM",
+                  "changePct": 2.07
+                },
+                {
+                  "symbol": "006208.TW",
+                  "changePct": -5.81
+                },
+                {
+                  "symbol": "V",
+                  "changePct": -0.26
+                },
+                {
+                  "symbol": "VT",
+                  "changePct": 0.08
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLP 跌 0.7% 跌破布林下軌",
+                "en": "XLP fell 0.7% and broke below the lower Bollinger band"
+              },
+              "refs": [
+                {
+                  "symbol": "XLP",
+                  "changePct": -0.7
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "偏多訊號",
+            "en": "Bullish signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "HD 漲 0.25%，出現 50／200 日線黃金交叉",
+                "en": "HD rose 0.25% and printed a 50/200-day golden cross"
+              },
+              "refs": [
+                {
+                  "symbol": "HD",
+                  "changePct": 0.25
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "訊號過去準不準",
+            "en": "Signal track record"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "過去 5 年，今天出現的危險訊號之後 20 天表現都「和平常差不多」（平常平均 1.66%）",
+                "en": "Over 5 years, today's danger signals were followed by 20-day returns 'similar to normal' (normal average 1.66%)"
+              }
+            },
+            {
+              "text": {
+                "zh": "黃金交叉之後 20 天平均 1.71%、上漲機率 58.08%，和平常差不多",
+                "en": "Golden crosses were followed by an average 20-day return of 1.71% and a 58.08% up rate, similar to normal"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "news": {
+      "status": "done",
+      "dataDate": "2026-12-13",
+      "summary": {
+        "zh": "荷莫茲海峽傳油輪觸雷、美方否認；CNBC 談 Warsh 終結「聯準會賣權」；ORCL 12/14 公布財報",
+        "en": "Iran says tankers hit mines in Hormuz, the US denies it; CNBC says Warsh killed the 'Fed put'; ORCL reports on 12/14"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "重大財經新聞",
+            "en": "Major market news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "伊朗稱荷莫茲海峽有五艘油輪觸雷，美方否認有船隻受損（Reuters）",
+                "en": "Iran says mines hit five tankers in the Strait of Hormuz; the US denies any ships were hit (Reuters)"
+              }
+            },
+            {
+              "text": {
+                "zh": "CNBC 標題指 Warsh 終結了「聯準會賣權」，並討論對股票操作方式的影響",
+                "en": "A CNBC headline says Warsh killed the 'Fed put' and discusses how that changes the approach to stocks"
+              }
+            },
+            {
+              "text": {
+                "zh": "本週 G20 峰會的看點（Reuters）",
+                "en": "What to expect from this week's G20 summit (Reuters)"
+              }
+            },
+            {
+              "text": {
+                "zh": "歐盟執委會主席祝賀以色列 Eisenkot，表示歐洲準備重啟雙邊關係（Reuters）",
+                "en": "EU's von der Leyen congratulated Israel's Eisenkot and said Europe is ready to reset ties (Reuters)"
+              }
+            },
+            {
+              "text": {
+                "zh": "Vance 呼籲財星百大企業執行長支持「川普帳戶」（CNBC）",
+                "en": "Vance called on all Fortune 100 CEOs to support Trump Accounts (CNBC)"
+              }
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "關注股票新聞",
+            "en": "Watch-list news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "UBS 對 COST 維持正面看法，關稅退款讓會員價格下降；COST 也將調整購物體驗",
+                "en": "UBS stays positive on COST as tariff refunds cut member prices; COST is also changing the shopping experience"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -1.64
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLE 相關文章指能源價格大跌有助壓低通膨",
+                "en": "An XLE-related article says plunging energy prices are taming inflation"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": -4.81
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN 相關新聞討論大型雲端業者明年資本支出，預估 1.2 兆到 1.7 兆美元",
+                "en": "AMZN-related headlines discuss hyperscaler spending next year, with estimates of $1.2 trillion to $1.7 trillion"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA 的 FSD V15 假期更新未涵蓋曾付 1.5 萬美元的車主",
+                "en": "Tesla's FSD V15 holiday update skips owners who paid $15,000"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.37
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY 相關文章討論減重藥市場競爭，以及 AI 泡沫降溫時的醫療股",
+                "en": "LLY-related articles discuss the weight-loss drug race and healthcare stocks as the AI bubble deflates"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.36
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "7 天內財報",
+            "en": "Earnings in 7 days"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "ORCL 12/14 盤後公布財報，EPS 預估 1.9322",
+                "en": "ORCL reports on 12/14 after the close; EPS estimate 1.9322"
+              },
+              "refs": [
+                {
+                  "symbol": "ORCL"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "fundamental": {
+      "status": "done",
+      "dataDate": "2026-12-11",
+      "summary": {
+        "zh": "TSLA 本益比最高、GS 最低；NVDA、GOOGL 接近 52 週低點，TLT 殖利率 4.79% 最高",
+        "en": "TSLA has the highest P/E and GS the lowest; NVDA and GOOGL sit near 52-week lows; TLT yields the most at 4.79%"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "本益比",
+            "en": "P/E ratio"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "本益比最高：TSLA 387.97、PLTR 118.31、AMD 89.8、聯發科 56.03",
+                "en": "Highest P/E: TSLA 387.97, PLTR 118.31, AMD 89.8, MediaTek 56.03"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.37
+                },
+                {
+                  "symbol": "PLTR"
+                },
+                {
+                  "symbol": "AMD"
+                },
+                {
+                  "symbol": "2454.TW",
+                  "changePct": -8.17
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "本益比最低：GS 11.4、鴻海 12.55、JPM 12.71、XLE 12.97、VWO 13.23",
+                "en": "Lowest P/E: GS 11.4, Hon Hai 12.55, JPM 12.71, XLE 12.97, VWO 13.23"
+              },
+              "refs": [
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "2317.TW",
+                  "changePct": -3.29
+                },
+                {
+                  "symbol": "JPM"
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": -4.81
+                },
+                {
+                  "symbol": "VWO"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "NVDA 本益比 13.7、預估本益比 7.66；GOOGL 本益比 14.19",
+                "en": "NVDA's P/E is 13.7 with a forward P/E of 7.66; GOOGL's P/E is 14.19"
+              },
+              "refs": [
+                {
+                  "symbol": "NVDA"
+                },
+                {
+                  "symbol": "GOOGL"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "殖利率",
+            "en": "Dividend yield"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "殖利率最高：TLT 4.79%、富邦台50 4.46%、BND 4.16%、SGOV 3.64%、VNQ 3.59%",
+                "en": "Highest yields: TLT 4.79%, Fubon Taiwan 50 4.46%, BND 4.16%, SGOV 3.64%, VNQ 3.59%"
+              },
+              "refs": [
+                {
+                  "symbol": "TLT"
+                },
+                {
+                  "symbol": "006208.TW",
+                  "changePct": -5.81
+                },
+                {
+                  "symbol": "BND"
+                },
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "VNQ"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "52 週高低點",
+            "en": "52-week range"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "接近 52 週高點：SGOV（0%）、BND（−1.87%）、V（−2.74%）、PG（−2.91%）",
+                "en": "Near 52-week highs: SGOV (0%), BND (−1.87%), V (−2.74%), PG (−2.91%)"
+              },
+              "refs": [
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "BND"
+                },
+                {
+                  "symbol": "V",
+                  "changePct": -0.26
+                },
+                {
+                  "symbol": "PG"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "接近 52 週低點：GOOGL 距低點 2.59%、NVDA 2.95%、GS 3.17%；NVDA 距高點 −47.51%",
+                "en": "Near 52-week lows: GOOGL 2.59% above its low, NVDA 2.95%, GS 3.17%; NVDA is 47.51% below its high"
+              },
+              "refs": [
+                {
+                  "symbol": "GOOGL"
+                },
+                {
+                  "symbol": "NVDA"
+                },
+                {
+                  "symbol": "GS"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "關注股票",
+            "en": "Watch list"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "COST 本益比 47.85、LLY 44.62、AMZN 20.08、XLE 12.97；TSLA 距高點 −30%",
+                "en": "P/E: COST 47.85, LLY 44.62, AMZN 20.08, XLE 12.97; TSLA is 30% below its high"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -1.64
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.36
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": -4.81
+                },
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.37
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "debate": {
+      "status": "done",
+      "dataDate": "2026-12-11",
+      "summary": {
+        "zh": "漲跌家數 26 比 24 小幅回穩、AVGO 大漲，但美台都在恐慌狀態、能源與台股科技股走弱",
+        "en": "Breadth steadied at 26 up vs 24 down and AVGO jumped, but both the US and Taiwan are in panic regimes while energy and Taiwan tech weakened"
+      },
+      "bull": [
+        {
+          "text": {
+            "zh": "AVGO 漲 8.72%、META 漲 5.85%、QQQ 漲 1.26%，科技股出現反彈",
+            "en": "AVGO rose 8.72%, META 5.85% and QQQ 1.26%, a rebound in tech"
+          },
+          "refs": [
+            {
+              "symbol": "AVGO",
+              "changePct": 8.72
+            },
+            {
+              "symbol": "META",
+              "changePct": 5.85
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 1.26
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "漲跌家數 26 比 24，上漲比例 52%，漲跌大致平衡",
+            "en": "Breadth was 26 up vs 24 down (52% advancing), roughly balanced"
+          }
+        },
+        {
+          "text": {
+            "zh": "今天的危險訊號過去 5 年之後 20 天表現都和平常差不多；HD 出現黃金交叉",
+            "en": "Today's danger signals were followed by roughly normal 20-day returns over 5 years; HD shows a golden cross"
+          },
+          "refs": [
+            {
+              "symbol": "HD",
+              "changePct": 0.25
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "NVDA 預估本益比 7.66、GS 本益比 11.4，評價不高",
+            "en": "NVDA's forward P/E is 7.66 and GS's P/E is 11.4, modest valuations"
+          },
+          "refs": [
+            {
+              "symbol": "NVDA"
+            },
+            {
+              "symbol": "GS"
+            }
+          ]
+        }
+      ],
+      "bear": [
+        {
+          "text": {
+            "zh": "美股（VOO）恐慌狀態第 2 天，近 20 天 −6.8%、距高點 −9.5%；台股恐慌已 25 天、距高點 −26.1%",
+            "en": "The US (VOO) is on day 2 of a panic regime, −6.8% over 20 days and 9.5% off the high; Taiwan's panic is 25 days old, 26.1% off the high"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.26
+            },
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "能源重挫：CVX 跌 5.53%、XOM 跌 5.26%、XLE 跌 4.81%，都出現多項危險訊號",
+            "en": "Energy slumped: CVX −5.53%, XOM −5.26%, XLE −4.81%, all with multiple danger signals"
+          },
+          "refs": [
+            {
+              "symbol": "CVX",
+              "changePct": -5.53
+            },
+            {
+              "symbol": "XOM",
+              "changePct": -5.26
+            },
+            {
+              "symbol": "XLE",
+              "changePct": -4.81
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "台股科技走弱：聯發科跌 8.17%、富邦台50 跌 5.81%，鴻海出現 50／200 日線死亡交叉",
+            "en": "Taiwan tech weakened: MediaTek −8.17%, Fubon Taiwan 50 −5.81%, and Hon Hai printed a 50/200-day death cross"
+          },
+          "refs": [
+            {
+              "symbol": "2454.TW",
+              "changePct": -8.17
+            },
+            {
+              "symbol": "006208.TW",
+              "changePct": -5.81
+            },
+            {
+              "symbol": "2317.TW",
+              "changePct": -3.29
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "伊朗稱荷莫茲海峽油輪觸雷（美方否認），地緣政治風險升高",
+            "en": "Iran says tankers hit mines in Hormuz (the US denies it), raising geopolitical risk"
+          }
+        }
+      ],
+      "sections": []
+    },
+    "lead": {
+      "status": "done",
+      "dataDate": "2026-12-11",
+      "summary": {
+        "zh": "美台仍在恐慌狀態，科技股反彈、能源股重挫；荷莫茲海峽消息與 ORCL 財報是本週焦點",
+        "en": "The US and Taiwan remain in panic regimes; tech rebounded while energy slumped; Hormuz headlines and ORCL earnings are this week's focus"
+      },
+      "points": [
+        {
+          "text": {
+            "zh": "美股（VOO）恐慌狀態第 2 天、近 20 天 −6.8%；台股恐慌已 25 天、距高點 −26.1%；VOO 漲 0.26%",
+            "en": "The US (VOO) is on day 2 of a panic regime, −6.8% over 20 days; Taiwan's panic is 25 days old, 26.1% off the high; VOO rose 0.26%"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.26
+            },
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "能源股重挫：CVX 跌 5.53%、XOM 跌 5.26%、XLE 跌 4.81%，XLE 與 XOM 同時出現四項危險訊號",
+            "en": "Energy slumped: CVX −5.53%, XOM −5.26%, XLE −4.81%; XLE and XOM each printed four danger signals"
+          },
+          "refs": [
+            {
+              "symbol": "CVX",
+              "changePct": -5.53
+            },
+            {
+              "symbol": "XOM",
+              "changePct": -5.26
+            },
+            {
+              "symbol": "XLE",
+              "changePct": -4.81
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "科技股反彈：AVGO 漲 8.72%、META 漲 5.85%；台股聯發科跌 8.17% 跌破 200 日線",
+            "en": "Tech rebounded: AVGO +8.72%, META +5.85%; in Taiwan, MediaTek fell 8.17% below its 200-day line"
+          },
+          "refs": [
+            {
+              "symbol": "AVGO",
+              "changePct": 8.72
+            },
+            {
+              "symbol": "META",
+              "changePct": 5.85
+            },
+            {
+              "symbol": "2454.TW",
+              "changePct": -8.17
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "伊朗稱荷莫茲海峽油輪觸雷、美方否認；ORCL 12/14 盤後公布財報",
+            "en": "Iran says tankers hit mines in Hormuz while the US denies it; ORCL reports on 12/14 after the close"
+          },
+          "refs": [
+            {
+              "symbol": "ORCL"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "過去 5 年，今天出現的危險訊號之後 20 天表現都和平常差不多",
+            "en": "Over 5 years, today's danger signals were followed by roughly normal 20-day returns"
+          }
+        }
+      ],
+      "sections": []
+    }
+  }
+}

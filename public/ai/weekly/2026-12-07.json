@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "sample": false,
+  "week": "2026-12-07",
+  "basedOn": [
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14"
+  ],
+  "generatedAt": "2026-12-14T00:27:03Z",
+  "summary": {
+    "zh": "美股從修正轉入恐慌、台股恐慌期延續；聯準會偏鷹升息，半導體與能源輪流成為壓力來源",
+    "en": "US stocks moved from correction to panic while Taiwan's panic regime persisted; a hawkish Fed hike, with chips and then energy under pressure"
+  },
+  "points": [
+    {
+      "text": {
+        "zh": "美股（VOO）市場狀態從「修正下跌」在 12/10 轉入「高波動（恐慌）」；12/10 單日跌 2.91%、漲跌家數 7 比 43",
+        "en": "The US (VOO) regime shifted from 'correction' to 'high volatility (panic)' on 12/10, when VOO fell 2.91% with breadth at 7 up vs 43 down"
+      },
+      "refs": [
+        {
+          "symbol": "VOO"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "台股（0050）恐慌狀態整週延續，從 21 天拉長到 25 天，距高點 −26.1%",
+        "en": "Taiwan's (0050) panic regime lasted all week, stretching from 21 to 25 days, 26.1% off the high"
+      },
+      "refs": [
+        {
+          "symbol": "0050.TW"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "半導體反覆走弱：SMH 50／200 日線死亡交叉，AMD、NVDA、AVGO、TSM 相繼出現死亡交叉；週末 AVGO 反彈 8.72%",
+        "en": "Chips weakened repeatedly: SMH printed a 50/200-day death cross and AMD, NVDA, AVGO and TSM followed with death crosses; AVGO rebounded 8.72% at week's end"
+      },
+      "refs": [
+        {
+          "symbol": "SMH"
+        },
+        {
+          "symbol": "AMD"
+        },
+        {
+          "symbol": "NVDA"
+        },
+        {
+          "symbol": "AVGO"
+        },
+        {
+          "symbol": "TSM"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "TSLA 整週是壓力焦點：12/7 重挫 10.36% 跌破 200 日線，本益比約 387～405 一直是清單最高",
+        "en": "TSLA was a focal point all week: it plunged 10.36% below its 200-day line on 12/7, and its P/E of about 387–405 stayed the highest on the list"
+      },
+      "refs": [
+        {
+          "symbol": "TSLA"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "最後一天能源股重挫：CVX、XOM、XLE 跌約 5%，XLE 與 XOM 各出現四項危險訊號",
+        "en": "On the last day energy slumped: CVX, XOM and XLE fell about 5%, with XLE and XOM each printing four danger signals"
+      },
+      "refs": [
+        {
+          "symbol": "CVX"
+        },
+        {
+          "symbol": "XOM"
+        },
+        {
+          "symbol": "XLE"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "過去 5 年，本週出現的危險訊號之後 20 天表現大多和平常差不多",
+        "en": "Over 5 years, the danger signals seen this week were mostly followed by roughly normal 20-day returns"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "heading": {
+        "zh": "本週新聞主題",
+        "en": "News themes this week"
+      },
+      "items": [
+        {
+          "text": {
+            "zh": "聯準會升息 1 碼、立場偏鷹；CNBC 談 Warsh 終結「聯準會賣權」",
+            "en": "The Fed hiked a quarter point with a hawkish stance; CNBC said Warsh killed the 'Fed put'"
+          }
+        },
+        {
+          "text": {
+            "zh": "美國政府經費：眾議院通過避免關門法案，參議院轉向較窄的支出法案",
+            "en": "US government funding: the House passed a bill to avoid a shutdown and the Senate shifted to a narrower spending bill"
+          }
+        },
+        {
+          "text": {
+            "zh": "荷莫茲海峽與伊朗消息反覆出現，週末伊朗稱油輪觸雷、美方否認",
+            "en": "Hormuz and Iran headlines recurred; over the weekend Iran said tankers hit mines while the US denied it"
+          }
+        },
+        {
+          "text": {
+            "zh": "COST 第一季財報優於預期；AVGO 12/9 公布財報",
+            "en": "COST's fiscal Q1 earnings beat estimates; AVGO reported on 12/9"
+          },
+          "refs": [
+            {
+              "symbol": "COST"
+            },
+            {
+              "symbol": "AVGO"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "下週觀察",
+        "en": "To watch next week"
+      },
+      "items": [
+        {
+          "text": {
+            "zh": "ORCL 12/14 盤後公布財報",
+            "en": "ORCL reports on 12/14 after the close"
+          },
+          "refs": [
+            {
+              "symbol": "ORCL"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "美台恐慌狀態是否延續，以及荷莫茲海峽消息對能源股的影響",
+            "en": "Whether the US and Taiwan panic regimes persist, and how Hormuz headlines affect energy stocks"
+          },
+          "refs": [
+            {
+              "symbol": "VOO"
+            },
+            {
+              "symbol": "0050.TW"
+            },
+            {
+              "symbol": "XLE"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "半導體與 TSLA 的危險訊號是否繼續增加",
+            "en": "Whether danger signals in chips and TSLA keep increasing"
+          },
+          "refs": [
+            {
+              "symbol": "SMH"
+            },
+            {
+              "symbol": "TSLA"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
