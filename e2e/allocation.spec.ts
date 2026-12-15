@@ -8,6 +8,11 @@ async function fillKyc(page: Page, aggressive = true) {
   for (const [label, value] of Object.entries(pick)) await page.getByRole("combobox", { name: label }).selectOption(value);
 }
 
+// 這個檔案測「全部顯示」模式（所有區塊一次排出來）；「一步一步」導覽在 alloc-guide.spec.ts
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("stockdash:allocation:mode", JSON.stringify("all")));
+});
+
 test("資產配置：從投資組合頁進入、填問卷、看結果、儲存目標配置，重新整理後還在", async ({ page }) => {
   const errs = trackErrors(page);
   await page.goto("/#/portfolio");
@@ -50,7 +55,7 @@ test("資產配置：從投資組合頁進入、填問卷、看結果、儲存�
   await expect(page.locator(".alloc-profile-name")).toHaveText("保守型");
   await expect(page.locator(".alloc-saved")).toContainText("VOO");
   const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("stockdash:allocation:")).sort());
-  expect(stored).toEqual(["stockdash:allocation:kyc", "stockdash:allocation:settings", "stockdash:allocation:target", "stockdash:allocation:views"]);
+  expect(stored).toEqual(["stockdash:allocation:kyc", "stockdash:allocation:mode", "stockdash:allocation:settings", "stockdash:allocation:target", "stockdash:allocation:views"]);
   await errs.expectNoErrors();
 });
 

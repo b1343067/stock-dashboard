@@ -20,10 +20,11 @@ interface Props {
   suggestedKey: string;
 }
 
-export default function StressTestCard(props: Props) {
-  const [open, setOpen] = useState(false);
+export default function StressTestCard(props: Props & { defaultOpen?: boolean }) {
+  // 導覽模式一進到這一步就展開（使用者已經按了「下一步」，不用再點一次）
+  const [open, setOpen] = useState(props.defaultOpen ?? false);
   return (
-    <details className="alloc-details stress" onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
+    <details className="alloc-details stress" open={props.defaultOpen || undefined} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
       <summary>{t("🧯 壓力測試：遇到崩盤會虧多少？")}</summary>
       {open && <StressBody {...props} />}
     </details>
