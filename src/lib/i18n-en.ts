@@ -1645,4 +1645,13 @@ export const EN: Record<string, string> = {
   "壓力測試：每個情境的虧損": "Stress test: loss in each scenario",
   "你能承受的虧損（{0}）": "Loss you can tolerate ({0})",
   "看詳細數字（每個情境的說明、拖累最多的股票）": "Show details (scenario notes, biggest drag)",
+  // 樣本外「練習 vs 考試」並排長條
+  "練習 vs 考試：每個方法的年化報酬": "Practice vs exam: annualized return of each method",
+  "練習 vs 考試：年化報酬掉了多少？": "Practice vs exam: how much did the annualized return drop?",
+  "怎麼看：每個方法上面是「練習」、下面是「考試」的年化報酬。兩條差越多，代表這個方法只會背答案。": "How to read: for each method, the top bar is the practice (training) return and the bottom bar is the exam (unseen) return. The bigger the gap, the more the method just memorized the past.",
+  "掉了 {0} 個百分點": "Dropped {0} pts",
+  "沒有變差": "No drop",
+  "練習": "Practice",
+  "考試": "Exam",
+  "怎麼看：假設 {0} 照各方法的配置放進去，之後不再調整。線越高＝賺越多，最右邊就是到現在的結果；手指或滑鼠移上去看每一天。": "How to read: suppose you invested on {0} using each method and never adjusted. Higher line = more gain; the right end is the result so far. Hover or tap to see each day.",
 };

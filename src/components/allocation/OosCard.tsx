@@ -42,9 +42,10 @@ export default function OosCard(props: Props) {
             <p className="muted small">{t("這裡只測了一段期間；要決定目標配置，以「滾動回測」（測了很多段）的建議為準。")}</p>
           </div>
           {/* 老師：多用圖。先看「練習 → 考試」掉多少，再看考試期間 100 元怎麼變 */}
-          <h4 className="alloc-sub">{t("練習 → 考試：年化報酬掉了多少？")}</h4>
+          <h4 className="alloc-sub">{t("練習 vs 考試：年化報酬掉了多少？")}</h4>
           <OosDumbbell rows={r.rows} />
           <h4 className="alloc-sub">{t("考試期間：放進去的錢漲跌多少？")}</h4>
+          <p className="muted small mini-howto">{t("怎麼看：假設 {0} 照各方法的配置放進去，之後不再調整。線越高＝賺越多，最右邊就是到現在的結果；手指或滑鼠移上去看每一天。", [r.testFrom])}</p>
           <LabLineChart
             label={t("樣本外累積報酬")}
             format={(v) => `${v.toFixed(1)}%`}
