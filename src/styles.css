@@ -1772,5 +1772,5 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .alloc-guide-links a.btn-primary { color: var(--accent-ink); }
 .alloc-guided { display: flex; flex-direction: column; gap: 16px; }
 /* 導覽模式上面已經有步驟標題，卡片自己的標題（① 風險屬性、② 資產與估計期）就不重複顯示；aria-labelledby 仍讀得到 */
-.alloc-guided #alloc-risk, .alloc-guided #alloc-assets { display: none; }
+.alloc-guided #alloc-risk, .alloc-guided #alloc-assets, .alloc-guided #alloc-target { display: none; }
 .alloc-mode button { flex: 1; }
