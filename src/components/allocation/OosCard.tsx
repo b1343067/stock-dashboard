@@ -7,8 +7,10 @@ import { useMemo, useState } from "react";
 import { t } from "../../lib/i18n";
 import { oosVerdict, outOfSample, type OosRow } from "../../lib/outOfSample";
 import type { PriceSeries, View } from "../../lib/robo";
+import LabLineChart from "../lab/LabLineChart";
+import OosDumbbell, { OOS_META } from "./OosDumbbell";
 
-const NAME: Record<OosRow["key"], string> = { bl: "Black–Litterman", mvo: "MVO", market: "市值權重", equal: "等權重 1/N" };
+const NAME = Object.fromEntries(Object.entries(OOS_META).map(([k, v]) => [k, v.name])) as Record<OosRow["key"], string>;
 const pct = (v: number, d = 1) => `${v >= 0 ? "" : "−"}${Math.abs(v * 100).toFixed(d)}%`;
 
 interface Props {
@@ -39,7 +41,19 @@ export default function OosCard(props: Props) {
             {v.drop && <p>{t("{0} 在訓練期看起來年化 {1}，到沒看過的期間只剩 {2}：這就是「事後看很好、實際不一定」。", [t(NAME[v.drop.key]), pct(v.drop.from), pct(v.drop.to)])}</p>}
             <p className="muted small">{t("這裡只測了一段期間；要決定目標配置，以「滾動回測」（測了很多段）的建議為準。")}</p>
           </div>
+          {/* 老師：多用圖。先看「練習 → 考試」掉多少，再看考試期間 100 元怎麼變 */}
+          <h4 className="alloc-sub">{t("練習 → 考試：年化報酬掉了多少？")}</h4>
+          <OosDumbbell rows={r.rows} />
+          <h4 className="alloc-sub">{t("考試期間：放進去的錢漲跌多少？")}</h4>
+          <LabLineChart
+            label={t("樣本外累積報酬")}
+            format={(v) => `${v.toFixed(1)}%`}
+            zeroLine
+            lines={r.rows.map((row) => ({ name: t(OOS_META[row.key].name), slot: OOS_META[row.key].slot, time: r.testTime, values: row.testCum }))}
+          />
           <p className="muted small">{t("訓練期 {0} ～ {1}；測試期 {2} ～ {3}（測試期第一天收盤買進、之後不再平衡）", [r.trainFrom, r.trainTo, r.testFrom, r.testTo])}</p>
+          <details className="wf-more">
+          <summary>{t("看詳細數字")}</summary>
           <div className="alloc-scroll">
             <table className="data-table">
               <thead>
@@ -68,6 +82,7 @@ export default function OosCard(props: Props) {
               </tbody>
             </table>
           </div>
+          </details>
           <Note>
             {t("樣本內＝訓練期自己的表現（事後看一定好看）；樣本外＝沒看過的期間。MVO 直接相信歷史平均報酬，通常樣本內最好、樣本外掉最多；等權重 1/N 不用估計任何東西，是很難打敗的基準。只有一段測試期，結果受運氣影響很大。")}
           </Note>

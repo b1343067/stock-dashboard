@@ -35,6 +35,14 @@ describe("樣本外驗證", () => {
     expect(r.trainFrom < r.trainTo && r.testFrom < r.testTo).toBe(true);
     expect(r.rows.map((x) => x.key)).toEqual(["bl", "mvo", "market", "equal"]);
   });
+  it("測試期累積報酬：從 0 開始、日期和數值一樣長、最後一天等於樣本外累積報酬", () => {
+    for (const row of r.rows) {
+      expect(row.testCum[0]).toBe(0);
+      expect(row.testCum).toHaveLength(r.testTime.length);
+      expect(row.testCum[row.testCum.length - 1] / 100).toBeCloseTo(row.outSample.cum, 9);
+    }
+  });
+
   it("沒有偷看：改掉測試期的價格，訓練期算出的權重完全不變", () => {
     const split = Math.floor(ref.dates.length * 0.6);
     const tampered = series.map((s) => ({ ...s, close: s.close.map((v, i) => (i >= split ? v * (1 + 0.01 * Math.sin(i)) : v)) }));
@@ -55,7 +63,8 @@ describe("oosVerdict：把表格變成一句結論", () => {
     trainTo: "2022-01-01",
     testFrom: "2022-01-01",
     testTo: "2023-01-01",
-    rows: (["bl", "mvo", "market", "equal"] as const).map((key) => ({ key, weights: [0.5, 0.5], inSample: perf(s[key][0], 1), outSample: perf(s[key][1], s[key][2]) })),
+    testTime: [],
+    rows: (["bl", "mvo", "market", "equal"] as const).map((key) => ({ key, weights: [0.5, 0.5], testCum: [], inSample: perf(s[key][0], 1), outSample: perf(s[key][1], s[key][2]) })),
   });
 
   it("BL 明顯比等權重好 → 建議 BL", () => {

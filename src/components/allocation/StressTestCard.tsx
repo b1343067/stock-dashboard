@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { t } from "../../lib/i18n";
 import { LOSS_TOLERANCE, runStress, type AssetInfo } from "../../lib/stressTest";
 import { useUsdPrices } from "./useUsdPrices";
+import StressBars from "./StressBars";
 
 interface Props {
   /** 組合名稱（中文原文）→ {代號: 權重} */
@@ -50,9 +51,13 @@ function StressBody({ portfolios, info, usdTwd, profile, onResult, suggestedKey 
     <>
       <p className="muted small">
         {tol !== undefined
-          ? t("你的風險屬性是「{0}」，網站假設最多能承受約 {1} 的虧損；超過的格子標 ⚠。", [t(profile!), `${Math.round(tol * 100)}%`])
+          ? t("你的風險屬性是「{0}」，網站假設最多能承受約 {1} 的虧損（圖上的虛線）；超過的標 ⚠。", [t(profile!), `${Math.round(tol * 100)}%`])
           : t("完成風險屬性問卷後，會標示超出承受度的情境。")}
       </p>
+      {/* 老師：多用圖。長條越長虧越多，超過虛線＝超出承受度 */}
+      <StressBars rows={res.rows} names={names} tol={tol} />
+      <details className="wf-more">
+      <summary>{t("看詳細數字（每個情境的說明、拖累最多的股票）")}</summary>
       <div className="alloc-scroll">
         <table className="data-table stress-table">
           <thead>
@@ -90,6 +95,7 @@ function StressBody({ portfolios, info, usdTwd, profile, onResult, suggestedKey 
           </tbody>
         </table>
       </div>
+      </details>
       <Note>
         {t("壓測是證據，不是保證：結果受情境、資料與假設限制。歷史情境用當時的實際價格（買進持有、不再平衡）；假設情境用最近 3 年週報酬估計的股市 β 與長債 β 換算，危機時資產之間的連動常常會變得更高。台幣升值情境是以台幣計算美元資產的價值。")}
       </Note>

@@ -1774,3 +1774,34 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 /* 導覽模式上面已經有步驟標題，卡片自己的標題（① 風險屬性、② 資產與估計期）就不重複顯示；aria-labelledby 仍讀得到 */
 .alloc-guided #alloc-risk, .alloc-guided #alloc-assets, .alloc-guided #alloc-target { display: none; }
 .alloc-mode button { flex: 1; }
+
+/* ---- 小型橫條圖／啞鈴圖（lib/barScale.ts；OosDumbbell、StressBars）---- */
+.mini-chart { margin: 8px 0 12px; }
+.mini-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 10px; font-size: 13px; color: var(--text-2); }
+.mini-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.mini-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.mini-rows { display: flex; flex-direction: column; gap: 10px; }
+.mini-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; align-items: center; }
+.mini-name { display: flex; flex-direction: column; min-width: 0; }
+.mini-track { position: relative; height: 22px; }
+.mini-zero { position: absolute; top: -4px; bottom: -4px; width: 1px; background: var(--text-3); }
+.mini-link { position: absolute; top: 10px; height: 2px; opacity: 0.6; }
+.mini-ring, .mini-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.mini-track .mini-ring, .mini-track .mini-dot { position: absolute; top: 5px; transform: translateX(-50%); }
+.mini-ring { border: 2px solid var(--text-2); background: var(--surface); }
+.mini-dot { background: var(--text-2); box-shadow: 0 0 0 2px var(--surface); }
+.mini-axis { position: relative; height: 18px; margin-left: 162px; }
+.mini-axis span { position: absolute; transform: translateX(-50%); }
+.mini-bar { position: absolute; top: 4px; height: 14px; border-radius: 4px; }
+.mini-tol { position: absolute; top: -4px; bottom: -4px; border-left: 2px dashed var(--text-2); }
+.mini-tol-key { display: inline-block; width: 0; height: 14px; border-left: 2px dashed var(--text-2); }
+.stress-group { padding: 8px 0; border-top: 1px solid var(--border); }
+.stress-group-name { margin-bottom: 4px; }
+.stress-bar-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 10px; align-items: center; }
+.stress-bar-val { text-align: right; }
+@media (max-width: 480px) {
+  .mini-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .mini-name { flex-direction: row; justify-content: space-between; gap: 8px; }
+  .mini-axis { margin-left: 0; }
+  .stress-bar-row { grid-template-columns: minmax(0, 1fr) 64px; }
+}

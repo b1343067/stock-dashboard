@@ -102,6 +102,9 @@ test("資產配置：樣本外驗證、偏誤檢查表、市值來源與 10 年�
   await expect(oos.locator("tbody tr")).toHaveCount(4);
   await expect(oos).toContainText("等權重 1/N");
   // 表格上面有一句結論：建議用哪一個（只會是 BL、MVO 或等權重，市值權重有前視偏誤不列入）
+  // 圖：練習 → 考試（四個方法各一列）＋考試期間的累積報酬線圖
+  await expect(oos.locator(".mini-row")).toHaveCount(4);
+  await expect(oos.locator(".mini-row").first().locator(".mini-dot")).toBeVisible();
   await expect(oos.locator(".wf-advice h4")).toHaveText(/^結論：用(Black–Litterman|MVO|等權重 1\/N)$/);
 
   // 偏誤檢查表：四項
@@ -208,6 +211,9 @@ test("資產配置：問卷過期 → 暫停個人化建議；重新確認後恢
   // 壓力測試：8 個情境
   await page.getByText(/壓力測試：遇到崩盤/).click();
   await expect(page.locator(".stress-table tbody tr")).toHaveCount(8);
+  // 圖：每個情境一組橫條（表格收在「看詳細數字」）
+  await expect(page.locator(".stress-group")).toHaveCount(8);
+  await expect(page.locator(".stress-group .mini-bar").first()).toBeVisible();
   await expectNoHorizontalScroll(page);
   await errs.expectNoErrors();
 });

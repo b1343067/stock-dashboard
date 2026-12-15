@@ -72,6 +72,8 @@ export interface OosRow {
   /** 訓練期內（樣本內）的績效：用來和樣本外比，看「事後看起來很好」掉了多少 */
   inSample: PerfMetrics;
   outSample: PerfMetrics;
+  /** 測試期每天的累積報酬（%，第一天 0）：畫「100 元放進去變多少」的線圖 */
+  testCum: number[];
 }
 
 export interface OosResult {
@@ -80,6 +82,8 @@ export interface OosResult {
   trainTo: string;
   testFrom: string;
   testTo: string;
+  /** testCum 對應的日期（測試期第一天＝買進那天） */
+  testTime: string[];
   rows: OosRow[];
 }
 
@@ -107,13 +111,19 @@ export function outOfSample(inp: { series: PriceSeries[]; caps: Record<string, n
   };
   const trainDates = dates.slice(1, split);
   const testDates = dates.slice(split);
-  const rows = (Object.keys(weights) as OosRow["key"][]).map((key) => ({
-    key,
-    weights: weights[key],
-    inSample: perfMetrics(trainDates, buyHoldReturns(train, weights[key]), inp.rf),
-    outSample: perfMetrics(testDates, buyHoldReturns(test, weights[key]), inp.rf),
-  }));
-  return { tickers, trainFrom: dates[0], trainTo: dates[split - 1], testFrom: dates[split - 1], testTo: dates[dates.length - 1], rows };
+  const rows = (Object.keys(weights) as OosRow["key"][]).map((key) => {
+    const rets = buyHoldReturns(test, weights[key]);
+    let nav = 1;
+    const testCum = [0, ...rets.map((r) => ((nav *= 1 + r) - 1) * 100)];
+    return {
+      key,
+      weights: weights[key],
+      inSample: perfMetrics(trainDates, buyHoldReturns(train, weights[key]), inp.rf),
+      outSample: perfMetrics(testDates, rets, inp.rf),
+      testCum,
+    };
+  });
+  return { tickers, trainFrom: dates[0], trainTo: dates[split - 1], testFrom: dates[split - 1], testTo: dates[dates.length - 1], testTime: dates.slice(split - 1), rows };
 }
 
 /** 夏普值差距在這以內算「差不多」（和滾動回測 WF_TIE_SHARPE 相同，兩張卡片的結論才一致） */
