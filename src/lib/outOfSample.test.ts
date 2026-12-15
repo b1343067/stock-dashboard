@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { buyHoldReturns, outOfSample, perfMetrics } from "./outOfSample";
+import { buyHoldReturns, oosVerdict, outOfSample, perfMetrics } from "./outOfSample";
 import { DEFAULT_VIEWS, MARKET_CAP } from "./robo";
 
 interface Ref {
@@ -44,5 +44,43 @@ describe("樣本外驗證", () => {
   });
   it("資料太短 → null", () => {
     expect(outOfSample({ series: series.map((s) => ({ ...s, time: s.time.slice(0, 150), close: s.close.slice(0, 150) })), caps: MARKET_CAP, views: [], lambda: 5, rf: 0.02, days: 500 })).toBeNull();
+  });
+});
+
+describe("oosVerdict：把表格變成一句結論", () => {
+  const perf = (ann: number, sharpe: number | null) => ({ cum: 0, ann, vol: 0.1, sharpe, sortino: null, mdd: 0, worstYear: 0, worstYearLabel: 0 });
+  const make = (s: Record<"bl" | "mvo" | "market" | "equal", [number, number, number | null]>) => ({
+    tickers: ["A", "B"],
+    trainFrom: "2020-01-01",
+    trainTo: "2022-01-01",
+    testFrom: "2022-01-01",
+    testTo: "2023-01-01",
+    rows: (["bl", "mvo", "market", "equal"] as const).map((key) => ({ key, weights: [0.5, 0.5], inSample: perf(s[key][0], 1), outSample: perf(s[key][1], s[key][2]) })),
+  });
+
+  it("BL 明顯比等權重好 → 建議 BL", () => {
+    const v = oosVerdict(make({ bl: [0.1, 0.1, 1.2], mvo: [0.1, 0.08, 0.6], market: [0.1, 0.1, 2], equal: [0.1, 0.08, 0.8] }));
+    expect(v.pick).toBe("bl");
+    expect(v.params).toEqual(["Black–Litterman", "1.20", "0.80"]);
+  });
+
+  it("只比等權重好 0.1 以內 → 建議等權重", () => {
+    expect(oosVerdict(make({ bl: [0.1, 0.1, 0.85], mvo: [0.1, 0.1, 0.5], market: [0.1, 0.1, 0.5], equal: [0.1, 0.1, 0.8] })).pick).toBe("equal");
+  });
+
+  it("等權重本來就最好 → 建議等權重；市值權重再好也不列入（前視偏誤）", () => {
+    const v = oosVerdict(make({ bl: [0.1, 0.1, 0.5], mvo: [0.1, 0.1, 0.4], market: [0.1, 0.1, 3], equal: [0.1, 0.1, 0.9] }));
+    expect(v.pick).toBe("equal");
+    expect(v.text).toContain("等權重 1/N 表現最好");
+  });
+
+  it("點名樣本內 → 樣本外掉最多的方法（超過 5 個百分點才算）", () => {
+    const v = oosVerdict(make({ bl: [0.15, 0.1, 1], mvo: [0.4, 0.02, 0.1], market: [0.1, 0.09, 1], equal: [0.1, 0.12, 1] }));
+    expect(v.drop).toEqual({ key: "mvo", from: 0.4, to: 0.02 });
+    expect(oosVerdict(make({ bl: [0.1, 0.08, 1], mvo: [0.1, 0.08, 1], market: [0.1, 0.08, 1], equal: [0.1, 0.08, 1] })).drop).toBeNull();
+  });
+
+  it("夏普值算不出來（null）不會被選中", () => {
+    expect(oosVerdict(make({ bl: [0.1, 0.1, null], mvo: [0.1, 0.1, null], market: [0.1, 0.1, null], equal: [0.1, 0.1, 0.3] })).pick).toBe("equal");
   });
 });

@@ -5,7 +5,7 @@
 import Note from "../Note";
 import { useMemo, useState } from "react";
 import { t } from "../../lib/i18n";
-import { outOfSample, type OosRow } from "../../lib/outOfSample";
+import { oosVerdict, outOfSample, type OosRow } from "../../lib/outOfSample";
 import type { PriceSeries, View } from "../../lib/robo";
 
 const NAME: Record<OosRow["key"], string> = { bl: "Black–Litterman", mvo: "MVO", market: "市值權重", equal: "等權重 1/N" };
@@ -25,12 +25,20 @@ export default function OosCard(props: Props) {
   const { series, caps, views, lambda, rf, days } = props;
   // 每個值分開當依賴（props 物件每次重畫都是新的）
   const r = useMemo(() => (open ? outOfSample({ series, caps, views, lambda, rf, days }) : null), [open, series, caps, views, lambda, rf, days]);
+  // 使用者：「那他沒說用哪個好」→ 表格上面先給一句結論（規則和滾動回測相同）
+  const v = useMemo(() => (r ? oosVerdict(r) : null), [r]);
   return (
     <details className="alloc-details" onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
       <summary>{t("樣本外驗證：用前 60% 的日子算權重，後 40% 實際表現如何？")}</summary>
       {open && !r && <p className="muted">{t("資料不足（訓練期至少 120 天、測試期至少 60 天），無法驗證。")}</p>}
-      {r && (
+      {r && v && (
         <>
+          <div className="wf-advice">
+            <h4 className="alloc-sub">{t("結論：用{0}", [t(NAME[v.pick])])}</h4>
+            <p>{t(v.text, v.params)}</p>
+            {v.drop && <p>{t("{0} 在訓練期看起來年化 {1}，到沒看過的期間只剩 {2}：這就是「事後看很好、實際不一定」。", [t(NAME[v.drop.key]), pct(v.drop.from), pct(v.drop.to)])}</p>}
+            <p className="muted small">{t("這裡只測了一段期間；要決定目標配置，以「滾動回測」（測了很多段）的建議為準。")}</p>
+          </div>
           <p className="muted small">{t("訓練期 {0} ～ {1}；測試期 {2} ～ {3}（測試期第一天收盤買進、之後不再平衡）", [r.trainFrom, r.trainTo, r.testFrom, r.testTo])}</p>
           <div className="alloc-scroll">
             <table className="data-table">

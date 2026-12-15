@@ -115,3 +115,45 @@ export function outOfSample(inp: { series: PriceSeries[]; caps: Record<string, n
   }));
   return { tickers, trainFrom: dates[0], trainTo: dates[split - 1], testFrom: dates[split - 1], testTo: dates[dates.length - 1], rows };
 }
+
+/** 夏普值差距在這以內算「差不多」（和滾動回測 WF_TIE_SHARPE 相同，兩張卡片的結論才一致） */
+export const OOS_TIE_SHARPE = 0.1;
+/** 樣本內 → 樣本外年化報酬掉超過這麼多，才特別點名「事後看很好、實際掉很多」 */
+export const OOS_BIG_DROP = 0.05;
+
+export interface OosVerdict {
+  /** 該用哪一種（市值權重用了「現在」的市值，有前視偏誤，不列入建議；和 wfAdvice 一致） */
+  pick: "bl" | "mvo" | "equal";
+  text: string;
+  params: (string | number)[];
+  /** 樣本內到樣本外報酬掉最多的方法（掉超過 OOS_BIG_DROP 才有） */
+  drop: { key: OosRow["key"]; from: number; to: number } | null;
+}
+
+/**
+ * 把表格變成一句結論：「這段測試期用哪一個比較好」。
+ * 規則和滾動回測的 wfAdvice 相同：BL、MVO、等權重裡樣本外夏普值最高的；
+ * 只比等權重高 0.1 以內 → 建議等權重（差距可能只是運氣，等權重不用估計任何東西）。
+ */
+export function oosVerdict(r: OosResult): OosVerdict {
+  const by = Object.fromEntries(r.rows.map((x) => [x.key, x])) as Record<OosRow["key"], OosRow>;
+  const sh = (k: OosRow["key"]) => by[k]?.outSample.sharpe ?? -Infinity;
+  const NAME = { bl: "Black–Litterman", mvo: "MVO", equal: "等權重 1/N" } as const;
+  const best = (["bl", "mvo", "equal"] as const).reduce((a, b) => (sh(b) > sh(a) ? b : a));
+  const f = (k: OosRow["key"]) => (Number.isFinite(sh(k)) ? sh(k).toFixed(2) : "—");
+  let out: Pick<OosVerdict, "pick" | "text" | "params">;
+  if (best === "equal") {
+    out = { pick: "equal", text: "這段測試期，等權重 1/N 表現最好（夏普值 {0}）：機器人算的配置沒有贏過「每檔平均分」。", params: [f("equal")] };
+  } else if (sh("equal") >= sh(best) - OOS_TIE_SHARPE) {
+    out = { pick: "equal", text: "這段測試期 {0} 只比等權重好一點點（夏普值 {1} vs {2}），可能只是運氣，用等權重就好。", params: [NAME[best], f(best), f("equal")] };
+  } else {
+    out = { pick: best, text: "這段測試期 {0} 表現最好（夏普值 {1}，等權重 {2}），機器人的配置在沒看過的期間也有用。", params: [NAME[best], f(best), f("equal")] };
+  }
+  // 「事後看很好、實際掉很多」：最能說明為什麼要做樣本外驗證
+  let drop: OosVerdict["drop"] = null;
+  for (const row of r.rows) {
+    const d = row.inSample.ann - row.outSample.ann;
+    if (d > OOS_BIG_DROP && (!drop || d > drop.from - drop.to)) drop = { key: row.key, from: row.inSample.ann, to: row.outSample.ann };
+  }
+  return { ...out, drop };
+}

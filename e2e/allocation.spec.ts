@@ -101,6 +101,8 @@ test("資產配置：樣本外驗證、偏誤檢查表、市值來源與 10 年�
   const oos = page.locator(".alloc-details", { has: page.locator("summary", { hasText: "樣本外驗證" }) });
   await expect(oos.locator("tbody tr")).toHaveCount(4);
   await expect(oos).toContainText("等權重 1/N");
+  // 表格上面有一句結論：建議用哪一個（只會是 BL、MVO 或等權重，市值權重有前視偏誤不列入）
+  await expect(oos.locator(".wf-advice h4")).toHaveText(/^結論：用(Black–Litterman|MVO|等權重 1\/N)$/);
 
   // 偏誤檢查表：四項
   await page.getByText(/偏誤檢查/).first().click();

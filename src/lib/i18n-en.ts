@@ -1626,4 +1626,11 @@ export const EN: Record<string, string> = {
   "顯示方式": "View",
   "一步一步": "Step by step",
   "全部顯示": "Show all",
+  // 樣本外驗證的結論
+  "結論：用{0}": "Verdict: use {0}",
+  "這段測試期，等權重 1/N 表現最好（夏普值 {0}）：機器人算的配置沒有贏過「每檔平均分」。": "In this test period, equal weight 1/N did best (Sharpe {0}): the robo-advisor's allocation did not beat simply splitting evenly.",
+  "這段測試期 {0} 只比等權重好一點點（夏普值 {1} vs {2}），可能只是運氣，用等權重就好。": "In this test period {0} was only slightly better than equal weight (Sharpe {1} vs {2}). That may be luck, so equal weight is enough.",
+  "這段測試期 {0} 表現最好（夏普值 {1}，等權重 {2}），機器人的配置在沒看過的期間也有用。": "In this test period {0} did best (Sharpe {1}, equal weight {2}): the allocation also worked on unseen data.",
+  "{0} 在訓練期看起來年化 {1}，到沒看過的期間只剩 {2}：這就是「事後看很好、實際不一定」。": "{0} looked like {1} a year in the training period but only {2} on unseen data: looking good in hindsight does not mean it works.",
+  "這裡只測了一段期間；要決定目標配置，以「滾動回測」（測了很多段）的建議為準。": "This tests only one period. To choose a target allocation, follow the walk-forward backtest (many periods).",
 };
