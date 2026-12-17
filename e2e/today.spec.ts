@@ -168,3 +168,27 @@ test("今日總覽：新聞很多時先顯示 12 則；資料載入後才查新�
   expect(calls.sort()).toEqual(["earnings", "news"]);
   await t.expectNoErrors();
 });
+
+test("今日總覽 💎 基本面：創新高、即將除息、持股標 ★、點代號到看盤", async ({ page }) => {
+  const t = trackErrors(page);
+  await seedHoldings(page);
+  await mockApi(page);
+  // 真實資料每天不同：把 NVDA 改成「剛創新高＋3 天後除息」，測試才穩定
+  const soon = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+  await page.route("**/data/screener.json", async (r) => {
+    const json = await (await r.fetch()).json();
+    const nvda = json.tickers.find((x: { symbol: string }) => x.symbol === "NVDA");
+    nvda.fundamentals = { ...(nvda.fundamentals ?? {}), high52w: 999, high52wPrev: 900, exDividendDate: soon, lastDividendValue: 0.01 };
+    return r.fulfill({ json });
+  });
+  await page.goto("/#/today");
+  const card = page.locator("section", { has: page.getByRole("heading", { name: "💎 基本面" }) });
+  await expect(card).toBeVisible();
+  const high = card.locator(".fund-row", { hasText: "創 52 週新高" });
+  await expect(high.getByRole("link", { name: "NVDA" })).toBeVisible();
+  await expect(high.locator("li.mine .mine-star").first()).toBeVisible(); // NVDA 是持股
+  await expect(card.locator(".fund-row", { hasText: "即將除息" }).getByRole("link", { name: "NVDA" })).toBeVisible();
+  await high.getByRole("link", { name: "NVDA" }).click();
+  await expect(page).toHaveURL(/#\/NVDA/);
+  await t.expectNoErrors();
+});

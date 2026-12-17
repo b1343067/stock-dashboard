@@ -1,16 +1,18 @@
 // 今日總覽（首頁）：一打開就看到
-//   1. 持股即時損益（最上面）  2. 今日訊號變化  3. 重大新聞  4. 財報提醒
+//   1. 持股即時損益（最上面）  2. 今日訊號變化  3. 💎 基本面  4. 重大新聞  5. 財報提醒
 // 計算都在 src/lib/today.ts；即時資料由 src/lib/live.ts 呼叫自己網站的 /api（Vercel 函式）。
 // ⚠️ 持股只存在瀏覽器：送給 /api 的只有股票代號，沒有股數和成本。
 
 import { useEffect, useMemo, useState } from "react";
 import EarningsPanel from "../components/today/EarningsPanel";
+import FundBoardCard from "../components/today/FundBoardCard";
 import HoldingsLive from "../components/today/HoldingsLive";
 import RegimeBar from "../components/RegimeBar";
 import NewsPanel from "../components/today/NewsPanel";
 import SignalBoard from "../components/today/SignalBoard";
 import notifyConfig from "../../config/notify.json";
 import { loadScreener } from "../lib/data";
+import { fundamentalBoard } from "../lib/fundBoard";
 import { t } from "../lib/i18n";
 import { useEarnings, useLiveQuotes, useNews } from "../lib/live";
 import { sanitizeNotifyConfig } from "../lib/notify";
@@ -40,7 +42,8 @@ export default function TodayPage({ index, indexError, redUp }: Props) {
   const mine = useMemo(() => (isSample ? [] : holdings), [holdings, isSample]);
   const holdingSet = useMemo(() => new Set(mine.map((h) => h.symbol)), [mine]);
   // 關注清單：和每日 Discord 通知共用 config/notify.json 的 watch
-  const watch = useMemo(() => sanitizeNotifyConfig(notifyConfig).watch, []);
+  const notifyCfg = useMemo(() => sanitizeNotifyConfig(notifyConfig), []);
+  const watch = notifyCfg.watch;
 
   const [screener, setScreener] = useState<ScreenerData | null>(null);
   const [screenerError, setScreenerError] = useState(false);
@@ -81,6 +84,12 @@ export default function TodayPage({ index, indexError, redUp }: Props) {
     return { bull: sorted.filter((e) => e.tone === "bull"), danger: sorted.filter((e) => e.tone === "danger") };
   }, [screener, live.quotes, holdingSet]);
 
+  // 基本面：門檻和 Discord 共用；網頁列「目前」符合的全部股票
+  const fundBoard = useMemo(
+    () => (screener ? fundamentalBoard(screener, notifyCfg.fundamental, localToday(), holdingSet) : null),
+    [screener, notifyCfg, holdingSet],
+  );
+
   // 異常波動：只看持股與關注清單（全部 49 檔都列的話，台股大跌的日子會列一長串、而且沒有新聞）
   const movers = useMemo(() => bigMovers(index?.tickers ?? [], live.quotes, new Set([...holdingSet, ...watch])), [index, live.quotes, holdingSet, watch]);
 
@@ -108,7 +117,7 @@ export default function TodayPage({ index, indexError, redUp }: Props) {
       <div className="market-head">
         <div>
           <h2>{t("今日總覽")}</h2>
-          <p className="muted small">{t("持股即時損益、觀察清單的新訊號、相關新聞與財報提醒")}</p>
+          <p className="muted small">{t("持股即時損益、觀察清單的新訊號與基本面、相關新聞與財報提醒")}</p>
         </div>
       </div>
       {indexError && <p className="error">{t("無法讀取股票清單：{0}", [indexError])}</p>}
@@ -119,7 +128,10 @@ export default function TodayPage({ index, indexError, redUp }: Props) {
       {screenerError ? (
         <p className="error card">{t("篩選資料讀取失敗：{0}", ["screener.json"])}</p>
       ) : (
-        <SignalBoard bull={events.bull} danger={events.danger} holdings={holdingSet} loading={!screener} />
+        <>
+          <SignalBoard bull={events.bull} danger={events.danger} holdings={holdingSet} loading={!screener} />
+          <FundBoardCard board={fundBoard} cfg={notifyCfg.fundamental} holdings={holdingSet} loading={!screener} />
+        </>
       )}
 
       <div className="today-grid">

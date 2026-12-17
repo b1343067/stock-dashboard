@@ -1257,6 +1257,13 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .sig-when { margin-left: auto; }
 .sig-intraday { border: 1px dashed var(--border-2); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
 .sig-intraday-note { margin: 0 0 6px; color: var(--warn-text); }
+.fund-rows { display: grid; gap: 10px; }
+.fund-row { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); min-width: 0; }
+.fund-row-title { font-size: 13.5px; font-weight: 800; margin: 0 0 6px; }
+.fund-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.fund-chips li { display: flex; gap: 6px; align-items: baseline; font-size: 13.5px; min-width: 0; }
+.fund-chips li.mine { font-weight: 700; }
+.fund-chips .sig-sym { min-width: 0; }
 .today-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
 .news-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .news-item { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; }
