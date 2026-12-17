@@ -3,7 +3,7 @@
 // 流程（scripts/notify.ts，由每天早上的 GitHub Actions 執行）：
 //   config/notify.json（關注清單、價位、規則）+ 最新的 screener.json
 //     → 🚨 特別注意：關注的股票有大事（大漲大跌、碰到價位、接近 52 週新高新低、出現危險訊號）
-//     → 📊 每日摘要：市場、我關注的股票、⚠️ 危險訊號、✅ 偏多訊號
+//     → 📊 每日摘要：市場、我關注的股票、💎 基本面（創新高新低、殖利率、本益比、除息、分割）、⚠️ 危險訊號、✅ 偏多訊號
 //     → 組成 Discord 的彩色卡片（embed）送出
 // 判斷都用網站篩選器同一套程式（runScreen），所以結果和網頁一致。
 // ⚠️ config/notify.json 在公開儲存庫裡：只放關注清單與條件，不要放持股數量或成本。
@@ -55,7 +55,28 @@ export interface NotifyConfig {
   danger: NotifyRule[];
   /** ✅ 偏多訊號規則（掃全部股票） */
   rules: NotifyRule[];
+  /** 💎 基本面通知（掃全部股票） */
+  fundamental: FundamentalConfig;
 }
+
+/**
+ * 基本面通知的設定。使用者：「這些都是技術面的，有沒有基本面的通知，像是創新高之類的」。
+ * 殖利率、本益比只在「剛跨過門檻」那天通知（和上一次比），否則高殖利率的 ETF 會天天出現。
+ */
+export interface FundamentalConfig {
+  /** 今天創 52 週新高／新低 */
+  new52w: boolean;
+  /** 殖利率升到幾 % 以上（null＝不通知） */
+  yieldAbove: number | null;
+  /** 本益比降到幾倍以下（null＝不通知；ETF 沒有本益比） */
+  peBelow: number | null;
+  /** 幾天內要除息就提醒（0＝不通知） */
+  exDividendDays: number;
+  /** 剛除息、剛分割 */
+  corporate: boolean;
+}
+
+export const DEFAULT_FUNDAMENTAL: FundamentalConfig = { new52w: true, yieldAbove: 4, peBelow: 15, exDividendDays: 7, corporate: true };
 
 const DEFAULT_SITE = "https://stock-dashboard-peach-sigma.vercel.app/";
 const one = (kind: Condition["kind"], extra: Record<string, unknown> = {}) => ({ kind, tf: "daily", ...extra });
@@ -113,6 +134,21 @@ export function sanitizeNotifyConfig(raw: unknown): NotifyConfig {
     priceAlerts: alerts,
     danger: sanitizeRules(o.danger === undefined ? DEFAULT_DANGER : o.danger),
     rules: sanitizeRules(o.rules),
+    fundamental: sanitizeFundamental(o.fundamental),
+  };
+}
+
+function sanitizeFundamental(raw: unknown): FundamentalConfig {
+  if (raw === undefined) return { ...DEFAULT_FUNDAMENTAL };
+  const o = (raw ?? {}) as Record<string, unknown>;
+  // 填 null 或 0 代表關掉這一項
+  const opt = (v: unknown, d: number | null, max: number) => (v === null || v === 0 ? null : v === undefined ? d : num(v, d ?? 0, 0.01, max) || null);
+  return {
+    new52w: o.new52w !== false,
+    yieldAbove: opt(o.yieldAbove, DEFAULT_FUNDAMENTAL.yieldAbove, 50),
+    peBelow: opt(o.peBelow, DEFAULT_FUNDAMENTAL.peBelow, 500),
+    exDividendDays: Math.round(num(o.exDividendDays, DEFAULT_FUNDAMENTAL.exDividendDays, 0, 60)),
+    corporate: o.corporate !== false,
   };
 }
 
@@ -134,6 +170,8 @@ export interface NotifyState {
   dataKey?: string;
   /** 「規則名稱 → 符合的代號」 */
   rules: Record<string, string[]>;
+  /** 基本面：已經在門檻內的代號（殖利率、本益比）、已經提醒過的除息（「代號:日期」）；舊紀錄沒有 */
+  fund?: { yield: string[]; pe: string[]; exDiv: string[] };
 }
 
 /** 跑一組規則，依股票合併。previous 是上一次的紀錄（沒有就全部算新的） */
@@ -194,7 +232,93 @@ export function buildState(dataDate: string, allData: ScreenerData, cfg: NotifyC
       .filter((r) => r.matched)
       .map((r) => r.ticker.symbol);
   }
-  return { dataDate, dataKey: dataKeyOf(allData), rules };
+  return { dataDate, dataKey: dataKeyOf(allData), rules, fund: fundamentalEvents(data, cfg.fundamental, null, dataDate).state };
+}
+
+// ---------------------------------------------------------------------------
+// 💎 基本面
+// ---------------------------------------------------------------------------
+
+export interface FundamentalEvents {
+  newHigh: ScreenerTicker[];
+  newLow: ScreenerTicker[];
+  /** 殖利率剛升到門檻以上 */
+  yieldUp: ScreenerTicker[];
+  /** 本益比剛降到門檻以下 */
+  peDown: ScreenerTicker[];
+  /** 幾天內要除息（還沒提醒過的） */
+  exDivSoon: { ticker: ScreenerTicker; date: string; amount: number | null }[];
+  /** 最新一根 K 棒是除息日／分割日 */
+  dividends: { ticker: ScreenerTicker; date: string; amount: number }[];
+  splits: { ticker: ScreenerTicker; date: string; ratio: number }[];
+  /** 存回 notify-state.json，明天用來判斷「剛跨過」 */
+  state: NonNullable<NotifyState["fund"]>;
+}
+
+/** YYYY-MM-DD 加幾天（用 UTC 算，不受時區影響） */
+export function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+/** "TWD:2026-11-17|USD:2026-11-16" → {TWD: "2026-11-17", USD: "2026-11-16"} */
+function parseDataKey(key: string | undefined): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of (key ?? "").split("|")) {
+    const [c, d] = part.split(":");
+    if (c && d) out[c] = d;
+  }
+  return out;
+}
+
+/**
+ * 找出今天的基本面大事。dataDate＝這份資料最新的日期（除息「幾天內」從這天算，不看電腦時鐘，結果才固定）。
+ *
+ * 「今天」的判斷：只看這次真的有更新的股票（最新日期比上一次通知時新）。
+ * 例如只有美股更新、台股沒更新時，台股昨天的新高不會再通知一次。
+ */
+export function fundamentalEvents(data: ScreenerData, cfg: FundamentalConfig, previous: NotifyState | null, dataDate: string): FundamentalEvents {
+  const prevDate = parseDataKey(previous?.dataKey);
+  const fresh = (tk: ScreenerTicker) => !prevDate[tk.currency] || tk.lastDate > prevDate[tk.currency];
+  // 「剛發生」的事件：日期在上次通知之後、最新一根（含）之前；沒有上次紀錄就只算最新一根那天
+  const happened = (tk: ScreenerTicker, date: string) => date <= tk.lastDate && (prevDate[tk.currency] ? date > prevDate[tk.currency] : date === tk.lastDate);
+  const out: FundamentalEvents = { newHigh: [], newLow: [], yieldUp: [], peDown: [], exDivSoon: [], dividends: [], splits: [], state: { yield: [], pe: [], exDiv: [] } };
+  const before = previous?.fund;
+  const until = addDays(dataDate, cfg.exDividendDays);
+
+  for (const tk of data.tickers) {
+    const f = tk.fundamentals;
+    if (cfg.new52w && f && fresh(tk)) {
+      if (f.high52w != null && f.high52wPrev != null && f.high52w > f.high52wPrev) out.newHigh.push(tk);
+      if (f.low52w != null && f.low52wPrev != null && f.low52w < f.low52wPrev) out.newLow.push(tk);
+    }
+    // 門檻：今天在門檻內、昨天不在（沒有昨天的紀錄＝第一次，全部列出）
+    if (cfg.yieldAbove !== null && f?.dividendYield != null && f.dividendYield >= cfg.yieldAbove) {
+      out.state.yield.push(tk.symbol);
+      if (!before?.yield.includes(tk.symbol)) out.yieldUp.push(tk);
+    }
+    // 本益比只看個股：Yahoo 偶爾給 ETF 本益比（例如 VWO 4.5 倍），意義不同也不可靠
+    if (cfg.peBelow !== null && f?.quoteType !== "ETF" && f?.pe != null && f.pe > 0 && f.pe <= cfg.peBelow) {
+      out.state.pe.push(tk.symbol);
+      if (!before?.pe.includes(tk.symbol)) out.peDown.push(tk);
+    }
+    // 即將除息：除息日在資料日期之後的 N 天內，同一個除息日只提醒一次
+    const ex = f?.exDividendDate;
+    if (cfg.exDividendDays > 0 && ex && ex > dataDate && ex <= until) {
+      const key = `${tk.symbol}:${ex}`;
+      out.state.exDiv.push(key);
+      if (!before?.exDiv.includes(key)) out.exDivSoon.push({ ticker: tk, date: ex, amount: f.lastDividendValue ?? null });
+    }
+    if (cfg.corporate) {
+      if (tk.lastDividend && happened(tk, tk.lastDividend.date)) out.dividends.push({ ticker: tk, ...tk.lastDividend });
+      if (tk.lastSplit && happened(tk, tk.lastSplit.date)) out.splits.push({ ticker: tk, ...tk.lastSplit });
+    }
+  }
+  out.exDivSoon.sort((a, b) => a.date.localeCompare(b.date) || a.ticker.symbol.localeCompare(b.ticker.symbol));
+  out.yieldUp.sort((a, b) => (b.fundamentals?.dividendYield ?? 0) - (a.fundamentals?.dividendYield ?? 0));
+  out.peDown.sort((a, b) => (a.fundamentals?.pe ?? 0) - (b.fundamentals?.pe ?? 0));
+  return out;
 }
 
 /** 特別注意：關注的股票（和設了價位的股票）今天發生的大事 */
@@ -262,7 +386,7 @@ export interface DiscordMessage {
 /** Discord 的上限：embed 說明 4096 字、一則訊息所有 embed 合計 6000 字、最多 10 個 embed */
 export const LIMITS = { description: 4096, message: 6000, embeds: 10, content: 2000 };
 
-const COLOR = { alert: 0xd9363e, market: 0x6366f1, watch: 0x0ea5e9, danger: 0xf97316, bull: 0x118a5c, news: 0x64748b, earnings: 0xeab308 };
+const COLOR = { fund: 0x8b5cf6, alert: 0xd9363e, market: 0x6366f1, watch: 0x0ea5e9, danger: 0xf97316, bull: 0x118a5c, news: 0x64748b, earnings: 0xeab308 };
 
 export function fmtPct(v: number): string {
   // 用真正的減號「−」：在 Discord 上比「-」清楚
@@ -302,6 +426,22 @@ export function stockLine(tk: ScreenerTicker): string {
 // ---------------------------------------------------------------------------
 // 新聞與財報（Finnhub；scripts/notify.ts 抓好傳進來，抓不到就是 null → 整段略過）
 // ---------------------------------------------------------------------------
+
+/** 💎 基本面卡片的文字；沒有任何事件 → 空陣列（不放卡片） */
+export function fundamentalLines(ev: FundamentalEvents, cfg: NotifyConfig): string[] {
+  const lines: string[] = [];
+  const md = (d: string) => `${d.slice(5, 7)}/${d.slice(8)}（${WEEKDAY[new Date(`${d}T00:00:00Z`).getUTCDay()]}）`;
+  const amt = (v: number, tk: ScreenerTicker) => `每股 ${Number(v.toFixed(4))} ${tk.currency === "TWD" ? "元" : tk.currency}`;
+  const f = cfg.fundamental;
+  if (ev.newHigh.length) lines.push(`🏔️ **創 52 週新高**（${ev.newHigh.length}）：${ev.newHigh.map((tk) => `${link(cfg, tk)} ${price(tk)}`).join("、")}`);
+  if (ev.newLow.length) lines.push(`🕳️ **創 52 週新低**（${ev.newLow.length}）：${ev.newLow.map((tk) => `${link(cfg, tk)} ${price(tk)}`).join("、")}`);
+  if (ev.yieldUp.length) lines.push(`💰 **殖利率升到 ${f.yieldAbove}% 以上**：${ev.yieldUp.map((tk) => `${link(cfg, tk)} ${tk.fundamentals?.dividendYield?.toFixed(2)}%`).join("、")}`);
+  if (ev.peDown.length) lines.push(`🏷️ **本益比降到 ${f.peBelow} 倍以下**：${ev.peDown.map((tk) => `${link(cfg, tk)} ${tk.fundamentals?.pe?.toFixed(1)} 倍`).join("、")}`);
+  for (const e of ev.exDivSoon) lines.push(`📅 **即將除息** ${link(cfg, e.ticker)} ${md(e.date)}${e.amount ? `，上次${amt(e.amount, e.ticker)}` : ""}`);
+  for (const e of ev.dividends) lines.push(`💵 **除息** ${link(cfg, e.ticker)} ${md(e.date)}，${amt(e.amount, e.ticker)}（股價會少掉這個金額，不是虧損）`);
+  for (const e of ev.splits) lines.push(`✂️ **股票分割** ${link(cfg, e.ticker)} ${md(e.date)}，1 股變 ${Number(e.ratio.toFixed(4))} 股（持股模式記得到網站更新股數）`);
+  return lines;
+}
 
 export interface NewsBundle {
   /** 市場新聞（Finnhub /news?category=general） */
@@ -472,6 +612,10 @@ export function buildMessages(
   }
 
   embeds.push(...otherNews);
+
+  // 💎 基本面（創新高新低、殖利率、本益比、除息、分割）：沒有事件就不放
+  const fundLines = fundamentalLines(fundamentalEvents(data, cfg.fundamental, previous, dataDate), cfg);
+  if (fundLines.length > 0) embeds.push({ title: "💎 基本面", color: COLOR.fund, description: fitLines(fundLines, LIMITS.description) });
 
   const signalLines = (hits: SignalHit[]) =>
     hits.map((h) => `${h.isNew ? "🆕 " : ""}**${link(cfg, h.ticker)}** ${fmtPct(h.ticker.changePct)}　${h.rules.join("・")}`);

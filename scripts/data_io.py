@@ -26,7 +26,7 @@ SPARK_DAYS = 30
 # 篩選器每個週期保留最近幾根 K 棒（條件最多看「最近 20 根」，再多留一些緩衝）
 SCREENER_BARS = 30
 # 篩選器需要的欄位（不含開高低量，讓檔案小一點）
-SCREENER_FUNDAMENTALS = ("pe", "forwardPe", "pb", "dividendYield", "high52w", "low52w")
+SCREENER_FUNDAMENTALS = ("pe", "forwardPe", "pb", "dividendYield", "high52w", "low52w", "high52wPrev", "low52wPrev", "exDividendDate", "lastDividendValue", "quoteType")
 SCREENER_FIELDS = (
     "time", "close", "volume", "ma10", "ma20", "ma50", "ma200",
     "rsi", "macd", "signal", "hist", "bbUpper", "bbMiddle", "bbLower",
@@ -205,6 +205,12 @@ def build_screener(watchlist: dict, generated_at: str) -> dict:
         fund = payload.get("fundamentals")
         if isinstance(fund, dict):
             item["fundamentals"] = {k: fund.get(k) for k in SCREENER_FUNDAMENTALS}
+        # 最近一次配息與分割（Discord「剛除息／剛分割」通知用）；只放最後一筆，檔案才不會變大
+        events = payload.get("events") or {}
+        for key, name in (("dividends", "lastDividend"), ("splits", "lastSplit")):
+            lst = events.get(key) or []
+            if lst and isinstance(lst[-1], dict):
+                item[name] = lst[-1]
         items.append(item)
     screener = {"generatedAt": generated_at, "bars": SCREENER_BARS, "tickers": items}
     write_json_atomic(SCREENER_PATH, screener)

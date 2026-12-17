@@ -50,6 +50,11 @@ export interface Fundamentals {
   /** ETF 的資產規模（原幣）；個股沒有 */
   totalAssets?: number | null;
   infoDate: string | null;
+  /** 今天以前的 52 週高低、除息日、上次每股配息（Discord 基本面通知用；舊資料沒有） */
+  high52wPrev?: number | null;
+  low52wPrev?: number | null;
+  exDividendDate?: string | null;
+  lastDividendValue?: number | null;
 }
 
 /** 公司行動（scripts/indicators.py 的 corporate_events）：分割與現金股利；舊資料沒有 */

@@ -1,5 +1,5 @@
 {
-  "_說明": "每日 Discord 通知的設定。每天早上資料更新後送出：🚨 特別注意（有大事才送）、📊 市場摘要、👀 我關注的股票、⚠️ 危險訊號、✅ 偏多訊號（0 檔的不列）。⚠️ 這個檔案是公開的：只放關注清單與條件，不要放持股數量或成本。",
+  "_說明": "每日 Discord 通知的設定。每天早上資料更新後送出：🚨 特別注意（有大事才送）、📊 市場摘要、👀 我關注的股票、💎 基本面（有事才送）、⚠️ 危險訊號、✅ 偏多訊號（0 檔的不列）。⚠️ 這個檔案是公開的：只放關注清單與條件，不要放持股數量或成本。",
   "_欄位": {
     "benchmarks": "市場摘要列出的大盤指標",
     "exclude": "不想在通知裡看到的股票（排行、訊號都略過）",
@@ -7,7 +7,8 @@
     "watch": "我關注的股票：每天列出狀態；單日漲跌超過 bigMovePct %、距 52 週高低點 near52wPct % 以內、出現危險訊號時會「特別注意」",
     "priceAlerts": "價位提醒，例如 { \"symbol\": \"NVDA\", \"below\": 150 }、{ \"symbol\": \"TSLA\", \"above\": 500 }；收盤價穿越時通知（停在價位上方不會天天通知）",
     "danger": "危險訊號規則（掃全部觀察清單）",
-    "rules": "偏多訊號規則（掃全部觀察清單）。條件格式和網站篩選器相同：在篩選器設好條件，按「📋 複製成通知規則」貼過來"
+    "rules": "偏多訊號規則（掃全部觀察清單）。條件格式和網站篩選器相同：在篩選器設好條件，按「📋 複製成通知規則」貼過來",
+    "fundamental": "💎 基本面通知（掃全部觀察清單）：new52w 創 52 週新高／新低；yieldAbove 殖利率「剛升到」幾 % 以上；peBelow 本益比「剛降到」幾倍以下（只看個股）；exDividendDays 幾天內要除息就提醒；corporate 剛除息、剛分割。殖利率、本益比、除息只在第一次符合時通知一次。填 false、null 或 0 可以關掉"
   },
   "siteUrl": "https://stock-dashboard-peach-sigma.vercel.app/",
   "benchmarks": ["VOO", "QQQ", "VT"],
@@ -17,6 +18,7 @@
   "bigMovePct": 5,
   "near52wPct": 1,
   "priceAlerts": [],
+  "fundamental": { "new52w": true, "yieldAbove": 4, "peBelow": 15, "exDividendDays": 7, "corporate": true },
   "danger": [
     { "name": "MACD 死亡交叉", "conditions": [{ "kind": "macdDeath", "tf": "daily", "n": 1 }] },
     { "name": "50／200 日線死亡交叉", "conditions": [{ "kind": "maCrossDown", "tf": "daily", "ma": 50, "ma2": 200, "n": 3 }] },

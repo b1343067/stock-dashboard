@@ -103,10 +103,18 @@ def main() -> None:
     st = price_stats(px)
     assert st["high52w"] == 120.0 and st["low52w"] == 90.0, st
     assert st["dividendYield"] == 1.5 and st["dividendTtm"] == 1.5, st
+    assert st["high52wPrev"] == 120.0 and st["low52wPrev"] == 90.0, "今天沒有創新高：今天以前的高低點一樣"
+    px2 = px.copy()
+    px2.loc[fidx[-1], "High"] = 130.0
+    st2 = price_stats(px2)
+    assert st2["high52w"] == 130.0 and st2["high52wPrev"] == 120.0, "今天創新高：今天的高點 > 今天以前的高點"
     assert price_stats(px.drop(columns=["Dividends"]))["dividendYield"] is None, "沒有配息欄位 → null"
     info = clean_info({"trailingPE": 25.123, "forwardPE": -3, "priceToBook": float("nan"), "marketCap": 1.5e12, "sector": "Technology"})
     assert info["pe"] == 25.12 and info["forwardPe"] is None and info["pb"] is None and info["marketCap"] == 1_500_000_000_000
     assert clean_info(None) == {} and clean_info({"foo": 1}) == {}, "抓不到或沒有欄位 → 空"
+    dv = clean_info({"exDividendDate": 1766102400, "lastDividendValue": 0.5123})
+    assert dv["exDividendDate"] == "2025-12-19" and dv["lastDividendValue"] == 0.5123, dv
+    assert clean_info({"exDividendDate": 0, "lastDividendValue": -1, "sector": "X"})["exDividendDate"] is None
     prev = {"pe": 30.0, "sector": "Tech", "infoDate": "2026-11-01"}
     kept = merge_fundamentals(st, {}, prev, "2026-11-14")
     assert kept["pe"] == 30.0 and kept["infoDate"] == "2026-11-01", "info 抓不到時沿用上次的值與日期"

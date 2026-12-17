@@ -36,6 +36,14 @@ export interface ScreenerFundamentals {
   dividendYield: number | null;
   high52w: number | null;
   low52w: number | null;
+  /** 今天以前的 52 週高低（今天的高點超過它＝今天創新高）；舊資料沒有 */
+  high52wPrev?: number | null;
+  low52wPrev?: number | null;
+  /** Yahoo 的除息日（可能是下一次或最近一次）與上次每股配息；舊資料沒有 */
+  exDividendDate?: string | null;
+  lastDividendValue?: number | null;
+  /** "EQUITY"、"ETF"…（本益比通知只看個股：Yahoo 給 ETF 的本益比不可靠）；舊資料沒有 */
+  quoteType?: string | null;
 }
 
 /**
@@ -71,6 +79,9 @@ export interface ScreenerTicker {
   daily: ScreenerSeries;
   weekly: ScreenerSeries;
   monthly: ScreenerSeries;
+  /** 最近一次配息（除息日、每股原幣）與分割（新股數 ÷ 舊股數）；沒有就不放 */
+  lastDividend?: { date: string; amount: number };
+  lastSplit?: { date: string; ratio: number };
 }
 
 export interface ScreenerData {

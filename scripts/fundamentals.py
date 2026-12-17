@@ -29,6 +29,9 @@ INFO_FIELDS = {
     "sector": "sector",
     "industry": "industry",
     "quoteType": "quoteType",
+    # 除息提醒（Discord 基本面通知）：下一次（或最近一次）除息日、上次每股配息
+    "exDividendDate": "exDividendDate",
+    "lastDividendValue": "lastDividendValue",
 }
 # 不合理的值當作沒有資料（Yahoo 偶爾會給 0、負數或天文數字）
 PE_MAX = 1000
@@ -53,13 +56,17 @@ def price_stats(daily: pd.DataFrame) -> dict:
     """
     d = daily.dropna(subset=["Close"]).sort_index()
     if d.empty:
-        return {"high52w": None, "low52w": None, "dividendYield": None, "dividendTtm": None}
+        return {"high52w": None, "low52w": None, "high52wPrev": None, "low52wPrev": None, "dividendYield": None, "dividendTtm": None}
     last_day = pd.Timestamp(d.index[-1])
     year = d[d.index > last_day - timedelta(days=365)]
     last_close = float(d["Close"].iloc[-1])
+    # 「今天以前」的 52 週高低：今天的高點超過它＝今天創 52 週新高（Discord 基本面通知用）
+    before = year.iloc[:-1]
     out = {
         "high52w": _num(year["High"].max()),
         "low52w": _num(year["Low"].min()),
+        "high52wPrev": _num(before["High"].max()) if len(before) else None,
+        "low52wPrev": _num(before["Low"].min()) if len(before) else None,
         "dividendYield": None,
         "dividendTtm": None,
     }
@@ -77,7 +84,14 @@ def clean_info(info: dict | None) -> dict:
     out: dict = {}
     for src, dst in INFO_FIELDS.items():
         v = info.get(src)
-        if dst in ("sector", "industry", "quoteType"):
+        if dst == "exDividendDate":
+            # Yahoo 給的是 Unix 秒數；換成 YYYY-MM-DD（UTC 日期就是交易所公告的日期）
+            n = _num(v, 0)
+            out[dst] = pd.Timestamp(int(n), unit="s").strftime("%Y-%m-%d") if n and n > 0 else None
+        elif dst == "lastDividendValue":
+            n = _num(v, 4)
+            out[dst] = n if n is not None and n > 0 else None
+        elif dst in ("sector", "industry", "quoteType"):
             out[dst] = v if isinstance(v, str) and v.strip() else None
         elif dst in ("marketCap", "totalAssets"):
             n = _num(v, 0)

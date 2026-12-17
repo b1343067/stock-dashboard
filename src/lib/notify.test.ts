@@ -14,6 +14,10 @@ import {
   dataKeyOf,
   buildNewsEmbeds,
   statLines,
+  fundamentalEvents,
+  fundamentalLines,
+  addDays,
+  DEFAULT_FUNDAMENTAL,
 } from "./notify";
 import type { NewsItem } from "./finnhub";
 import { makeCondition, sanitizeConditions, type ScreenerData, type ScreenerSeries, type ScreenerTicker } from "./screener";
@@ -126,7 +130,7 @@ describe("buildMessages", () => {
   });
 
   it("紀錄：每條規則今天符合的代號", () => {
-    expect(buildState("2026-01-03", data, cfg)).toEqual({ dataDate: "2026-01-03", dataKey: "USD:2026-01-03", rules: { "RSI 急轉直下": ["AAA"], 超賣: ["BBB"] } });
+    expect(buildState("2026-01-03", data, cfg)).toEqual({ dataDate: "2026-01-03", dataKey: "USD:2026-01-03", rules: { "RSI 急轉直下": ["AAA"], 超賣: ["BBB"] }, fund: { yield: [], pe: [], exDiv: [] } });
   });
 });
 
@@ -261,5 +265,88 @@ describe("訊號回測附註（statLines）", () => {
   it("沒有回測資料或沒有對應的規則 → 不附", () => {
     expect(statLines([hit(["MACD 死亡交叉"])], null)).toEqual([]);
     expect(statLines([hit(["沒統計"])], stats)).toEqual([]);
+  });
+});
+
+describe("💎 基本面通知", () => {
+  const fund = (f: Record<string, unknown>) => ({ pe: null, forwardPe: null, pb: null, dividendYield: null, high52w: null, low52w: null, ...f });
+  const fdata: ScreenerData = {
+    generatedAt: "",
+    bars: 3,
+    tickers: [
+      tk("HIGH", [100, 100, 110], [50, 50, 50], { fundamentals: fund({ high52w: 111, high52wPrev: 105 }) }),
+      tk("LOW", [100, 100, 80], [50, 50, 50], { fundamentals: fund({ low52w: 79, low52wPrev: 85 }) }),
+      tk("FLAT", [100, 100, 100], [50, 50, 50], { fundamentals: fund({ high52w: 120, high52wPrev: 120, low52w: 80, low52wPrev: 80 }) }),
+      tk("YLD", [100, 100, 100], [50, 50, 50], { fundamentals: fund({ dividendYield: 4.5 }) }),
+      tk("CHEAP", [100, 100, 100], [50, 50, 50], { fundamentals: fund({ pe: 12.3, quoteType: "EQUITY" }) }),
+      tk("ETFPE", [100, 100, 100], [50, 50, 50], { fundamentals: fund({ pe: 4.5, quoteType: "ETF" }) }), // ETF 的本益比不算
+      tk("EXD", [100, 100, 100], [50, 50, 50], { fundamentals: fund({ exDividendDate: "2026-01-08", lastDividendValue: 0.51 }) }),
+      tk("PAID", [100, 100, 100], [50, 50, 50], { lastDividend: { date: "2026-01-03", amount: 1.2 }, lastSplit: { date: "2025-06-10", ratio: 10 } }),
+      tk("SPLIT", [100, 100, 100], [50, 50, 50], { lastSplit: { date: "2026-01-03", ratio: 4 } }),
+    ],
+  };
+  const fcfg = sanitizeNotifyConfig({});
+
+  it("沒寫設定 → 用預設（全部開啟）；填 null 或 0 可以關掉", () => {
+    expect(fcfg.fundamental).toEqual(DEFAULT_FUNDAMENTAL);
+    const off = sanitizeNotifyConfig({ fundamental: { new52w: false, yieldAbove: null, peBelow: 0, exDividendDays: 0, corporate: false } }).fundamental;
+    expect(off).toEqual({ new52w: false, yieldAbove: null, peBelow: null, exDividendDays: 0, corporate: false });
+    expect(sanitizeNotifyConfig({ fundamental: { yieldAbove: "abc", peBelow: -5 } }).fundamental).toMatchObject({ yieldAbove: 4, peBelow: 15 });
+  });
+
+  it("第一次（沒有上次紀錄）：創新高新低、殖利率、本益比、即將除息、剛除息、剛分割都找得到", () => {
+    const ev = fundamentalEvents(fdata, fcfg.fundamental, null, "2026-01-03");
+    expect(ev.newHigh.map((x) => x.symbol)).toEqual(["HIGH"]);
+    expect(ev.newLow.map((x) => x.symbol)).toEqual(["LOW"]);
+    expect(ev.yieldUp.map((x) => x.symbol)).toEqual(["YLD"]);
+    expect(ev.peDown.map((x) => x.symbol)).toEqual(["CHEAP"]);
+    expect(ev.exDivSoon).toMatchObject([{ date: "2026-01-08", amount: 0.51 }]);
+    expect(ev.dividends.map((x) => x.ticker.symbol)).toEqual(["PAID"]); // 很久以前的分割不算
+    expect(ev.splits.map((x) => x.ticker.symbol)).toEqual(["SPLIT"]);
+    expect(ev.state).toEqual({ yield: ["YLD"], pe: ["CHEAP"], exDiv: ["EXD:2026-01-08"] });
+  });
+
+  it("殖利率、本益比、除息只在「剛跨過／第一次」通知；隔天還在門檻內不會再出現", () => {
+    const first = fundamentalEvents(fdata, fcfg.fundamental, null, "2026-01-03");
+    const prev = { dataDate: "2026-01-03", dataKey: "USD:2026-01-02", rules: {}, fund: first.state };
+    const again = fundamentalEvents(fdata, fcfg.fundamental, prev, "2026-01-03");
+    expect(again.yieldUp).toEqual([]);
+    expect(again.peDown).toEqual([]);
+    expect(again.exDivSoon).toEqual([]);
+    expect(again.state).toEqual(first.state); // 紀錄照樣保留，明天才知道誰是「剛跨過」
+  });
+
+  it("股票沒有更新（最新日期和上次通知一樣）→ 創新高與除息不會重複通知", () => {
+    const prev = { dataDate: "2026-01-03", dataKey: "USD:2026-01-03", rules: {} };
+    const ev = fundamentalEvents(fdata, fcfg.fundamental, prev, "2026-01-03");
+    expect(ev.newHigh).toEqual([]);
+    expect(ev.dividends).toEqual([]);
+    expect(ev.splits).toEqual([]);
+  });
+
+  it("除息日在 N 天以外、或已經過去 → 不提醒", () => {
+    expect(fundamentalEvents(fdata, fcfg.fundamental, null, "2025-12-20").exDivSoon).toEqual([]);
+    expect(fundamentalEvents(fdata, fcfg.fundamental, null, "2026-01-08").exDivSoon).toEqual([]);
+    expect(addDays("2026-12-28", 7)).toBe("2027-01-04");
+  });
+
+  it("卡片文字：有連結、除息說明「不是虧損」、分割提醒更新股數；沒事件就沒有卡片", () => {
+    const lines = fundamentalLines(fundamentalEvents(fdata, fcfg.fundamental, null, "2026-01-03"), fcfg);
+    const text = lines.join("\n");
+    expect(text).toContain("創 52 週新高**（1）：[HIGH]");
+    expect(text).toContain("殖利率升到 4% 以上**：[YLD]");
+    expect(text).toContain("4.50%");
+    expect(text).toContain("12.3 倍");
+    expect(text).toContain("01/08（四）");
+    expect(text).toContain("不是虧損");
+    expect(text).toContain("1 股變 4 股");
+    const msgs = buildMessages(fdata, fcfg, "2026-01-03", null);
+    expect(msgs.flatMap((m) => m.embeds).some((e) => e.title === "💎 基本面")).toBe(true);
+    const quiet = buildMessages(data, cfg, "2026-01-03", null);
+    expect(quiet.flatMap((m) => m.embeds).some((e) => e.title === "💎 基本面")).toBe(false);
+  });
+
+  it("buildState 會記下基本面的門檻狀態", () => {
+    expect(buildState("2026-01-03", fdata, fcfg).fund).toEqual({ yield: ["YLD"], pe: ["CHEAP"], exDiv: ["EXD:2026-01-08"] });
   });
 });
