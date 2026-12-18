@@ -16,6 +16,7 @@ for (const [name, path] of [
   ["再平衡", "/#/allocation/rebalance"],
   ["目標試算", "/#/allocation/goal"],
   ["交易日誌", "/#/allocation/journal"],
+  ["績效報告", "/#/report"],
 ] as const) {
   test(`手機版 ${name}頁 @mobile`, async ({ page }) => {
     const t = trackErrors(page);

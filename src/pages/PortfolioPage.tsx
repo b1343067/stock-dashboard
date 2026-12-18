@@ -33,7 +33,7 @@ import {
 } from "../lib/portfolioStore";
 import type { IndexData } from "../lib/types";
 import { t } from "../lib/i18n";
-import { ALLOCATION_HREF, ANALYSIS_HREF } from "../lib/route";
+import { ALLOCATION_HREF, ANALYSIS_HREF, REPORT_HREF } from "../lib/route";
 import RebalanceAlert from "../components/allocation/RebalanceAlert";
 import BackupCard from "../components/BackupCard";
 import RealizedCard from "../components/portfolio/RealizedCard";
@@ -301,6 +301,10 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
             {/* 資產配置（風險屬性＋Black–Litterman＋目標配置）也放在這裡 */}
             <a className="btn-ghost btn-link-as-button" href={ALLOCATION_HREF}>
               {t("🧭 資產配置 →")}
+            </a>
+            {/* 績效報告：選一段期間看賺賠、和大盤比、alpha、已實現損益 */}
+            <a className="btn-ghost btn-link-as-button" href={REPORT_HREF}>
+              {t("📄 績效報告 →")}
             </a>
             {!isTx && (
               <button type="button" className="btn-primary" onClick={() => setEditing("new")} disabled={editing === "new"}>

@@ -11,12 +11,13 @@
 //   #/analysis    → 組合分析
 //   #/health      → 資料健康（每次資料更新的紀錄，留痕；入口在頁尾）
 //   #/dca/A,B     → 定期定額回測（最多 2 檔比較；入口在市場總覽、看盤頁）
+//   #/report      → 績效報告（期間報酬、alpha、已實現損益；入口在投資組合頁）
 // 好處：重新整理、分享連結、瀏覽器「上一頁」都能停在同一個畫面。
 
 import { useCallback, useEffect, useState } from "react";
 import type { Timeframe } from "./types";
 
-export type Page = "today" | "market" | "lab" | "office" | "chart" | "compare" | "screener" | "portfolio" | "analysis" | "allocation" | "health" | "dca";
+export type Page = "today" | "market" | "lab" | "office" | "chart" | "compare" | "screener" | "portfolio" | "analysis" | "allocation" | "health" | "dca" | "report";
 
 export interface Route {
   page: Page;
@@ -34,6 +35,7 @@ export function parseHash(hash: string): Route {
   if (first === "market") return { page: "market", symbol: null, timeframe: "daily" };
   if (first === "lab") return { page: "lab", symbol: null, timeframe: "daily" };
   if (first === "health") return { page: "health", symbol: null, timeframe: "daily" };
+  if (first === "report") return { page: "report", symbol: null, timeframe: "daily" };
   // 定期定額：symbol 放逗號分隔的代號（和比較頁一樣），沒有就用預設
   if (first === "dca") return { page: "dca", symbol: tf ? decodeURIComponent(tf) : null, timeframe: "daily" };
   if (first === "allocation") return { page: "allocation", symbol: tf === "rebalance" || tf === "goal" || tf === "journal" ? tf : null, timeframe: "daily" };
@@ -75,6 +77,8 @@ export const ALLOCATION_HREF = "#/allocation";
 export const REBALANCE_HREF = "#/allocation/rebalance";
 export const GOAL_HREF = "#/allocation/goal";
 export const JOURNAL_HREF = "#/allocation/journal";
+/** 績效報告（入口在投資組合頁） */
+export const REPORT_HREF = "#/report";
 
 export function useHashRoute() {
   const [route, setRouteState] = useState<Route>(() => parseHash(window.location.hash));

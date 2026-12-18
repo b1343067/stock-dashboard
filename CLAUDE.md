@@ -47,7 +47,7 @@
 
 ### 前端（`src/`）
 - `App.tsx`：外殼（Header 分頁、資料過期／範例資料 banner、Footer），依 `route.page` 以 `React.lazy` 載入 `pages/` 的頁面
-- `lib/route.ts`：hash 路由：空白或 `#/office`（AI 投研辦公室，**預設首頁**，使用者要求）、`#/today`（今日總覽，辦公室的門）、`#/market`（市場總覽）、`#/lab`（ML 實驗室）、`#/代號/週期`（daily|weekly|monthly；`#//daily` = 選第一檔）、`#/screener`、`#/portfolio`、`#/analysis`、`#/allocation`（資產配置；`/rebalance`、`/goal`、`/journal` 分頁放在 route.symbol）、`#/health`（資料健康）、`#/dca/A,B`（定期定額回測，route.symbol 放逗號字串；`dcaHref()`）；`chartHref()` 產生看圖連結（測試在 route.test.ts）
+- `lib/route.ts`：hash 路由：空白或 `#/office`（AI 投研辦公室，**預設首頁**，使用者要求）、`#/today`（今日總覽，辦公室的門）、`#/market`（市場總覽）、`#/lab`（ML 實驗室）、`#/代號/週期`（daily|weekly|monthly；`#//daily` = 選第一檔）、`#/screener`、`#/portfolio`、`#/analysis`、`#/allocation`（資產配置；`/rebalance`、`/goal`、`/journal` 分頁放在 route.symbol）、`#/health`（資料健康）、`#/dca/A,B`（定期定額回測，route.symbol 放逗號字串；`dcaHref()`）、`#/report`（績效報告，`REPORT_HREF`）；`chartHref()` 產生看圖連結（測試在 route.test.ts）
 - `lib/types.ts`：**JSON 格式的 TypeScript 定義，改 Python 輸出時必須同步修改**
 - `lib/data.ts`：讀 JSON（帶快取、驗證）：`loadIndex`、`loadTicker`、`loadScreener`、`loadFxHistory`（沒有檔案回傳 null）
 - `lib/freshness.ts`：`checkFreshness()`，最新資料落後 3 個平日以上就在頁首提醒
@@ -97,6 +97,7 @@
 - 交易日誌（`#/allocation/journal`；投資組合頁交易紀錄區有「📒 交易日誌分析」連結）：`lib/journal.ts`（`analyzeJournal` 先進先出配對＝原本 analyze_journal，警告文字和 Python 逐字相同（畫面用 `localizeMsg` 拆參數翻譯）；`fromTransactions` 網站交易紀錄（股利略過）；`parseJournalCsv` 原本的 CSV 格式；`asOf`＝pandas asof；`journalStats` 勝率、平均獲利／虧損、獲利因子、持有天數、合計（可傳 toUsd：台股用賣出日匯率）、跑贏同期 VOO 比例）。和網站交易紀錄的「移動平均成本」已實現損益不同，畫面有說明
 - 資料健康（`#/health`，頁尾連結，`navActive` 亮「市場」）：`lib/health.ts`（`sanitizeRuns`（只接受 GitHub Actions 網址）、`taipeiDate`、`dailyTimeline` 台灣日期分組、一天有一次成功就算成功、`none`＝沒執行、`healthSummary`（有執行的天裡成功比例、紀錄開始後沒執行的天數、連續成功、常失敗的股票、步驟失敗次數）、`tickerIssues`、`latestLag`、`latestVerdict`）＋`pages/HealthPage.tsx`；`data.ts` 的 `loadRuns`（沒有檔 → 空陣列）／`loadStatus`。狀態顏色不用紅綠（成功＝主色、部分失敗＝琥珀、失敗＝深灰實心），每格都有符號；自動修正的小問題收在 details；英文模式不顯示 Python 寫的中文原因
 - 定期定額回測（`#/dca`，市場總覽入口卡片＋頁尾）：`lib/dca.ts`（`buyIndices` 每月指定日、假日延到下一交易日、延過下個扣款日就跳過；`dcaFee` 金額×費率、最低 minFee；`runDca` 用 long/<代號>.json 還原價、美股買進用當天 `fxAt` 匯率、市值每天換回台幣、`xirr`、`worstPct`／`worstDate` 帳面報酬最低、`maxDrawdownPct`、`lumpSumValue`、`fxApprox`；`commonStart`／`clampStart`／`defaultStart` 10 年前；`sanitizeDca`）＋`pages/DcaPage.tsx`＋`components/dca/DcaChart.tsx`（X 軸用日期（台美交易日不同）、線尾直接標代號、窄螢幕 ≤480px 換小畫布讓字變大）。預設比較 0050.TW 與 VOO
+- **績效報告**（`#/report`，老師要求「這段時間報酬多少、alpha 多少、賺不賺」；入口在投資組合頁「📄 績效報告」，`navActive` 亮「組合」）：`lib/perfReport.ts`（`buildReport`：用交易紀錄＋每天收盤重建每天的帳戶市值（美元，台股依當天 `fx.json` 匯率）→ 賺賠＝期末−期初−買進＋賣出＋股利、時間加權報酬 TWR（每天（市值−當天投入）÷昨天市值−1 連乘）、XIRR、波動、夏普、最大回撤、同樣的錢同樣時間買基準、每檔貢獻、期間每筆賣出的已實現（`realizedBySale` 移動平均成本）；`alphaBeta` 用**週報酬**迴歸（台美時差，和壓力測試同理由），附 alpha 的 t 值，< 8 週不算；起始日自動調到第一筆交易或資料開始（`clampedStart`）；交易紀錄模式用 `priceOnlyCloses`（股利另記，避免重複），持股模式用還原價格並假設股數不變（`approx`）、`portfolio:realized` 另列；沒有自己的資料用 `sampleTransactions` 並標範例；`reportVerdicts` 白話結論、`reportMarkdown`／`reportFileName`（`performance-report-*.md` 在 .gitignore）；`periodRange` 本月／今年／3、6 個月／1、3 年／全部／自訂）＋`pages/ReportPage.tsx`（結論、6 張數字卡、累積報酬圖 `LabLineChart`、詳細表格；列印用 `@media print` 只印報告）。基準 VOO／0050.TW；日線只有約 5 年
 - 組合分析：`lib/analytics.ts`（`convertToUsd`、`alignSeries`、`analyze`、`maxSharpe`、`buyAndHold`、`backtestStats`）、`pages/AnalysisPage.tsx`、`components/analysis/`
 - 趨勢外推：`lib/trend.ts`（線性回歸、`nextTradingDays`、`backtestAccuracy`）。**`NYSE_HOLIDAYS` 寫死到 2027 年，每年要補下一年**
 
@@ -127,6 +128,7 @@
 - 資產配置：`allocation:mode`（guide｜all 顯示方式）、`allocation:kyc`（{answers, texts, updatedAt}）、`allocation:views`（最多 3 個 BL 觀點）、`allocation:settings`（{extra 加入的資產, caps ETF 規模（十億美元）, years 3|5|10, capSource latest|2023, universe auto|default|holdings}）、`allocation:target`（{weights 代號→0～1, source bl|mvo|market|manual, profile, savedAt}）。**個人資料，只在 localStorage，不可寫進 repo 或送到伺服器**
 - 目標試算：`allocation:goal`（GoalSettings：label、target、years、initial／monthly（null＝用持股／再平衡設定）、assumption bl|equilibrium|historical|manual、muPct、sigmaPct、feePerMonth、fxCostPct）；交易日誌：`allocation:journal`（匯入的 CSV 原文）
 - 再平衡：`allocation:rebalance`（RebalanceSettings：mode、contribution＋幣別、cashUsd、absPct／relPct／overrides、emergencyPct、minTradeFeePct、costThresholdPct、minImprovePct、frequency、fees）、`allocation:history`（RebalanceRecord[]，最多 200 筆）
+- 績效報告：`report:settings`（preset、start、end、bench）
 - 定期定額：`dca:settings`（monthly、day、start、feePct、minFee）
 - 價格提醒：`alerts:list`（`[{id,symbol,kind,value,repeat,createdAt,ackDate,disabled}]`）
 

@@ -10,6 +10,7 @@ __pycache__/
 my-portfolio*.json
 stockdash-backup-*.json
 stockdash-advice-*.json
+performance-report-*.md
 portfolio*.json
 # Playwright 測試報告
 test-results/

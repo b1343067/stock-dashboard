@@ -29,6 +29,7 @@ const AnalysisPage = lazy(() => import("./pages/AnalysisPage"));
 const AllocationPage = lazy(() => import("./pages/AllocationPage"));
 const HealthPage = lazy(() => import("./pages/HealthPage"));
 const DcaPage = lazy(() => import("./pages/DcaPage"));
+const ReportPage = lazy(() => import("./pages/ReportPage"));
 // 提醒面板只有打開時才需要
 const AlertsPanel = lazy(() => import("./components/AlertsPanel"));
 import { loadIndex } from "./lib/data";
@@ -142,6 +143,8 @@ export default function App() {
             <HealthPage index={index} />
           ) : route.page === "dca" ? (
             <DcaPage index={index} indexError={indexError} symbolsParam={route.symbol} />
+          ) : route.page === "report" ? (
+            <ReportPage index={index} indexError={indexError} redUp={redUp} />
           ) : route.page === "office" ? (
             <OfficePage redUp={redUp} chartHref={lastChart} />
           ) : route.page === "market" ? (

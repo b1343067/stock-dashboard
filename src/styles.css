@@ -1814,3 +1814,30 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .mini-bar-faded { opacity: 0.35; }
 .oos-bar-val { text-align: right; }
 .mini-row:has(.oos-bars) { align-items: start; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+/* 📄 績效報告（#/report） */
+.report { display: grid; gap: 16px; }
+.report > * { min-width: 0; }
+.report-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 10px; }
+.report-seg { display: flex; flex-wrap: wrap; max-width: 100%; }
+.report-seg button { white-space: nowrap; }
+.report-dates { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 13.5px; }
+.report-warn { color: var(--warn-text); font-size: 13.5px; margin: 8px 0 0; }
+.report-verdicts { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; font-size: 14.5px; }
+.report-verdicts li { padding: 8px 12px; border-radius: 10px; background: var(--surface-2); border-left: 3px solid var(--border-2); }
+.report-verdicts li.report-v-good, .report-verdicts li.report-v-bad { border-left-color: var(--accent); }
+.report-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.report-tile { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); min-width: 0; }
+.report-tile-value { font-size: 18px; font-weight: 800; margin: 2px 0; overflow-wrap: anywhere; }
+.report-h3 { font-size: 14px; font-weight: 800; margin: 14px 0 6px; }
+.report-details summary { cursor: pointer; }
+@media (max-width: 860px) { .report-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .report-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .report-tile-value { font-size: 16px; } }
+
+/* 列印／存成 PDF：只印報告本身（頁首、導覽、按鈕、提醒都不印；免責聲明的頁尾保留） */
+@media print {
+  .page-report .header, .page-report .bottom-nav, .page-report .banner, .page-report .report-actions,
+  .page-report .report-controls { display: none !important; }
+  .page-report .card { box-shadow: none; break-inside: avoid; }
+  .page-report details.report-details > *:not(summary) { display: block; }
+}
