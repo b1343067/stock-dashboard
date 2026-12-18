@@ -822,6 +822,8 @@ export const EN: Record<string, string> = {
   "偏多的理由": "Bullish arguments",
   "偏空的理由": "Bearish arguments",
   "今日重點": "Today's key points",
+  "{0} 點": "{0} points",
+  "點標題看詳細內容；點股票看 K 線。": "Tap a heading for details; tap a ticker for its chart.",
   "像素風辦公室：5 位 AI 分析師在座位上工作": "Pixel-art office: 5 AI analysts working at their desks",
   "回首頁（AI 投研辦公室）": "Home (AI Research Office)",
   "報告 {0}": "Report {0}",

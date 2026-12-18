@@ -12,6 +12,8 @@
 import { missedWeekdays, STALE_THRESHOLD } from "./freshness";
 import type { AiReport, AiRoleKey, AiRoleReport, LocalText, ReportItem, ReportSection } from "./types";
 
+type StockRef = NonNullable<ReportItem["refs"]>[number];
+
 export const ROLE_ORDER: AiRoleKey[] = ["tech", "news", "fundamental", "debate", "lead"];
 
 /** 角色名稱（中文原文，畫面用 t() 翻譯） */
@@ -198,4 +200,13 @@ export function checkDailyReport(raw: unknown, symbols: Set<string>): string[] {
   if (reportStale(report, report.date) && !report.staleNote) out.push("資料已超過 3 個交易日沒更新，staleNote 必須說明（中英文）");
   if (doneCount(report) === 0) out.push("至少要有一位角色完成報告（全部休假就不要發布）");
   return out;
+}
+
+// 一段報告裡提到的股票（去重、照出現順序），折疊起來時標題旁邊顯示成小標籤，
+// 讓使用者不用點開就知道這段在講哪幾檔；超過 max 檔只列前面幾檔，其餘算成「+N」
+export function sectionRefs(items: ReportItem[], max = 6): { refs: StockRef[]; more: number } {
+  const seen = new Map<string, StockRef>();
+  for (const it of items) for (const r of it.refs ?? []) if (!seen.has(r.symbol)) seen.set(r.symbol, r);
+  const all = [...seen.values()];
+  return { refs: all.slice(0, max), more: Math.max(0, all.length - max) };
 }

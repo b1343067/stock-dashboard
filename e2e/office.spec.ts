@@ -25,7 +25,10 @@ test("首頁就是辦公室：範例標示、5 位角色、點名牌打開報告
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("範例報告");
     await expect(dialog).toContainText("AI 報告僅供學習參考，非投資建議");
-    await expect(dialog.locator(".report-items li").first()).toBeVisible();
+    // 每段一開始收起來（簡潔），點標題才展開；主管的今日重點預設打開
+    const fold = dialog.locator(".report-fold").first();
+    if (!(await fold.evaluate((d) => (d as HTMLDetailsElement).open))) await fold.locator(".report-fold-title").click();
+    await expect(fold.locator(".report-items li").first()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
   }
@@ -40,6 +43,7 @@ test("首頁就是辦公室：範例標示、5 位角色、點名牌打開報告
   const points = await page.getByRole("dialog", { name: "主管" }).locator(".report-section", { hasText: "今日重點" }).locator("li").count();
   expect(points).toBeGreaterThanOrEqual(3);
   expect(points).toBeLessThanOrEqual(5);
+  await expect(page.getByRole("dialog").locator(".report-fold", { hasText: "今日重點" }).locator("li").first()).toBeVisible();
   // 股票連結到看盤頁
   await page.getByRole("dialog").locator(".report-ref").first().click();
   await expect(page).toHaveURL(/#\/[A-Z]+\/daily/);

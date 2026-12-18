@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { doneCount, findForbidden, pick, reportStale, validateReport } from "./aiReport";
+import { doneCount, findForbidden, pick, reportStale, sectionRefs, validateReport } from "./aiReport";
 import type { AiReport } from "./types";
 
 const sample = JSON.parse(readFileSync("public/ai/sample-report.json", "utf8")) as AiReport;
@@ -119,5 +119,19 @@ describe("名牌短名稱", () => {
     const { EN } = await import("./i18n-en");
     expect(Object.keys(ROLE_SHORT).sort()).toEqual(Object.keys(ROLE_NAME).sort());
     for (const s of Object.values(ROLE_SHORT)) expect(EN[s], s).toBeTruthy();
+  });
+});
+
+describe("sectionRefs", () => {
+  it("去重、照順序、超過上限算成 +N", () => {
+    const items = [
+      { text: { zh: "a", en: "a" }, refs: [{ symbol: "A", changePct: 1 }, { symbol: "B" }] },
+      { text: { zh: "b", en: "b" } },
+      { text: { zh: "c", en: "c" }, refs: [{ symbol: "A" }, { symbol: "C" }, { symbol: "D" }] },
+    ];
+    expect(sectionRefs(items).refs.map((r) => r.symbol)).toEqual(["A", "B", "C", "D"]);
+    expect(sectionRefs(items).refs[0].changePct).toBe(1);
+    expect(sectionRefs(items, 2)).toEqual({ refs: [{ symbol: "A", changePct: 1 }, { symbol: "B" }], more: 2 });
+    expect(sectionRefs([])).toEqual({ refs: [], more: 0 });
   });
 });
