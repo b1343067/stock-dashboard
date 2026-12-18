@@ -750,6 +750,7 @@ select:focus, .text-input:focus, .num-input:focus { outline: 2px solid var(--acc
 .holdings-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .holdings-table .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .holdings-table td.num small { display: block; }
+.holdings-table .cell-mini { display: none; }
 .holdings-table tr.alert-red { background: color-mix(in srgb, var(--red) 9%, transparent); }
 .holdings-table tr.alert-green { background: color-mix(in srgb, var(--green) 10%, transparent); }
 .cell-stock { white-space: nowrap; }
@@ -1128,8 +1129,9 @@ a.chip { text-decoration: none; }
   .holdings-table, .holdings-table tbody { display: block; }
   .holdings-table tr {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px 12px;
+    /* 10 等分：第一列股票 6 格＋按鈕 4 格；數字列 市值 4／損益 4／比重 2（比重最短） */
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px 8px;
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px 12px;
@@ -1143,10 +1145,16 @@ a.chip { text-decoration: none; }
     color: var(--text-3);
     font-family: var(--font-sans);
   }
-  .holdings-table .cell-stock { grid-column: 1 / 2; }
-  .holdings-table .cell-actions { grid-column: 2 / 3; grid-row: 1; text-align: right !important; }
+  .holdings-table .cell-stock { grid-column: 1 / 7; }
+  .holdings-table .cell-actions { grid-column: 7 / 11; grid-row: 1; text-align: right !important; }
+  .holdings-table td[data-label]:not(.cell-stock):not(.cell-stop):not(.cell-weight) { grid-column: span 4; }
+  .holdings-table td.cell-weight { grid-column: span 2; }
   .holdings-table .cell-stop { grid-column: 1 / -1; min-width: 0; }
-  .holdings-table td.num small { display: inline; }
+  /* 卡片精簡：股數／成本／現價合成一行小字，核心持股沒有停利停損就不佔一列 */
+  .holdings-table .cell-mini { display: block; grid-column: 1 / -1; }
+  .holdings-table .cell-minor, .holdings-table .cell-stop-none { display: none; }
+  .holdings-table td.num small { display: block; }
+  .holdings-table td { min-width: 0; }
 }
 
 @media (max-width: 480px) {
@@ -1853,3 +1861,19 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
   .page-report .card { box-shadow: none; break-inside: avoid; }
   .page-report details.report-details > *:not(summary) { display: block; }
 }
+
+/* 收起來的卡片（components/FoldCard.tsx）：一行標題＋重點數字，點開看全部 */
+.fold-card { padding-top: 0; padding-bottom: 0; }
+.fold-card > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 14px 0; }
+.fold-card > summary::-webkit-details-marker { display: none; }
+.fold-card > summary::after { content: "▾"; margin-left: auto; color: var(--text-3); transition: transform .15s; }
+.fold-card:not([open]) > summary::after { transform: rotate(-90deg); }
+.fold-title { font-size: 15px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+.fold-peek { font-weight: 700; color: var(--text-2); }
+.fold-body { padding-bottom: 14px; }
+@media (prefers-reduced-motion: reduce) { .fold-card > summary::after, .report-fold-head::after { transition: none; } }
+
+/* 投資組合頁：工具連結一排小字、匯出匯入放在持股明細下面 */
+.pf-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 12px; font-size: 14px; font-weight: 600; }
+.pf-links a { text-decoration: none; }
+.pf-file { display: flex; gap: 8px; margin-top: 10px; }

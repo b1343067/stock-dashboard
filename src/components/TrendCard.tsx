@@ -1,6 +1,7 @@
 // 短期趨勢外推（修正 #4：舊作業叫「AI 預測」，其實是線性回歸外推，所以改名）
 // 同時顯示歷史準確度，並和最簡單的「明天價格 = 今天價格」比較，讓使用者知道它到底準不準。
 
+import FoldCard from "./FoldCard";
 import Note from "./Note";
 import { useMemo } from "react";
 import { fmtNum } from "../lib/format";
@@ -28,13 +29,12 @@ export default function TrendCard({ closes, lastDate, currency, market, projecti
   );
   const last = closes[closes.length - 1];
   const future = projection.slice(1); // 第一個點是今天收盤，用來把虛線接起來
+  const endPct = future.length > 0 ? (future[future.length - 1].value / last - 1) * 100 : null;
 
   return (
-    <div className="card">
+    <FoldCard title={t("短期趨勢外推")} peek={endPct === null ? undefined : <span className="num">{t("{0} 天後 {1}%", [future.length, (endPct >= 0 ? "+" : "") + endPct.toFixed(2)])}</span>}>
       <div className="trend-head">
-        <h3 className="section-title">
-          {t("短期趨勢外推")}{" "}<span className="muted">{t("· 最近 {0} 個交易日線性回歸", [TREND_LOOKBACK])}</span>
-        </h3>
+        <span className="muted small">{t("最近 {0} 個交易日線性回歸", [TREND_LOOKBACK])}</span>
         <label className="check">
           <input type="checkbox" checked={showOnChart} onChange={onToggle} /> {" "}{t("在日線圖上顯示虛線")}
         </label>
@@ -129,6 +129,6 @@ export default function TrendCard({ closes, lastDate, currency, market, projecti
           )}
         </div>
       </div>
-    </div>
+    </FoldCard>
   );
 }

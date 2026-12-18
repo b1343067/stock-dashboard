@@ -1,6 +1,7 @@
 // 看盤頁「未來 5 天波動預測」卡片（ML 實驗室 ① 的結果，資料在 public/data/ml.json）
 // 用途：停損要設多寬。預測只描述「波動幅度」，不預測方向。
 
+import FoldCard from "./FoldCard";
 import Note from "./Note";
 import { useEffect, useState } from "react";
 import { loadMlVol } from "../lib/data";
@@ -25,9 +26,8 @@ export default function VolForecastCard({ symbol }: { symbol: string }) {
   const model = data.models.find((m) => m.key === v.model);
   const level = pctileLabel(v.pctile);
   return (
-    <section className="card vol-card" aria-labelledby="vol-card-title">
+    <FoldCard className="vol-card" title={t("未來 {0} 天波動預測", [data.horizon])} peek={<span className="num">±{v.range5.toFixed(2)}%</span>}>
       <div className="vol-head">
-        <h3 id="vol-card-title" className="section-title">{t("未來 {0} 天波動預測", [data.horizon])}</h3>
         <a className="small" href={LAB_HREF}>{t("看方法與驗證 →")}</a>
       </div>
       <div className="vol-body">
@@ -59,6 +59,6 @@ export default function VolForecastCard({ symbol }: { symbol: string }) {
           : t("這檔股票在測試期，模型的預測誤差比基準少 {0}%。", [v.improvement ?? "—"])}{" "}
         {t("只預測波動大小、不預測方向。停損距離比這個範圍還窄，容易被正常波動洗出場。資料日期 {0}。", [v.date])}
       </Note>
-    </section>
+    </FoldCard>
   );
 }

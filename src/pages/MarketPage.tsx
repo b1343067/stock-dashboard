@@ -2,6 +2,7 @@
 // 只用 index.json（每檔最新價、漲跌、最近 30 天收盤），不用另外下載各股資料，所以打開很快。
 // 計算邏輯在 src/lib/market.ts。
 
+import FoldCard from "../components/FoldCard";
 import Note from "../components/Note";
 import { useMemo } from "react";
 import Sparkline from "../components/Sparkline";
@@ -67,25 +68,11 @@ export default function MarketPage({ index, indexError, redUp }: Props) {
         </div>
       </div>
 
-      {/* ML 實驗室入口（導覽列維持 5 格，實驗室從這裡進入） */}
-      <a className="lab-entry card" href={LAB_HREF}>
-        <span className="lab-entry-icon" aria-hidden="true">🧪</span>
-        <span>
-          <b>{t("ML 實驗室")}</b>
-          <span className="muted small"> {t("機器學習能預測股價嗎？波動度預測與漲跌方向實驗（滾動式驗證）")}</span>
-        </span>
-        <span className="lab-entry-go" aria-hidden="true">›</span>
-      </a>
-      {/* 定期定額回測入口 */}
-      <a className="lab-entry card" href={dcaHref()}>
-        <span className="lab-entry-icon" aria-hidden="true">📈</span>
-        <span>
-          <b>{t("定期定額回測")}</b>
-          <span className="muted small"> {t("如果 10 年前開始每個月買 0050 或 VOO，現在會變多少？")}</span>
-        </span>
-        <span className="lab-entry-go" aria-hidden="true">›</span>
-      </a>
-
+      {/* ML 實驗室、定期定額回測入口（導覽列維持 5 格，從這裡進入）；原本是兩張大卡片，改成一排小連結讓畫面短一點 */}
+      <nav className="pf-links" aria-label={t("更多工具")}>
+        <a href={LAB_HREF}>{t("🧪 ML 實驗室 →")}</a>
+        <a href={dcaHref()}>{t("📈 定期定額回測 →")}</a>
+      </nav>
 
       {/* 大盤指標 */}
       <div className="bench-head">
@@ -170,9 +157,9 @@ export default function MarketPage({ index, indexError, redUp }: Props) {
       </section>
 
       {/* 類股熱力圖：每個分類一區，格子顏色越深代表漲跌越大 */}
-      <section className="card">
+      {/* 51 格很長，平常收起來（上面的「各分類平均漲跌」已經看得到各類表現） */}
+      <FoldCard title={<>{t("類股熱力圖")}{" "}<small className="muted">{t(PERIOD_LABEL[period])}</small></>}>
         <div className="heat-head">
-          <h3 className="section-title">{t("類股熱力圖")}{" "}<small className="muted">{t(PERIOD_LABEL[period])}</small></h3>
           <span className="heat-legend small muted" aria-hidden="true">
             {t("跌")}{" "}<i style={{ background: downVar }} /> <i style={{ background: "var(--surface-3)" }} /> <i style={{ background: upVar }} /> {" "}{t("漲")}
           </span>
@@ -202,7 +189,7 @@ export default function MarketPage({ index, indexError, redUp }: Props) {
           ))}
         </div>
         <Note>{t("每格一檔股票（大小相同）；顏色越深代表{0}的程度越接近。點一下看 K 線。", [period === "day" ? t("今日漲跌超過 3%") : t("30 天漲跌超過 15%")])}</Note>
-      </section>
+      </FoldCard>
     </div>
   );
 }

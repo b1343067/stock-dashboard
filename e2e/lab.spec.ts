@@ -120,6 +120,7 @@ test("看盤頁：未來 5 天波動預測卡片（含模型輸給基準時的�
   await expect(card).toContainText("±10.21%");
   await expect(card).toContainText("偏高");
   await expect(card).toContainText("模型的預測誤差比基準少 5.8%");
+  await card.locator("summary").first().click(); // 卡片平常收起來
   await card.getByRole("link", { name: "看方法與驗證 →" }).click();
   await expect(page).toHaveURL(/#\/lab$/);
   await t.expectNoErrors();

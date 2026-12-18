@@ -23,13 +23,13 @@ test("PWA：有 manifest 與圖示；離線時仍能打開網站、看上次的�
   await page.reload();
   await expect(page.locator(".chart-canvas canvas").first()).toBeVisible();
   await page.goto("/#/market"); // 市場總覽也存一份
-  await expect(page.locator(".heat-tile").first()).toBeVisible();
+  await expect(page.locator(".heat-tile").first()).toBeAttached(); // 熱力圖平常收起來
 
   // 斷網後重新整理：網站照常顯示，並提示目前離線
   await context.setOffline(true);
   await page.reload();
   await expect(page.locator(".offline-banner")).toBeVisible();
-  await expect(page.locator(".heat-tile").first()).toBeVisible();
+  await expect(page.locator(".heat-tile").first()).toBeAttached(); // 熱力圖平常收起來
   await page.goto("/#/VOO/daily");
   await expect(page.locator(".chart-canvas canvas").first()).toBeVisible();
   await expect(page.locator(".footer")).toContainText("非投資建議");

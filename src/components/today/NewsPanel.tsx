@@ -7,6 +7,9 @@ import type { NewsItem } from "../../lib/finnhub";
 import { t } from "../../lib/i18n";
 import { chartHref } from "../../lib/route";
 
+// 一開始只列前 5 項（使用者覺得畫面太長），其餘按「顯示全部」
+const PREVIEW = 5;
+
 interface Props {
   items: NewsItem[] | null;
   failed: boolean;
@@ -39,9 +42,9 @@ export default function NewsPanel({ items, failed, loading, movers, nowSec }: Pr
   const list = items ?? [];
   const moverSet = new Set(movers.map((m) => m.symbol));
   const others = list.filter((n) => !n.symbol || !moverSet.has(n.symbol));
-  // 持股＋有新訊號的股票加起來新聞可能幾十則：先顯示 12 則，其餘按「顯示全部」
+  // 持股＋有新訊號的股票加起來新聞可能幾十則：先顯示 5 則（畫面簡潔），其餘按「顯示全部」
   const [all, setAll] = useState(false);
-  const shown = all ? others : others.slice(0, 12);
+  const shown = all ? others : others.slice(0, PREVIEW);
   return (
     <section className="card" aria-labelledby="today-news">
       <h2 id="today-news" className="section-title">{t("重大新聞")}</h2>
@@ -93,7 +96,7 @@ export default function NewsPanel({ items, failed, loading, movers, nowSec }: Pr
       ) : (
         <>
           <ul className="news-list">{shown.map((n) => <NewsLink key={n.id} n={n} now={nowSec} />)}</ul>
-          {others.length > 12 && (
+          {others.length > PREVIEW && (
             <button type="button" className="btn-link small news-more" onClick={() => setAll(!all)}>
               {all ? t("收起") : t("顯示全部 {0} 則", [others.length])}
             </button>

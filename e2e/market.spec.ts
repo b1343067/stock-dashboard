@@ -31,7 +31,8 @@ test("市場總覽：只載入總表，顯示大盤、漲跌家數、排行、�
   await page.reload();
   await expect(page.getByRole("radio", { name: "近 30 天" })).toHaveAttribute("aria-checked", "true");
 
-  // 點熱力圖的格子 → 看盤頁
+  // 點熱力圖的格子 → 看盤頁（熱力圖平常收起來）
+  await page.locator("summary", { hasText: "類股熱力圖" }).click();
   const tile = page.locator(".heat-tile").first();
   const href = await tile.getAttribute("href");
   await tile.click();

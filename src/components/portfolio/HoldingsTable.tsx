@@ -67,13 +67,17 @@ export default function HoldingsTable({ rows, redUp, alertPct, onEdit, onDelete,
                   <span className={`type-tag ${h.type}`}>{h.type === "core" ? t("核心") : t("短線")}</span>
                   <small className="muted stock-name">{r.quote?.name ?? t("無報價")}</small>
                 </td>
-                <td data-label={t("股數")} className="num">
+                {/* 手機卡片用：股數、成本、現價合成一行小字（下面三格在手機隱藏），卡片才不會太長 */}
+                <td className="cell-mini muted small">
+                  {t("{0} 股 · 成本 {1} · 現價 {2}", [fmtNum(h.shares, 4), fmtMoney(h.cost, c, 2), r.quote ? fmtMoney(r.quote.price, c, 2) : "—"])}
+                </td>
+                <td data-label={t("股數")} className="num cell-minor">
                   {fmtNum(h.shares, 4)}
                 </td>
-                <td data-label={t("成本")} className="num">
+                <td data-label={t("成本")} className="num cell-minor">
                   {fmtMoney(h.cost, c, 2)}
                 </td>
-                <td data-label={t("現價")} className="num">
+                <td data-label={t("現價")} className="num cell-minor">
                   {r.quote ? fmtMoney(r.quote.price, c, 2) : "—"}
                 </td>
                 <td data-label={t("市值")} className="num">
@@ -83,10 +87,10 @@ export default function HoldingsTable({ rows, redUp, alertPct, onEdit, onDelete,
                   {fmtSignedMoney(r.pnl, c)}
                   <small> {fmtPct(r.returnPct, 2, true)}</small>
                 </td>
-                <td data-label={t("比重")} className="num">
+                <td data-label={t("比重")} className="num cell-weight">
                   {fmtPct(r.weightPct, 1)}
                 </td>
-                <td data-label={t("停利／停損")} className="cell-stop">
+                <td data-label={t("停利／停損")} className={`cell-stop${h.type === "short" ? "" : " cell-stop-none"}`}>
                   {h.type === "short" ? (
                     <>
                       <span className="stop-line">

@@ -293,43 +293,18 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
       <div className="card">
         <div className="screener-head">
           <h2>{t("投資組合")}</h2>
-          <div className="toolbar">
-            {/* 組合分析放在投資組合裡（導覽列維持 5 格） */}
-            <a className="btn-ghost btn-link-as-button" href={ANALYSIS_HREF}>
-              {t("📊 組合分析 →")}
-            </a>
-            {/* 資產配置（風險屬性＋Black–Litterman＋目標配置）也放在這裡 */}
-            <a className="btn-ghost btn-link-as-button" href={ALLOCATION_HREF}>
-              {t("🧭 資產配置 →")}
-            </a>
-            {/* 績效報告：選一段期間看賺賠、和大盤比、alpha、已實現損益 */}
-            <a className="btn-ghost btn-link-as-button" href={REPORT_HREF}>
-              {t("📄 績效報告 →")}
-            </a>
-            {!isTx && (
-              <button type="button" className="btn-primary" onClick={() => setEditing("new")} disabled={editing === "new"}>
-                {t("＋ 新增持股")}
-              </button>
-            )}
-            <button type="button" className="btn-ghost" onClick={exportFile} disabled={holdings.length === 0 && transactions.length === 0}>
-              {t("匯出")}
+          {!isTx && (
+            <button type="button" className="btn-primary" onClick={() => setEditing("new")} disabled={editing === "new"}>
+              {t("＋ 新增持股")}
             </button>
-            <button type="button" className="btn-ghost" onClick={() => fileRef.current?.click()}>
-              {t("匯入")}
-            </button>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="application/json,.json"
-              hidden
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                if (f) void importFile(f);
-                e.target.value = ""; // 讓同一個檔案可以再選一次
-              }}
-            />
-          </div>
+          )}
         </div>
+        {/* 其他工具用一排小連結（原本 6 個大按鈕在手機上佔 3 行）；組合分析、資產配置、績效報告都放在投資組合裡（導覽列維持 5 格） */}
+        <nav className="pf-links" aria-label={t("投資組合工具")}>
+          <a href={ANALYSIS_HREF}>{t("📊 組合分析 →")}</a>
+          <a href={ALLOCATION_HREF}>{t("🧭 資產配置 →")}</a>
+          <a href={REPORT_HREF}>{t("📄 績效報告 →")}</a>
+        </nav>
 
         <div className="mode-row">
           <div className="segmented" role="radiogroup" aria-label={t("持股來源")}>
@@ -354,11 +329,6 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
               </button>
             ))}
           </div>
-          <span className="muted small">
-            {isTx
-              ? t("持股的股數與平均成本由下方交易紀錄自動計算，並算出已實現損益、股利與 XIRR。")
-              : t("只記目前持股與平均成本；想看已實現損益與年化報酬，可以改用交易紀錄。")}
-          </span>
         </div>
 
         {message && (
@@ -381,6 +351,9 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
           {summary.missingFx && t(" 目前沒有匯率資料，台股未計入總計。")}
         </p>
         <Note>
+          {isTx
+            ? t("持股的股數與平均成本由下方交易紀錄自動計算，並算出已實現損益、股利與 XIRR。")
+            : t("只記目前持股與平均成本；想看已實現損益與年化報酬，可以改用交易紀錄。")}{" "}
           {/* 報酬口徑：一個價格欄位不等於一種報酬，兩種口徑不能直接比較 */}
           {isTx
             ? t("報酬口徑：未實現損益是「價格報酬」（不含股利）；股利另外記在交易紀錄，總損益與 XIRR 有算進去。")
@@ -455,6 +428,25 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
             }
           />
         )}
+        <div className="pf-file">
+          <button type="button" className="btn-ghost btn-sm" onClick={exportFile} disabled={holdings.length === 0 && transactions.length === 0}>
+            {t("匯出")}
+          </button>
+          <button type="button" className="btn-ghost btn-sm" onClick={() => fileRef.current?.click()}>
+            {t("匯入")}
+          </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void importFile(f);
+              e.target.value = ""; // 讓同一個檔案可以再選一次
+            }}
+          />
+        </div>
         <SettingsPanel key={settingsVersion} settings={settings} onChange={setSettings} />
         <Note>{t("🔒 持股與交易紀錄只存在這個瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先「匯出」或用下方的完整備份。")}</Note>
       </div>

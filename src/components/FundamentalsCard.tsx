@@ -1,6 +1,7 @@
 // 看盤頁的「基本面」卡片：52 週區間（含目前位置）、殖利率、本益比、股價淨值比、市值
 // 數字來自資料檔的 fundamentals 欄位（scripts/fundamentals.py）；計算與文字在 src/lib/fundamentals.ts。
 
+import FoldCard from "./FoldCard";
 import Note from "./Note";
 import { fmtBigMoney, pctFrom, peComment, rangePosition } from "../lib/fundamentals";
 import { fmtFixed } from "../lib/format";
@@ -29,14 +30,26 @@ export default function FundamentalsCard({ data, close, currency, sample }: Prop
   const fromLow = pctFrom(close, data.low52w);
   const isEtf = data.quoteType === "ETF";
   const f2 = (v: number | null) => (v === null ? "—" : fmtFixed(v, 2));
+  // 收起來時標題旁顯示的重點：本益比（ETF 不可靠，不列）和殖利率
+  const peek = [
+    !isEtf && data.pe !== null ? t("本益比 {0}", [fmtFixed(data.pe, 1)]) : "",
+    data.dividendYield !== null ? t("殖利率 {0}%", [data.dividendYield.toFixed(2)]) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
-    <div className="card fund-card">
-      <h3 className="section-title">
-        {t("基本面")}
-        {data.sector && !isEtf && <span className="badge fund-sector">{data.sector}</span>}
-        {isEtf && <span className="badge fund-sector">ETF</span>}
-      </h3>
+    <FoldCard
+      className="fund-card"
+      title={
+        <>
+          {t("基本面")}
+          {data.sector && !isEtf && <span className="badge fund-sector">{data.sector}</span>}
+          {isEtf && <span className="badge fund-sector">ETF</span>}
+        </>
+      }
+      peek={peek || undefined}
+    >
 
       {/* 52 週區間：一條橫桿，圓點是現在的位置 */}
       <div className="fund-range" aria-label={t("52 週區間")}>
@@ -89,6 +102,6 @@ export default function FundamentalsCard({ data, close, currency, sample }: Prop
       <Note>
         {t("{0}52 週高低與殖利率每天從價格計算（價格已含除權息調整）；本益比、市值來自 Yahoo Finance{1}。", [sample ? t("範例資料：數字是隨機產生的。") : "", data.infoDate ? t("，資料日期 {0}", [data.infoDate]) : t("，目前抓不到")])}
       </Note>
-    </div>
+    </FoldCard>
   );
 }

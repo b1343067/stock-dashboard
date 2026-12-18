@@ -6,6 +6,9 @@ import { t } from "../../lib/i18n";
 import { chartHref } from "../../lib/route";
 import type { SignalEvent } from "../../lib/today";
 
+// 一開始只列前 5 項（使用者覺得畫面太長），其餘按「顯示全部」
+const PREVIEW = 5;
+
 interface Props {
   bull: SignalEvent[];
   danger: SignalEvent[];
@@ -23,7 +26,7 @@ function Column({ title, tone, events, holdings }: { title: string; tone: "bull"
   const [all, setAll] = useState(false);
   const intraday = events.filter((e) => e.intraday);
   const closed = events.filter((e) => !e.intraday);
-  const shown = all ? closed : closed.slice(0, 12);
+  const shown = all ? closed : closed.slice(0, PREVIEW);
   const item = (e: SignalEvent, i: number) => (
     <li key={`${e.symbol}-${e.label}-${i}`} className={holdings.has(e.symbol) ? "mine" : ""}>
       {holdings.has(e.symbol) && <span className="mine-star" title={t("持股")} aria-label={t("持股")}>★</span>}
@@ -48,7 +51,7 @@ function Column({ title, tone, events, holdings }: { title: string; tone: "bull"
       ) : (
         <ul className="sig-list">{shown.map(item)}</ul>
       )}
-      {closed.length > 12 && (
+      {closed.length > PREVIEW && (
         <button type="button" className="btn-link small" onClick={() => setAll(!all)}>
           {all ? t("收起") : t("顯示全部 {0} 項", [closed.length])}
         </button>

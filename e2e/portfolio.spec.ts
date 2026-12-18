@@ -72,6 +72,7 @@ test("完整備份：下載 → 清除 → 還原，資料全部回來", async (
   await page.reload();
   const card = page.locator(".backup-card");
   await expect(card).toBeVisible();
+  await card.locator("summary").first().click(); // 平常收起來
   const [download] = await Promise.all([page.waitForEvent("download"), card.getByRole("button", { name: "下載完整備份" }).click()]);
   expect(download.suggestedFilename()).toMatch(/^stockdash-backup-\d{4}-\d{2}-\d{2}\.json$/);
   const file = join(workDir, "backup.json");
