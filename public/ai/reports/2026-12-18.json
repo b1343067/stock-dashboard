@@ -1,0 +1,725 @@
+{
+  "version": 1,
+  "sample": false,
+  "date": "2026-12-18",
+  "generatedAt": "2026-12-18T00:26:26Z",
+  "dataDates": {
+    "us": "2026-12-17",
+    "tw": "2026-12-17",
+    "news": "2026-12-17"
+  },
+  "staleNote": null,
+  "roles": {
+    "tech": {
+      "status": "done",
+      "dataDate": "2026-12-17",
+      "summary": {
+        "zh": "NVDA 大漲 11.75% 出現超賣反彈、4 檔突破 200 日線；QQQ、VT 出現死亡交叉",
+        "en": "NVDA jumped 11.75% with an oversold rebound and 4 names crossed above the 200-day line; QQQ and VT printed death crosses"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "關注股票",
+            "en": "Watch list"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "AMZN 漲 3.65%（RSI 53.3）、TSLA 漲 3.43%（RSI 49.4），MACD 都偏空、均線盤整",
+                "en": "AMZN rose 3.65% (RSI 53.3) and TSLA 3.43% (RSI 49.4); both MACD bearish, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 3.65
+                },
+                {
+                  "symbol": "TSLA",
+                  "changePct": 3.43
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLE 漲 2.62%，RSI 37.7 中性、MACD 偏空、均線盤整",
+                "en": "XLE rose 2.62%; RSI 37.7 neutral, MACD bearish, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": 2.62
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST 漲 0.61%（RSI 39.4）、LLY 跌 0.46%（RSI 39.8），MACD 都偏空",
+                "en": "COST rose 0.61% (RSI 39.4) and LLY fell 0.46% (RSI 39.8); both MACD bearish"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.61
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.46
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "危險訊號",
+            "en": "Danger signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "QQQ 漲 4.45%、VT 漲 2.71%，但都出現 50／200 日線死亡交叉",
+                "en": "QQQ rose 4.45% and VT 2.71%, yet both printed a 50/200-day death cross"
+              },
+              "refs": [
+                {
+                  "symbol": "QQQ",
+                  "changePct": 4.45
+                },
+                {
+                  "symbol": "VT",
+                  "changePct": 2.71
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "BND 跌 0.83%，RSI 急轉直下並跌破 200 日線；TLT 跌 1.3%，RSI 急轉直下",
+                "en": "BND fell 0.83% with an RSI plunge and a break below its 200-day line; TLT fell 1.3% with an RSI plunge"
+              },
+              "refs": [
+                {
+                  "symbol": "BND",
+                  "changePct": -0.83
+                },
+                {
+                  "symbol": "TLT",
+                  "changePct": -1.3
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "SGOV 持平，出現 MACD 死亡交叉",
+                "en": "SGOV was flat and printed a MACD death cross"
+              },
+              "refs": [
+                {
+                  "symbol": "SGOV",
+                  "changePct": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "偏多訊號",
+            "en": "Bullish signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "NVDA 大漲 11.75%，出現超賣反彈",
+                "en": "NVDA surged 11.75%, flagging an oversold rebound"
+              },
+              "refs": [
+                {
+                  "symbol": "NVDA",
+                  "changePct": 11.75
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "突破 200 日線：AVGO 漲 7.87%、GE 漲 3.64%、聯發科漲 2.85%、CVX 漲 2.04%",
+                "en": "Crossed above the 200-day line: AVGO +7.87%, GE +3.64%, MediaTek +2.85%, CVX +2.04%"
+              },
+              "refs": [
+                {
+                  "symbol": "AVGO",
+                  "changePct": 7.87
+                },
+                {
+                  "symbol": "GE",
+                  "changePct": 3.64
+                },
+                {
+                  "symbol": "2454.TW",
+                  "changePct": 2.85
+                },
+                {
+                  "symbol": "CVX",
+                  "changePct": 2.04
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "VNQ 漲 1.13%，出現 50／200 日線黃金交叉",
+                "en": "VNQ rose 1.13% and printed a 50/200-day golden cross"
+              },
+              "refs": [
+                {
+                  "symbol": "VNQ",
+                  "changePct": 1.13
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "規則歷史",
+            "en": "Rule history"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "過去 5 年，今天出現的危險與偏多規則之後 20 天的表現都和平常差不多（平常平均 1.65%）",
+                "en": "Over the past 5 years, today's danger and bullish rules were all followed by roughly normal 20-day returns (baseline avg 1.65%)"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "例：50／200 日線死亡交叉 180 次，之後 20 天平均 2.6%、上漲機率 63.74%",
+                "en": "E.g. the 50/200-day death cross: 180 events, avg 20-day return 2.6%, up 63.74% of the time"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "news": {
+      "status": "done",
+      "dataDate": "2026-12-17",
+      "summary": {
+        "zh": "荷莫茲海峽多艘油輪遇襲、油價收漲 4%；美光財報營收成長逾 4 倍",
+        "en": "Multiple tankers hit near Hormuz and oil settled up 4%; Micron's revenue more than quadrupled"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "重大財經新聞",
+            "en": "Major market news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "路透：伊朗一天內攻擊至少 8 艘油輪，另有 2 艘在荷莫茲海峽轉運時觸雷",
+                "en": "Reuters: Iran hit at least eight tankers in a day; two others struck mines during transfers in the Hormuz area"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：中東油輪遇襲引發供給疑慮，油價收漲 4%",
+                "en": "Reuters: oil settled up 4% as Middle East tanker attacks fanned supply concerns"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "CNBC：美光財報優於預期，營收成長超過 4 倍",
+                "en": "CNBC: Micron beat on earnings as revenue more than quadrupled"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "政治新聞：美國司法部可能挑戰 Epstein 新法案；川普撤換聯合國副大使",
+                "en": "Politics: the US Justice Dept may challenge a new Epstein bill; Trump fired the deputy UN envoy"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "關注股票新聞",
+            "en": "Watch-list news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "AMZN：紐約市通過法案，加強監管 Amazon 的配送模式",
+                "en": "AMZN: New York City passed a bill tightening oversight of Amazon's delivery model"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 3.65
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA：Round Rock 發生 Robotaxi 事故；也有文章討論 Robotaxi 何時反映在營收",
+                "en": "TSLA: a robotaxi crash in Round Rock; commentary asks when robotaxi will show up in revenue"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 3.43
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST：Costco 剛公布財報，市場討論後續表現",
+                "en": "COST: Costco just reported earnings, prompting discussion of what comes next"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.61
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY：評論文章討論 Eli Lilly 正在顛覆自己的業務",
+                "en": "LLY: commentary on Eli Lilly trying to disrupt its own business"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.46
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLE：能源類股走高，文章比較能源 ETF 的持股集中度",
+                "en": "XLE: energy stocks moved higher; an article compares energy ETF holdings concentration"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": 2.62
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "7 天內財報",
+            "en": "Earnings in 7 days"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "素材中沒有觀察清單股票在 7 天內公布財報",
+                "en": "No watch-list earnings are scheduled within 7 days in the materials"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "fundamental": {
+      "status": "done",
+      "dataDate": "2026-12-17",
+      "summary": {
+        "zh": "TSLA 本益比 417.81 最高、VWO 4.57 最低；TLT 殖利率 4.86% 居首",
+        "en": "TSLA has the highest P/E at 417.81 and VWO the lowest at 4.57; TLT leads yield at 4.86%"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "本益比",
+            "en": "P/E"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TSLA 417.81、PLTR 128.16、AMD 108.37、聯發科 58.04",
+                "en": "Highest: TSLA 417.81, PLTR 128.16, AMD 108.37, MediaTek 58.04"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 3.43
+                },
+                {
+                  "symbol": "PLTR"
+                },
+                {
+                  "symbol": "AMD",
+                  "changePct": 11.6
+                },
+                {
+                  "symbol": "2454.TW",
+                  "changePct": 2.85
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "最低：VWO 4.57、VXUS 9.13、GS 11.71、JPM 12.62、XLE 12.94",
+                "en": "Lowest: VWO 4.57, VXUS 9.13, GS 11.71, JPM 12.62, XLE 12.94"
+              },
+              "refs": [
+                {
+                  "symbol": "VWO"
+                },
+                {
+                  "symbol": "VXUS"
+                },
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "JPM"
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 2.62
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股：COST 46.52、LLY 43.01、AMZN 20.97",
+                "en": "Watch list: COST 46.52, LLY 43.01, AMZN 20.97"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.61
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.46
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": 3.65
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "殖利率",
+            "en": "Dividend yield"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TLT 4.86%、富邦台50 4.44%、BND 4.19%、SGOV 3.64%、CVX 3.62%",
+                "en": "Highest: TLT 4.86%, Fubon TW50 4.44%, BND 4.19%, SGOV 3.64%, CVX 3.62%"
+              },
+              "refs": [
+                {
+                  "symbol": "TLT",
+                  "changePct": -1.3
+                },
+                {
+                  "symbol": "006208.TW"
+                },
+                {
+                  "symbol": "BND",
+                  "changePct": -0.83
+                },
+                {
+                  "symbol": "SGOV",
+                  "changePct": 0
+                },
+                {
+                  "symbol": "CVX",
+                  "changePct": 2.04
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股 COST 殖利率 3.5%、XLE 2.59%",
+                "en": "Watch list: COST yields 3.5%, XLE 2.59%"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.61
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 2.62
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "52 週高低點",
+            "en": "52-week range"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "SGOV 距 52 週高點僅 -0.01%；BND 距高點 -2.63%、距低點 +2.37%，區間很窄",
+                "en": "SGOV is just -0.01% from its 52-week high; BND is -2.63% from its high and +2.37% from its low, a narrow range"
+              },
+              "refs": [
+                {
+                  "symbol": "SGOV",
+                  "changePct": 0
+                },
+                {
+                  "symbol": "BND",
+                  "changePct": -0.83
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "聯發科距高點 -34.12%、GS -28.65%、TSLA -24.62%、AMD -22.98%",
+                "en": "MediaTek is -34.12% from its high, GS -28.65%, TSLA -24.62%, AMD -22.98%"
+              },
+              "refs": [
+                {
+                  "symbol": "2454.TW",
+                  "changePct": 2.85
+                },
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "TSLA",
+                  "changePct": 3.43
+                },
+                {
+                  "symbol": "AMD",
+                  "changePct": 11.6
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "debate": {
+      "status": "done",
+      "dataDate": "2026-12-17",
+      "summary": {
+        "zh": "上漲家數 86%、半導體強彈；但美台仍處恐慌狀態，QQQ 與 VT 出現死亡交叉",
+        "en": "86% of names rose and chips rebounded hard, but US and Taiwan remain in panic regimes and QQQ and VT printed death crosses"
+      },
+      "bull": [
+        {
+          "text": {
+            "zh": "漲跌家數 43 比 6，上漲比例 86%；VOO 漲 3.3%、QQQ 漲 4.45%",
+            "en": "Breadth was 43 up vs 6 down (86%); VOO rose 3.3% and QQQ 4.45%"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 3.3
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 4.45
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "半導體領漲：NVDA 漲 11.75%、AMD 漲 11.6%、INTC 漲 9.21%，AVGO 突破 200 日線",
+            "en": "Chips led: NVDA +11.75%, AMD +11.6%, INTC +9.21%, and AVGO crossed above its 200-day line"
+          },
+          "refs": [
+            {
+              "symbol": "NVDA",
+              "changePct": 11.75
+            },
+            {
+              "symbol": "AMD",
+              "changePct": 11.6
+            },
+            {
+              "symbol": "INTC",
+              "changePct": 9.21
+            },
+            {
+              "symbol": "AVGO",
+              "changePct": 7.87
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "4 檔突破 200 日線、VNQ 黃金交叉；QQQ 近 30 天仍漲 3.14%",
+            "en": "4 names crossed above the 200-day line and VNQ printed a golden cross; QQQ is still up 3.14% over 30 days"
+          },
+          "refs": [
+            {
+              "symbol": "VNQ",
+              "changePct": 1.13
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 4.45
+            }
+          ]
+        }
+      ],
+      "bear": [
+        {
+          "text": {
+            "zh": "美股仍在「高波動（恐慌）」第 6 天，VOO 20 日波動 29.6%；台股恐慌已 28 天",
+            "en": "US remains in a high-volatility (panic) regime for 6 days with VOO 20-day vol at 29.6%; Taiwan's panic regime is 28 days old"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 3.3
+            },
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "QQQ、VT 出現 50／200 日線死亡交叉；VOO 近 30 天仍跌 1.93%",
+            "en": "QQQ and VT printed 50/200-day death crosses; VOO is still down 1.93% over 30 days"
+          },
+          "refs": [
+            {
+              "symbol": "QQQ",
+              "changePct": 4.45
+            },
+            {
+              "symbol": "VT",
+              "changePct": 2.71
+            },
+            {
+              "symbol": "VOO",
+              "changePct": 3.3
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "中東油輪遇襲、油價收漲 4%；債券 TLT 跌 1.3%、BND 跌破 200 日線",
+            "en": "Tanker attacks in the Middle East lifted oil 4%; TLT fell 1.3% and BND broke below its 200-day line"
+          },
+          "refs": [
+            {
+              "symbol": "TLT",
+              "changePct": -1.3
+            },
+            {
+              "symbol": "BND",
+              "changePct": -0.83
+            }
+          ]
+        }
+      ],
+      "sections": []
+    },
+    "lead": {
+      "status": "done",
+      "dataDate": "2026-12-17",
+      "summary": {
+        "zh": "美股大漲、上漲家數 86%，半導體領漲；但美台仍處恐慌狀態，油價急漲",
+        "en": "US stocks rallied with 86% of names up and chips leading, but both markets remain in panic regimes as oil spiked"
+      },
+      "points": [
+        {
+          "text": {
+            "zh": "美股大漲：VOO 漲 3.3%、QQQ 漲 4.45%，漲跌家數 43 比 6；但美台仍在「高波動（恐慌）」狀態",
+            "en": "US rallied: VOO +3.3%, QQQ +4.45%, breadth 43 up vs 6 down; but US and Taiwan remain in a high-volatility (panic) regime"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 3.3
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 4.45
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "半導體強彈：NVDA 漲 11.75%（超賣反彈）、AMD 漲 11.6%、INTC 漲 9.21%；新聞有美光營收成長逾 4 倍",
+            "en": "Chips rebounded hard: NVDA +11.75% (oversold rebound), AMD +11.6%, INTC +9.21%; news: Micron's revenue more than quadrupled"
+          },
+          "refs": [
+            {
+              "symbol": "NVDA",
+              "changePct": 11.75
+            },
+            {
+              "symbol": "AMD",
+              "changePct": 11.6
+            },
+            {
+              "symbol": "INTC",
+              "changePct": 9.21
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "訊號分歧：QQQ、VT 出現死亡交叉，AVGO 等 4 檔突破 200 日線；過去這些規則之後 20 天多和平常差不多",
+            "en": "Mixed signals: QQQ and VT printed death crosses while AVGO and 3 others crossed above the 200-day line; historically these rules were followed by roughly normal 20-day returns"
+          },
+          "refs": [
+            {
+              "symbol": "QQQ",
+              "changePct": 4.45
+            },
+            {
+              "symbol": "VT",
+              "changePct": 2.71
+            },
+            {
+              "symbol": "AVGO",
+              "changePct": 7.87
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "中東油輪遇襲、油價收漲 4%，XLE 漲 2.62%；債券走弱，TLT 跌 1.3%、BND 跌破 200 日線",
+            "en": "Tanker attacks lifted oil 4% and XLE rose 2.62%; bonds weakened with TLT -1.3% and BND below its 200-day line"
+          },
+          "refs": [
+            {
+              "symbol": "XLE",
+              "changePct": 2.62
+            },
+            {
+              "symbol": "TLT",
+              "changePct": -1.3
+            },
+            {
+              "symbol": "BND",
+              "changePct": -0.83
+            }
+          ]
+        }
+      ],
+      "sections": []
+    }
+  }
+}
