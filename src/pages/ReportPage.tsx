@@ -301,8 +301,8 @@ export default function ReportPage({ index, indexError, redUp }: Props) {
                   <tr><td>{t("資金加權年化報酬（XIRR）")}</td><td className="num">{report.mwr === null ? "—" : fmtPct(report.mwr * 100, 2, true)}</td><td className="num">—</td></tr>
                   <tr><td>{t("年化波動")}</td><td className="num">{report.vol === null ? "—" : fmtPct(report.vol * 100, 1)}</td><td className="num">{report.bench.vol === null ? "—" : fmtPct(report.bench.vol * 100, 1)}</td></tr>
                   <tr><td>{t("最大回撤")}</td><td className="num">{fmtPct(report.maxDrawdown * 100, 1)}</td><td className="num">{fmtPct(report.bench.maxDrawdown * 100, 1)}</td></tr>
-                  <tr><td>{t("夏普值")}</td><td className="num">{report.sharpe === null ? "—" : report.sharpe.toFixed(2)}</td><td className="num">—</td></tr>
-                  <tr><td>{t("同樣的錢買基準的賺賠")}</td><td className="num">{fmtSignedMoney(report.profitUsd, "USD")}</td><td className="num">{fmtSignedMoney(report.benchSameMoney.profitUsd, "USD")}</td></tr>
+                  <tr><td>{t("夏普值")}</td><td className="num">{report.sharpe === null ? "—" : report.sharpe.toFixed(2)}</td><td className="num">{report.bench.sharpe === null ? "—" : report.bench.sharpe.toFixed(2)}</td></tr>
+                  <tr><td>{t("賺賠（右邊＝同樣的錢改買 {0}）", [report.bench.symbol])}</td><td className="num">{fmtSignedMoney(report.profitUsd, "USD")}</td><td className="num">{fmtSignedMoney(report.benchSameMoney.profitUsd, "USD")}</td></tr>
                 </tbody>
               </table>
             </div>

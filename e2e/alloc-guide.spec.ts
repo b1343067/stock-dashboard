@@ -37,6 +37,11 @@ test("導覽模式：問卷沒填完不能往下；填完一步一步看到最�
   // ③ 建議配置：權重比較
   await expect(title(page)).toContainText("建議配置");
   await expect(page.locator(".wbars-table tbody tr")).toHaveCount(10);
+  // 未來一年預期：沒有自己的持股 → BL 建議＋市值權重兩列，直接看得到（不用點開）
+  const outlook = page.locator(".alloc-outlook");
+  await expect(outlook.getByRole("heading", { name: "🔮 未來一年預期" })).toBeVisible();
+  await expect(outlook.locator("tbody tr")).toHaveCount(2);
+  await expect(outlook).toContainText("（參考）");
   await next(page).click();
 
   // ④ 對照：沒有自己的持股 → 提示可以先跳過

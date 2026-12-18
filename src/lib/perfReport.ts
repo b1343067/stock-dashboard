@@ -91,7 +91,7 @@ export interface PerfReport {
   vol: number | null;
   sharpe: number | null;
   maxDrawdown: number;
-  bench: { symbol: string; ret: number; annual: number | null; vol: number | null; maxDrawdown: number };
+  bench: { symbol: string; ret: number; annual: number | null; vol: number | null; sharpe: number | null; maxDrawdown: number };
   /** 同樣的錢、同樣的時間點買賣基準，期末會有多少（美元）與賺賠 */
   benchSameMoney: { endValueUsd: number; profitUsd: number };
   alpha: AlphaStats | null;
@@ -347,6 +347,8 @@ export function buildReport(inp: ReportInput): PerfReport | null {
   const meanD = daily.length ? daily.reduce((a, b) => a + b, 0) / daily.length : 0;
   const bdaily = bnavs.map((v, i) => (i === 0 ? v - 1 : v / bnavs[i - 1] - 1));
   const bvol = stdev(bdaily);
+  const bmean = bdaily.length ? bdaily.reduce((a, b) => a + b, 0) / bdaily.length : 0;
+  const bAnnVol = bvol === null ? null : bvol * Math.sqrt(252);
 
   // 每檔貢獻：期末市值 − 期初市值 − 淨投入
   const contributions: SymbolContribution[] = used
@@ -390,7 +392,7 @@ export function buildReport(inp: ReportInput): PerfReport | null {
     vol: annVol,
     sharpe: annVol && annVol > 0 ? (meanD * 252 - inp.rf) / annVol : null,
     maxDrawdown: mdd(navs),
-    bench: { symbol: inp.bench.symbol, ret: benchRet, annual: annualize(benchRet, days), vol: bvol === null ? null : bvol * Math.sqrt(252), maxDrawdown: mdd(bnavs) },
+    bench: { symbol: inp.bench.symbol, ret: benchRet, annual: annualize(benchRet, days), vol: bAnnVol, sharpe: bAnnVol && bAnnVol > 0 ? (bmean * 252 - inp.rf) / bAnnVol : null, maxDrawdown: mdd(bnavs) },
     benchSameMoney: { endValueUsd: benchEnd, profitUsd: benchEnd - startValue - buys + sells + divs },
     alpha: alphaBeta(wk.map((w) => w.p - 1), wk.map((w) => w.b - 1), inp.rf),
     contributions,
@@ -531,8 +533,8 @@ export function reportMarkdown(r: PerfReport, meta: { generated: string; sample:
   row(t("年化報酬"), r.twrAnnual === null ? "—" : pct(r.twrAnnual), r.bench.annual === null ? "—" : pct(r.bench.annual));
   row(t("年化波動"), r.vol === null ? "—" : pct(r.vol, 1), r.bench.vol === null ? "—" : pct(r.bench.vol, 1));
   row(t("最大回撤"), pct(r.maxDrawdown, 1), pct(r.bench.maxDrawdown, 1));
+  row(t("夏普值"), r.sharpe === null ? "—" : r.sharpe.toFixed(2), r.bench.sharpe === null ? "—" : r.bench.sharpe.toFixed(2));
   L.push("", `- ${t("資金加權年化報酬（XIRR）")}：${r.mwr === null ? "—" : pct(r.mwr)}`);
-  L.push(`- ${t("夏普值")}：${r.sharpe === null ? "—" : r.sharpe.toFixed(2)}`);
   if (r.alpha) L.push(`- β：${r.alpha.beta.toFixed(2)}、alpha：${pct(r.alpha.alpha)}／${t("年")}（t = ${r.alpha.tStat.toFixed(2)}，${t("{0} 週", [r.alpha.weeks])}）`);
   L.push("", `## ${t("錢的變化")}`, "", `| ${t("項目")} | USD |`, "|---|---|");
   row(t("期初市值"), usd(r.startValueUsd).replace("+", ""));

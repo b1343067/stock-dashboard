@@ -12,6 +12,7 @@ import AllocFrontier from "../components/allocation/AllocFrontier";
 import RiskForm from "../components/allocation/RiskForm";
 import TargetEditor from "../components/allocation/TargetEditor";
 import ViewsEditor from "../components/allocation/ViewsEditor";
+import OutlookCard from "../components/allocation/OutlookCard";
 import WeightsBars from "../components/allocation/WeightsBars";
 import OosCard from "../components/allocation/OosCard";
 import WalkForwardCard from "../components/allocation/WalkForwardCard";
@@ -386,6 +387,15 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
       <Note label={t("ⓘ 計算參數")}>
         {t("估計期 {0} ～ {1}（{2} 個交易日）・無風險利率 {3}・λ = {4}（{5}）・δ = 2.5・τ = 0.05", [result.from, result.to, result.nDays, pct(rf, 2), risk.lambda, t(risk.profile)])}
       </Note>
+      {/* 未來一年預期：預期報酬、夏普值、範圍、賠錢機率（使用者要求放在看得到的地方，不收進詳細數字） */}
+      <OutlookCard
+        rf={rf}
+        rows={[
+          ...(mineSummary ? [{ label: t("我的組合（現在）"), ret: mineSummary.ret, vol: mineSummary.vol }] : []),
+          { label: t("Black–Litterman 建議"), ret: result.summary.bl.ret, vol: result.summary.bl.vol },
+          { label: t("市值權重"), ret: result.summary.market.ret, vol: result.summary.market.vol, ref: true },
+        ]}
+      />
       <h3 className="alloc-sub">{t("權重比較")}</h3>
       <WeightsBars
         tickers={result.tickers}
