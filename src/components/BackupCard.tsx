@@ -47,7 +47,7 @@ export default function BackupCard() {
 
   return (
     // 不常用，平常收成一行（點開才看到按鈕）；有成功／錯誤訊息時自動打開，訊息才看得到
-    <FoldCard className="backup-card" title={t("💾 完整備份與還原")} defaultOpen={msg !== null}>
+    <FoldCard className="backup-card" title={t("完整備份與還原")} defaultOpen={msg !== null}>
       <p className="muted small">{t("你的資料只存在這個瀏覽器，換電腦前先下載備份。")}</p>
       <Note>{t("持股、交易紀錄、風險問卷、目標配置、再平衡紀錄、價格提醒、畫線、篩選條件與介面設定都只存在這個瀏覽器。換電腦或清除瀏覽資料前，先下載一份備份；在新的瀏覽器按「還原」選這個檔案就能全部搬過去。檔案只在你的電腦上，不會上傳。")}</Note>
       <div className="toolbar">

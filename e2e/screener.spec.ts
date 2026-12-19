@@ -67,7 +67,7 @@ test("篩選器：均線交叉、成交量條件；複製成通知規則", async
   await expect(page.locator(".cond-summary")).toContainText("成交量達前 20 根平均的 2 倍以上");
 
   // 複製成通知規則：剪貼簿內容是可以貼進 config/notify.json 的 JSON
-  await page.getByRole("button", { name: "📋 複製成通知規則" }).click();
+  await page.getByRole("button", { name: "複製成通知規則" }).click();
   await expect(page.locator(".rule-copy")).toContainText("已複製");
   const json = JSON.parse(await page.evaluate(() => navigator.clipboard.readText())) as { conditions: { kind: string; ma2?: number; id?: string }[] };
   expect(json.conditions.map((c) => c.kind)).toEqual(["maCrossUp", "volSpike"]);
@@ -100,7 +100,7 @@ test("篩選器：訊號回測卡片展開才載入、顯示規則與結論", as
   await page.goto("/#/screener");
   await expect(page.locator(".results")).toBeVisible();
   expect(requested).toBe(0); // 收起來時不下載
-  await page.getByText("📊 這些訊號過去準不準？").click();
+  await page.getByText("這些訊號過去準不準？").click();
   await expect(page.locator(".sst-row")).toHaveCount(3); // 基準＋2 條規則
   await expect(page.locator(".sst")).toContainText("之後反而比平常好（容易嚇出場）");
   await expect(page.locator(".sst")).toContainText("週線轉強");
@@ -111,6 +111,6 @@ test("篩選器：訊號回測卡片展開才載入、顯示規則與結論", as
 test("篩選器：訊號回測沒有檔案 → 顯示提示，不會壞", async ({ page }) => {
   await page.route(/signal-stats\.json/, (r) => r.fulfill({ status: 404, body: "" }));
   await page.goto("/#/screener");
-  await page.getByText("📊 這些訊號過去準不準？").click();
+  await page.getByText("這些訊號過去準不準？").click();
   await expect(page.locator(".sst")).toContainText("目前沒有回測結果");
 });

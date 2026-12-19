@@ -518,7 +518,7 @@ function PolicyCard({ s }: { s: RebalanceSettings }) {
   ];
   return (
     <section className="card" aria-labelledby="reb-policy">
-      <h2 id="reb-policy" className="section-title">{t("📄 我的再平衡政策")}</h2>
+      <h2 id="reb-policy" className="section-title">{t("我的再平衡政策")}</h2>
       <dl className="reb-policy">
         {rows.map(([k, v]) => (
           <div key={k}>

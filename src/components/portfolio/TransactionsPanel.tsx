@@ -56,7 +56,7 @@ export default function TransactionsPanel(props: Props) {
         <div className="toolbar">
           {/* 先進先出配對的勝率、持有天數、和 VOO 比較（資產配置頁的交易日誌分頁） */}
           <a className="btn-ghost btn-link-as-button" href={JOURNAL_HREF}>
-            {t("📒 交易日誌分析 →")}
+            {t("交易日誌分析 →")}
           </a>
           <button type="button" className="btn-primary" onClick={() => setAdding(true)} disabled={adding}>
             {t("＋ 新增交易")}

@@ -301,9 +301,9 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
         </div>
         {/* 其他工具用一排小連結（原本 6 個大按鈕在手機上佔 3 行）；組合分析、資產配置、績效報告都放在投資組合裡（導覽列維持 5 格） */}
         <nav className="pf-links" aria-label={t("投資組合工具")}>
-          <a href={ANALYSIS_HREF}>{t("📊 組合分析 →")}</a>
-          <a href={ALLOCATION_HREF}>{t("🧭 資產配置 →")}</a>
-          <a href={REPORT_HREF}>{t("📄 績效報告 →")}</a>
+          <a href={ANALYSIS_HREF}>{t("組合分析 →")}</a>
+          <a href={ALLOCATION_HREF}>{t("資產配置 →")}</a>
+          <a href={REPORT_HREF}>{t("績效報告 →")}</a>
         </nav>
 
         <div className="mode-row">
@@ -448,7 +448,7 @@ export default function PortfolioPage({ index, indexError, redUp }: Props) {
           />
         </div>
         <SettingsPanel key={settingsVersion} settings={settings} onChange={setSettings} />
-        <Note>{t("🔒 持股與交易紀錄只存在這個瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先「匯出」或用下方的完整備份。")}</Note>
+        <Note>{t("持股與交易紀錄只存在這個瀏覽器，不會上傳。換電腦或清除瀏覽資料前，請先「匯出」或用下方的完整備份。")}</Note>
       </div>
 
       {isTx && (

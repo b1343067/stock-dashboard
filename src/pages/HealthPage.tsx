@@ -118,7 +118,7 @@ export default function HealthPage({ index }: Props) {
       <div className="market-head">
         <div>
           <a className="back-link" href={MARKET_HREF}>{t("← 市場總覽")}</a>
-          <h2>{t("🩺 資料健康")}</h2>
+          <h2>{t("資料健康")}</h2>
           <p className="muted small">{t("每天自動更新資料的紀錄：什麼時候更新、成功幾檔、哪裡出問題。")}</p>
         </div>
       </div>

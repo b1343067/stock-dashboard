@@ -1,4 +1,4 @@
-// 📄 績效報告（#/report）：只檢查結構與邏輯，不檢查每天會變的數字
+// 績效報告（#/report）：只檢查結構與邏輯，不檢查每天會變的數字
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { expectNoHorizontalScroll, trackErrors } from "./helpers";
@@ -8,7 +8,7 @@ test("沒有自己的資料 → 範例報告：結論、數字卡片、圖、詳
   await page.goto("/#/portfolio");
   await page.getByRole("link", { name: /績效報告/ }).click();
   await expect(page).toHaveURL(/#\/report/);
-  await expect(page.getByRole("heading", { name: "📄 績效報告" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "績效報告" })).toBeVisible();
   await expect(page.getByText(/下面是範例資料/)).toBeVisible();
 
   await page.getByRole("button", { name: "全部", exact: true }).click();
@@ -46,7 +46,7 @@ test("自己的交易紀錄：不顯示範例提示；換期間與基準；自�
     );
   });
   await page.goto("/#/report");
-  await expect(page.getByRole("heading", { name: "📄 績效報告" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "績效報告" })).toBeVisible();
   await page.getByRole("button", { name: "近 3 年", exact: true }).click();
   await expect(page.locator(".report-verdicts li").first()).toBeVisible();
   await expect(page.getByText(/下面是範例資料/)).toHaveCount(0);

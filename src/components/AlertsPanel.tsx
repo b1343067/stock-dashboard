@@ -208,7 +208,7 @@ export default function AlertsPanel({ tickers, quotes, prefill, onClose }: Props
           </ul>
         )}
         <Note>
-          {t("🔔 每次打開網站時，用最新的收盤資料檢查（資料每天台灣時間早上 6 點更新）。這是靜態網站，沒打開時無法推播通知。提醒只存在這個瀏覽器。")}
+          {t("每次打開網站時，用最新的收盤資料檢查（資料每天台灣時間早上 6 點更新）。這是靜態網站，沒打開時無法推播通知。提醒只存在這個瀏覽器。")}
         </Note>
       </div>
     </div>

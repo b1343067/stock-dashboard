@@ -100,7 +100,7 @@ export default function JournalView({ index, redUp }: { index: IndexData | null;
   return (
     <div className="alloc">
       <section className="card" aria-labelledby="jr-src">
-        <h2 id="jr-src" className="section-title">{t("📒 交易日誌分析")}</h2>
+        <h2 id="jr-src" className="section-title">{t("交易日誌分析")}</h2>
         <div className="segmented" role="radiogroup" aria-label={t("資料來源")}>
           <button type="button" role="radio" aria-checked={source === "site"} className={source === "site" ? "active" : ""} onClick={() => setSource("site")}>
             {t("網站的交易紀錄（{0} 筆）", [tx.length])}

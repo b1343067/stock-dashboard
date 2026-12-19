@@ -42,7 +42,7 @@ export default function BacktestCard(p: Props) {
   const best = results ? bestValue(results) : null;
   return (
     <details className="card alloc-details reb-bt" onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary className="section-title">{t("📈 回測：哪一種再平衡政策最划算？")}</summary>
+      <summary className="section-title">{t("回測：哪一種再平衡政策最划算？")}</summary>
       {!results ? (
         <p className="muted">{p.dates.length > 60 ? t("計算中…") : t("價格資料不足，無法回測。")}</p>
       ) : (

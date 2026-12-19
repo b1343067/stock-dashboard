@@ -70,8 +70,8 @@ export default function MarketPage({ index, indexError, redUp }: Props) {
 
       {/* ML 實驗室、定期定額回測入口（導覽列維持 5 格，從這裡進入）；原本是兩張大卡片，改成一排小連結讓畫面短一點 */}
       <nav className="pf-links" aria-label={t("更多工具")}>
-        <a href={LAB_HREF}>{t("🧪 ML 實驗室 →")}</a>
-        <a href={dcaHref()}>{t("📈 定期定額回測 →")}</a>
+        <a href={LAB_HREF}>{t("ML 實驗室 →")}</a>
+        <a href={dcaHref()}>{t("定期定額回測 →")}</a>
       </nav>
 
       {/* 大盤指標 */}

@@ -101,7 +101,7 @@ export default function DcaPage({ index, indexError, symbolsParam }: Props) {
       <div className="market-head">
         <div>
           <a className="back-link" href={MARKET_HREF}>{t("← 市場總覽")}</a>
-          <h2>{t("📈 定期定額回測")}</h2>
+          <h2>{t("定期定額回測")}</h2>
           <p className="muted small">{t("如果當初每個月固定買，現在會變多少？用過去的真實價格算。")}</p>
         </div>
       </div>

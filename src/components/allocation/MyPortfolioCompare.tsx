@@ -30,7 +30,7 @@ export default function MyPortfolioCompare({ tickers, mine, mineSummary, bl, blS
   const sharpe = (s: PortfolioSummary) => (s.sharpe === null ? "—" : s.sharpe.toFixed(2));
   return (
     <div className="my-compare">
-      <h3 className="alloc-sub">{t("🧩 我的組合 vs 建議")}</h3>
+      <h3 className="alloc-sub">{t("我的組合 vs 建議")}</h3>
       <div className="my-compare-grid">
         <div>
           <span className="muted small">{t("我的組合（現在）")}</span>

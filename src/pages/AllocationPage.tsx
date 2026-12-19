@@ -635,8 +635,8 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
                 <section className="card alloc-guide-next">
                   <p>{t("存好目標配置後，接下來可以：")}</p>
                   <div className="alloc-guide-links">
-                    <a className="btn-primary" href={REBALANCE_HREF}>{t("⚖️ 再平衡：要買賣多少？")}</a>
-                    <a className="btn-ghost" href={GOAL_HREF}>{t("🎯 目標試算：多久存到目標？")}</a>
+                    <a className="btn-primary" href={REBALANCE_HREF}>{t("再平衡：要買賣多少？")}</a>
+                    <a className="btn-ghost" href={GOAL_HREF}>{t("目標試算：多久存到目標？")}</a>
                   </div>
                 </section>
               </>

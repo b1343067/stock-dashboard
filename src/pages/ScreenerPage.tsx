@@ -198,7 +198,7 @@ export default function ScreenerPage({ redUp }: { redUp: boolean }) {
           )}
           {conditions.length > 0 && (
             <button type="button" className="btn-link" onClick={() => void copyRule()} title={t("貼到 config/notify.json，每天早上把符合的股票送到 Discord")}>
-              {t("📋 複製成通知規則")}
+              {t("複製成通知規則")}
             </button>
           )}
         </div>

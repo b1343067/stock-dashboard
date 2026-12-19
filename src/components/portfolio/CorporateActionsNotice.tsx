@@ -35,7 +35,7 @@ export default function CorporateActionsNotice({ holdings, held, splits, tickers
       {review.map((s) => (
         <div key={`${s.symbol}-${s.date}`} className="ca-row">
           <span>
-            {t("✂️ {0} 在 {1} 股票分割（1 股變 {2} 股）。網站的價格已經調整，你輸入的股數與平均成本也要跟著改，否則損益會算錯。", [
+            {t("{0} 在 {1} 股票分割（1 股變 {2} 股）。網站的價格已經調整，你輸入的股數與平均成本也要跟著改，否則損益會算錯。", [
               s.symbol,
               s.date,
               String(s.ratio),

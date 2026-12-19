@@ -177,12 +177,12 @@ export default function ReportPage({ index, indexError, redUp }: Props) {
       <div className="card">
         <div className="screener-head">
           <div>
-            <h2>{t("📄 績效報告")}</h2>
+            <h2>{t("績效報告")}</h2>
             <p className="muted small">{t("選一段期間：賺多少、和大盤比、alpha、已實現損益，一頁看完，可列印或下載。")}</p>
           </div>
           <div className="toolbar report-actions">
             <a className="btn-ghost btn-link-as-button" href={PORTFOLIO_HREF}>{t("← 投資組合")}</a>
-            <button type="button" className="btn-ghost" onClick={() => window.print()} disabled={!report}>{t("🖨️ 列印／存成 PDF")}</button>
+            <button type="button" className="btn-ghost" onClick={() => window.print()} disabled={!report}>{t("列印／存成 PDF")}</button>
             <button type="button" className="btn-primary" onClick={download} disabled={!report}>{t("⬇ 下載報告")}</button>
           </div>
         </div>

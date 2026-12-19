@@ -178,12 +178,12 @@ export default function ChartPage({ index, indexError, route, navigate, redUp, o
               <h2 className="quote-symbol chart-title">{shown?.symbol ?? symbol ?? "—"}</h2>
               {shown && quote && (
                 <button type="button" className="chip" onClick={() => onAddAlert(shown.symbol, quote.close)} title={t("這檔股票到某個價格時提醒我")}>
-                  {t("🔔 ＋ 提醒")}
+                  {t("＋ 提醒")}
                 </button>
               )}
               {shown && (
                 <a className="chip" href={compareHref(shown.symbol === "VOO" ? ["VOO", "QQQ"] : [shown.symbol, "VOO"])} title={t("和其他股票比較走勢")}>
-                  {t("📈 比較")}
+                  {t("比較")}
                 </a>
               )}
             </div>

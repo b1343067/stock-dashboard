@@ -44,7 +44,7 @@ function Row({ icon, title, children }: { icon: string; title: string; children:
 export default function FundBoardCard({ board, cfg, holdings, loading }: Props) {
   return (
     <section className="card" aria-labelledby="today-fund">
-      <h2 id="today-fund" className="section-title">{t("💎 基本面")}</h2>
+      <h2 id="today-fund" className="section-title">{t("基本面")}</h2>
       {loading || !board ? (
         <p className="muted">{t("載入中…")}</p>
       ) : boardCount(board) === 0 ? (

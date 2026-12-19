@@ -129,7 +129,7 @@ export default function GoalView({ index, target }: Props) {
   return (
     <div className="alloc">
       <section className="card" aria-labelledby="goal-input">
-        <h2 id="goal-input" className="section-title">{t("🎯 目標試算")}</h2>
+        <h2 id="goal-input" className="section-title">{t("目標試算")}</h2>
         <div className="form-grid">
           <label className="field">
             <span>{t("目標名稱（選填）")}</span>

@@ -9,7 +9,7 @@ const ICON = { ok: "✓", partial: "△", risk: "!" } as const;
 export default function BiasChecklist({ context }: { context: BiasContext }) {
   return (
     <details className="bias-check">
-      <summary>{t("🔍 偏誤檢查（前視、存活者、資料洩漏、多重試驗）")}</summary>
+      <summary>{t("偏誤檢查（前視、存活者、資料洩漏、多重試驗）")}</summary>
       <ul>
         {BIAS_CHECKS[context].map((b) => (
           <li key={b.key} className={`bias-${b.status}`}>

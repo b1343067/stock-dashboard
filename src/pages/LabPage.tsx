@@ -60,7 +60,7 @@ export default function LabPage() {
   if (data === null) {
     return (
       <div className="card">
-        <h2>{t("🧪 ML 實驗室")}</h2>
+        <h2>{t("ML 實驗室")}</h2>
         <p className="muted">{t("還沒有 ML 實驗結果（每天早上資料更新時才會計算）。")}</p>
       </div>
     );
@@ -75,7 +75,7 @@ export default function LabPage() {
       <div className="market-head">
         <div>
           <a className="back-link" href={MARKET_HREF}>{t("← 市場總覽")}</a>
-          <h2>{t("🧪 ML 實驗室")}</h2>
+          <h2>{t("ML 實驗室")}</h2>
           <p className="muted small">
             {t("{0} 檔股票、{1} 個樣本；訓練從 {2} 開始，測試期 {3} ～ {4}（只用過去的資料預測未來）。每天早上重新計算。", [
               data.symbols,

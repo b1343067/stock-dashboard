@@ -40,7 +40,7 @@ test("資料健康：最新結論、30 天時間軸、失敗的股票、每次�
   await page.goto("/");
   // 頁尾每一頁都有入口
   await page.goto("/#/market");
-  await page.locator(".footer").getByRole("link", { name: "🩺 資料健康" }).click();
+  await page.locator(".footer").getByRole("link", { name: "資料健康" }).click();
   await expect(page).toHaveURL(/#\/health$/);
 
   await expect(page.locator(".health-verdict")).toContainText("最新一次更新部分失敗");

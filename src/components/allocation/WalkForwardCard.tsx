@@ -45,7 +45,7 @@ export default function WalkForwardCard(props: Props & { defaultOpen?: boolean }
   const [open, setOpen] = useState(props.defaultOpen ?? false);
   return (
     <details className="alloc-details wf" open={props.defaultOpen || undefined} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary>{t("📉 回測：機器人算的準不準？看完告訴你要怎麼做")}</summary>
+      <summary>{t("回測：機器人算的準不準？看完告訴你要怎麼做")}</summary>
       {open && <WalkForwardBody {...props} />}
     </details>
   );

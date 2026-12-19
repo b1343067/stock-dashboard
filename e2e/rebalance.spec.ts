@@ -73,7 +73,7 @@ test("再平衡：回測 9 種政策（日曆／混合／門檻 × 目的地）�
   const errs = trackErrors(page);
   await seed(page, { target: TARGET, holdings: HOLDINGS, settings: { contribution: 30000 } });
   await page.goto("/#/allocation/rebalance");
-  await page.getByText("📈 回測：哪一種再平衡政策最划算？").click();
+  await page.getByText("回測：哪一種再平衡政策最划算？").click();
   const bt = page.locator(".reb-bt");
   await expect(bt.locator("tbody tr")).toHaveCount(9);
   await expect(bt.locator(".reb-best-tag")).toHaveCount(1);

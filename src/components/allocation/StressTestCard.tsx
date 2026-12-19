@@ -26,7 +26,7 @@ export default function StressTestCard(props: Props & { defaultOpen?: boolean })
   const [open, setOpen] = useState(props.defaultOpen ?? false);
   return (
     <details className="alloc-details stress" open={props.defaultOpen || undefined} onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}>
-      <summary>{t("🧯 壓力測試：遇到崩盤會虧多少？")}</summary>
+      <summary>{t("壓力測試：遇到崩盤會虧多少？")}</summary>
       {open && <StressBody {...props} />}
     </details>
   );

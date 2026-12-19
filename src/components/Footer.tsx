@@ -16,8 +16,8 @@ export default function Footer() {
       </p>
       {/* 每一頁都看得到：資料健康（留痕）讓人隨時查資料有沒有正常更新 */}
       <p className="small footer-links">
-        <a href={HEALTH_HREF}>{t("🩺 資料健康")}</a>
-        <a href={dcaHref()}>{t("📈 定期定額回測")}</a>
+        <a href={HEALTH_HREF}>{t("資料健康")}</a>
+        <a href={dcaHref()}>{t("定期定額回測")}</a>
       </p>
     </footer>
   );

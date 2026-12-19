@@ -117,7 +117,7 @@ export default function App() {
 
       {!online && (
         <div className="banner offline-banner" role="status">
-          {t("📴 目前離線，顯示的是上次載入的資料；恢復網路後會自動使用最新資料。")}
+          {t("目前離線，顯示的是上次載入的資料；恢復網路後會自動使用最新資料。")}
         </div>
       )}
 

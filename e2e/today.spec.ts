@@ -169,7 +169,7 @@ test("今日總覽：新聞很多時先顯示 5 則；資料載入後才查新�
   await t.expectNoErrors();
 });
 
-test("今日總覽 💎 基本面：創新高、即將除息、持股標 ★、點代號到看盤", async ({ page }) => {
+test("今日總覽 基本面：創新高、即將除息、持股標 ★、點代號到看盤", async ({ page }) => {
   const t = trackErrors(page);
   await seedHoldings(page);
   await mockApi(page);
@@ -182,7 +182,7 @@ test("今日總覽 💎 基本面：創新高、即將除息、持股標 ★、�
     return r.fulfill({ json });
   });
   await page.goto("/#/today");
-  const card = page.locator("section", { has: page.getByRole("heading", { name: "💎 基本面" }) });
+  const card = page.locator("section", { has: page.getByRole("heading", { name: "基本面" }) });
   await expect(card).toBeVisible();
   const high = card.locator(".fund-row", { hasText: "創 52 週新高" });
   await expect(high.getByRole("link", { name: "NVDA" })).toBeVisible();

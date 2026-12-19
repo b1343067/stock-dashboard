@@ -22,7 +22,7 @@ export default function AdviceGateCard({ issues, onConfirmKyc, onDownload }: Pro
         <span>{t("✓ 建議前檢查通過")}</span>
         {onDownload && (
           <button type="button" className="btn-link" onClick={onDownload}>
-            {t("📄 下載建議單")}
+            {t("下載建議單")}
           </button>
         )}
       </div>
@@ -48,7 +48,7 @@ export default function AdviceGateCard({ issues, onConfirmKyc, onDownload }: Pro
         )}
         {onDownload && (
           <button type="button" className="btn-ghost" onClick={onDownload}>
-            {t("📄 下載建議單")}
+            {t("下載建議單")}
           </button>
         )}
       </div>

@@ -26,7 +26,7 @@ export default function OutlookCard({ rows, rf }: Props) {
   const best = data.filter((r) => !r.ref).reduce<(typeof data)[number] | null>((a, b) => (b.o.sharpe !== null && (a === null || a.o.sharpe === null || b.o.sharpe > a.o.sharpe) ? b : a), null);
   return (
     <div className="alloc-outlook">
-      <h3 className="alloc-sub">{t("🔮 未來一年預期")}</h3>
+      <h3 className="alloc-sub">{t("未來一年預期")}</h3>
       {best && data.filter((r) => !r.ref).length > 1 && <p className="small">{t("預期夏普值最高的是「{0}」：每承擔一樣的風險，預期拿到的報酬最多。", [best.label])}</p>}
       <div className="alloc-scroll">
         <table className="data-table">

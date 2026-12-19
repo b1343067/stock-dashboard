@@ -74,7 +74,7 @@ test("ML 實驗室：方法、兩個實驗的結果與自動產生的結論", as
   await page.goto("/#/market");
   await page.getByRole("link", { name: /ML 實驗室/ }).click();
   await expect(page).toHaveURL(/#\/lab$/);
-  await expect(page.getByRole("heading", { name: "🧪 ML 實驗室" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "ML 實驗室" })).toBeVisible();
   // 導覽列：實驗室屬於「市場」分頁
   await expect(page.getByRole("link", { name: "市場", exact: true }).first()).toHaveAttribute("aria-current", "page");
 

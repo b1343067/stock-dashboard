@@ -43,7 +43,7 @@ export default function SignalStatsCard({ redUp }: { redUp: boolean }) {
   return (
     <details className="card sst" onToggle={(e) => onToggle((e.currentTarget as HTMLDetailsElement).open)}>
       <summary className="sst-summary">
-        <span className="section-title">{t("📊 這些訊號過去準不準？")}</span>
+        <span className="section-title">{t("這些訊號過去準不準？")}</span>
         <span className="muted small">{t("用過去 5 年的資料重播每條規則")}</span>
       </summary>
       {state === "loading" && <p className="muted empty">{t("載入中…")}</p>}
