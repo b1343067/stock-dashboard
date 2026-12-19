@@ -1947,7 +1947,7 @@ h2 { font-weight: 700; letter-spacing: -0.025em; }
   background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent);
   filter: blur(20px);
 }
-.page-office .main { isolation: isolate; }
+.office-scene { isolation: isolate; } /* 光暈留在房間後面；不能放在 .main，否則報告面板的層級會被困住、被頁首蓋到 */
 /* 場景上的小標籤再小一點、細一點 */
 .office-spot { font-size: 11px; padding: 2px 7px 2px 9px; }
 .office-tag { font-size: 10.5px; }
@@ -1974,3 +1974,71 @@ h2 { font-weight: 700; letter-spacing: -0.025em; }
 /* 大標題斷行平均，避免最後一行只剩一個字 */
 .office-brief-text, .office-weekly-text, h2 { text-wrap: balance; }
 .office-brief-points li { text-wrap: pretty; }
+
+/* ===== 高級感第三輪：iOS 設計語言（2026-12-19）=====
+   使用者：「字體和整體設計還是不夠有質感」。主色不變，改的是：
+   1. 深色主題用 iOS 的純黑底＋分層灰卡片（#000 → #1c1c1e → #2c2c2e），比偏藍的深灰更乾淨
+   2. 選中狀態不再是整塊紫色：灰色軌道上浮起一個白色膠囊（iOS 分段控制），紫色只留給真正要按的主要按鈕
+   3. 字重整體降一階（700 → 600），中文粗體在小字上會糊成一團，Semibold 看起來比較精緻
+   4. 頁首、底部導覽列半透明毛玻璃；表單欄位改成無框灰底 */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --surface-3: #151517;
+    --border: #2c2c2e; --border-2: #3a3a3c; --grid: #232325;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #000000; --surface: #1c1c1e; --surface-2: #2c2c2e; --surface-3: #151517;
+  --border: #2c2c2e; --border-2: #3a3a3c; --grid: #232325;
+}
+:root { --fill: rgba(118, 118, 128, 0.12); --fill-2: rgba(118, 118, 128, 0.2); }
+
+/* 字：中文優先蘋方，其他平台退到思源黑體／微軟正黑；整體字重降一階 */
+body { font-feature-settings: "palt" 0; }
+h2 { font-weight: 600; letter-spacing: -0.02em; }
+.tabs a, .chip, .bottom-nav a, .btn-primary, .segmented button, .hdr-btn, .qs-cat { font-weight: 600; }
+.btn-ghost, .btn-link { font-weight: 500; }
+
+/* 分段控制：灰色軌道＋浮起的膠囊 */
+.segmented { background: var(--fill); padding: 2px; }
+.segmented button { color: var(--text); font-weight: 500; }
+.alloc-tabs a { font-weight: 500; color: var(--text); }
+.segmented button.active, .alloc-tabs a.active {
+  background: var(--surface); color: var(--text); font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+:root[data-theme="dark"] .segmented button.active, :root[data-theme="dark"] .alloc-tabs a.active { background: #636366; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .segmented button.active, :root:not([data-theme="light"]) .alloc-tabs a.active { background: #636366; }
+}
+
+/* 小標籤（篩選器範例組合、K 線均線開關）：無框灰底；開啟時用主色淡底 */
+.chip { border-color: transparent; background: var(--fill); color: var(--text-2); }
+.chip.on { background: var(--accent-soft); color: var(--accent); }
+.chip-add.on, .chip.draw-on { border-color: transparent; }
+
+/* 表單：無框灰底、圓角 12（iOS 設定頁的感覺）；聚焦時才出現主色外框 */
+select, .text-input, .num-input, textarea { border-color: transparent; background-color: var(--fill); border-radius: 12px; }
+.card select, .card .text-input, .card .num-input, .card textarea { background-color: var(--fill); }
+
+/* 主要按鈕：同樣是主色，但字細一點、高度一致 */
+.btn-primary { padding: 8px 16px; letter-spacing: 0.01em; }
+.btn-ghost { background: var(--fill); border-color: transparent; }
+.btn-ghost:hover { background: var(--fill-2); }
+
+/* 頁首黏在上方、半透明毛玻璃 */
+.header {
+  position: sticky; top: 0; z-index: 25;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
+}
+.tabs a.active { background: var(--fill); color: var(--text); }
+@media (max-width: 860px) {
+  .header { position: static; } /* 手機上頁首兩行（含搜尋），黏住會吃掉太多畫面 */
+  .bottom-nav {
+    background: color-mix(in srgb, var(--surface) 72%, transparent);
+    -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
+    border-top: 0.5px solid var(--border-2);
+  }
+  .bottom-nav a { font-weight: 500; font-size: 10.5px; }
+}
