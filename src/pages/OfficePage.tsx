@@ -124,7 +124,7 @@ export default function OfficePage({ redUp, chartHref }: Props) {
             >
               {dates.map((d) => (
                 <option key={d} value={d}>
-                  {t("報告 {0}", [d])}
+                  {shortDate(d)}
                 </option>
               ))}
             </select>
@@ -139,7 +139,7 @@ export default function OfficePage({ redUp, chartHref }: Props) {
                   report.dataDates.news ?? "—",
                 ])}
               >
-                {t("報告 {0}", [report.date])}
+                {shortDate(report.date)}
               </span>
             )
           )}
@@ -179,15 +179,18 @@ export default function OfficePage({ redUp, chartHref }: Props) {
       {lead?.status === "done" && (
         <section className="office-brief" aria-label={t("今日重點")}>
           <div className="office-brief-head">
-            <span className="office-brief-who">{t("主管")} · {t("今日重點")}</span>
+            <span className="office-brief-who">
+              {t("今日重點")}
+              {report && <span className="num"> · {shortDate(report.date)}</span>}
+            </span>
             <b className="office-brief-text">{pick(lead.summary, lang)}</b>
           </div>
           {lead.points && lead.points.length > 0 && (
-            <ol className="office-brief-points">
+            <ul className="office-brief-points">
               {lead.points.map((p, i) => (
                 <li key={i}>{pick(p.text, lang)}</li>
               ))}
-            </ol>
+            </ul>
           )}
           <button type="button" className="office-brief-go" onClick={() => setOpen("lead")}>
             {t("看完整報告")} ›
@@ -223,4 +226,9 @@ export default function OfficePage({ redUp, chartHref }: Props) {
       )}
     </div>
   );
+}
+
+// 2026-12-18 → 12/18：角落小標籤要短，才不會蓋到場景上的「市場」標籤（年份在報告裡看得到）
+function shortDate(d: string): string {
+  return d.slice(5).replace("-", "/");
 }

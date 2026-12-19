@@ -1927,3 +1927,50 @@ h2 { font-weight: 700; letter-spacing: -0.025em; }
 .office-weekly .office-brief-go { margin: 10px 0 0 auto; }
 .office-bubble { border-color: transparent; border-radius: 14px; font-weight: 500; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
 .office-bubble::after { border-color: transparent; }
+
+/* ===== 高級感第二輪（2026-12-19）=====
+   原則：少框線、少底色、多留白、字級對比拉大（大標題粗、內文細而淡）、控制項退到背景 */
+/* 頁首：按鈕不畫框，只剩圖示；搜尋框是淡灰色膠囊（像 iOS 的搜尋欄）；拿掉底線 */
+.header { border-bottom-color: transparent; }
+.hdr-btn { border-color: transparent; background: transparent; border-radius: 999px; font-weight: 600; }
+.hdr-btn:hover { background: var(--surface-2); }
+.quick-search input { border-color: transparent; background: var(--surface-2); border-radius: 999px; }
+.qs-kbd { border-color: transparent; background: var(--surface); }
+/* 頁尾：免責聲明保留但變小變淡，不搶內容 */
+.footer { border-top-color: transparent; font-size: 12px; color: var(--text-3); }
+.footer p b { font-weight: 600; color: var(--text-2); }
+.footer .small { font-size: 11.5px; }
+
+/* 辦公室：房間像產品照，背後一圈很淡的主色光暈 */
+.office-scene::before {
+  content: ""; position: absolute; inset: 4% 2% 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent);
+  filter: blur(20px);
+}
+.page-office .main { isolation: isolate; }
+/* 場景上的小標籤再小一點、細一點 */
+.office-spot { font-size: 11px; padding: 2px 7px 2px 9px; }
+.office-tag { font-size: 10.5px; }
+.hud-chip { font-size: 11.5px; }
+/* 主管重點：像雜誌的一篇文章：小眉標 → 大標題 → 細線分隔的重點 */
+.office-brief { padding: 26px 24px 20px; margin-top: 8px; }
+.office-brief-who { font-size: 12px; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 10px; }
+.office-brief-text { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.35; }
+.office-brief-points { list-style: none; padding: 0; margin-top: 18px; gap: 0; }
+.office-brief-points li { padding: 12px 0; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.6; color: var(--text-2); }
+.office-brief-go { margin-top: 6px; }
+.office-weekly { padding: 20px 24px 16px; }
+.office-weekly-tag { font-size: 12px; letter-spacing: 0.08em; }
+.office-weekly-text { font-size: 15px; color: var(--text-2); line-height: 1.6; }
+.office-disclaimer { font-size: 11.5px; color: var(--text-3); margin-top: 16px; }
+@media (max-width: 480px) {
+  .office-brief { padding: 22px 20px 16px; }
+  .office-brief-text { font-size: 20px; }
+  .office-weekly { padding: 18px 20px 14px; }
+}
+/* 搜尋框底色用半透明灰（iOS 的做法），淺色背景上也看得到 */
+.quick-search input { background: color-mix(in srgb, var(--text-3) 13%, transparent); }
+.qs-kbd { background: transparent; }
+/* 大標題斷行平均，避免最後一行只剩一個字 */
+.office-brief-text, .office-weekly-text, h2 { text-wrap: balance; }
+.office-brief-points li { text-wrap: pretty; }
