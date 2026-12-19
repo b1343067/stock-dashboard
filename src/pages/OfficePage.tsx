@@ -179,7 +179,7 @@ export default function OfficePage({ redUp, chartHref }: Props) {
       {lead?.status === "done" && (
         <section className="office-brief" aria-label={t("今日重點")}>
           <div className="office-brief-head">
-            <span className="office-brief-who">{t("主管")}</span>
+            <span className="office-brief-who">{t("主管")} · {t("今日重點")}</span>
             <b className="office-brief-text">{pick(lead.summary, lang)}</b>
           </div>
           {lead.points && lead.points.length > 0 && (
@@ -198,7 +198,7 @@ export default function OfficePage({ redUp, chartHref }: Props) {
       {/* 週報：每週一整理上週的每日報告 */}
       {weekly && (
         <section className="office-weekly" aria-label={t("週報")}>
-          <span className="office-weekly-tag">📅 {t("週報 {0}", [weekRange(weekly.week)])}</span>
+          <span className="office-weekly-tag">{t("週報 {0}", [weekRange(weekly.week)])}</span>
           {weekly.sample && <span className="hud-chip hud-sample">{t("範例週報")}</span>}
           <span className="office-weekly-text">{pick(weekly.summary, lang)}</span>
           <button type="button" className="office-brief-go" onClick={() => setWeeklyOpen(true)}>

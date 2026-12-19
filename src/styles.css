@@ -1899,3 +1899,31 @@ h2 { font-weight: 700; letter-spacing: -0.025em; }
 .btn-primary, .btn-ghost { border-radius: 999px; }
 .segmented { border-color: transparent; border-radius: 999px; }
 .segmented button { border-radius: 999px; }
+
+/* 辦公室頁的蘋果風：像素場景不動，只把疊在上面的標籤和卡片改成毛玻璃、細字、無框線 */
+.office-tag { font-weight: 600; padding: 3px 9px 3px 7px; background: rgba(20, 22, 32, 0.6); border-color: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); }
+.office-tag::after { border-top-color: rgba(20, 22, 32, 0.6); }
+/* 場景物件（門、窗、電視…）：白色毛玻璃膠囊＋主色字，像 iOS 的浮動按鈕；光暈改得更淡 */
+.office-spot { font-weight: 600; letter-spacing: 0.02em; padding: 3px 8px 3px 10px; color: var(--accent-strong);
+  background: rgba(255, 255, 255, 0.82); border: 0;
+  -webkit-backdrop-filter: blur(12px) saturate(1.6); backdrop-filter: blur(12px) saturate(1.6);
+  box-shadow: 0 4px 16px rgba(20, 22, 40, 0.22); animation-name: spot-pulse-soft; }
+.office-spot:hover, .office-spot:focus-visible { background: #fff; color: var(--accent-strong); outline: 2px solid var(--accent-strong); }
+@keyframes spot-pulse-soft { 0%, 100% { box-shadow: 0 4px 16px rgba(20, 22, 40, 0.22), 0 0 0 0 rgba(255, 255, 255, 0.45); } 50% { box-shadow: 0 4px 16px rgba(20, 22, 40, 0.22), 0 0 0 6px rgba(255, 255, 255, 0); } }
+.hud-chip { font-weight: 600; border-color: transparent; box-shadow: 0 2px 10px rgba(20, 22, 40, 0.12);
+  background: color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.hud-sample, .hud-warn { background: var(--warn-bg); }
+.office-brief, .office-weekly { border-color: transparent; box-shadow: var(--shadow); padding: 18px 20px; }
+.office-brief-head { display: block; }
+.office-brief-who { display: block; background: none; color: var(--text-3); padding: 0; margin: 0 0 6px; font-size: 13px; font-weight: 600; }
+.office-brief-text { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45; }
+.office-brief-points { margin-top: 12px; gap: 8px; }
+.office-brief-points li::marker { color: var(--text-3); font-weight: 500; }
+.office-brief-go { font-weight: 600; }
+.office-weekly { display: block; }
+.office-weekly-tag { display: block; color: var(--text-3); font-weight: 600; margin-bottom: 6px; }
+.office-weekly-text { display: block; font-size: 15px; }
+.office-weekly .office-brief-go { margin: 10px 0 0 auto; }
+.office-bubble { border-color: transparent; border-radius: 14px; font-weight: 500; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); }
+.office-bubble::after { border-color: transparent; }
