@@ -2048,14 +2048,13 @@ select, .text-input, .num-input, textarea { border-color: transparent; backgroun
    股票小標籤拿掉彩色外框，改淡灰底（漲跌顏色只留在數字上，代號用一般文字色）；面板上方加 iOS 的拖曳條 */
 .sheet-backdrop { background: rgba(0, 0, 0, 0.32); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .sheet { border-left-color: transparent; }
-.report-sheet { background: var(--bg); }
-:root[data-theme="dark"] .report-sheet { background: var(--surface); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .report-sheet { background: var(--surface); } }
+/* 所有彈出面板（報告、週報、價格提醒）共用：底色＝頁面底色，裡面每一塊是 --row 色的圓角列 */
+.sheet { background: var(--bg); --row: var(--surface); }
+:root[data-theme="dark"] .sheet { background: var(--surface); --row: var(--surface-2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sheet { background: var(--surface); --row: var(--surface-2); } }
 .sheet-head h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
 .report-summary { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45; margin: 4px 0 12px; text-wrap: balance; }
-.report-fold { border: 0; background: var(--surface); border-radius: 14px; padding: 0 14px; margin-top: 10px; }
-:root[data-theme="dark"] .report-fold { background: var(--surface-2); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .report-fold { background: var(--surface-2); } }
+.report-fold { border: 0; background: var(--row); border-radius: 14px; padding: 0 14px; margin-top: 10px; }
 .report-fold > summary { padding: 13px 0; }
 .report-fold-title { font-size: 15px; font-weight: 600; }
 .report-fold-head::after { content: "›"; font-size: 18px; line-height: 1; transform: rotate(90deg); }
@@ -2073,3 +2072,14 @@ select, .text-input, .num-input, textarea { border-color: transparent; backgroun
 }
 /* 主管重點、週報的「看完整報告」：iOS 的文字按鈕（主色、半粗） */
 .office-brief-go { font-weight: 600; font-size: 15px; }
+
+/* 價格提醒面板：新增表單和每一筆提醒都是無框圓角列；已觸發的提醒用主色淡底＋左側色條（不靠框線） */
+.alert-form { border: 0; background: var(--row); border-radius: 14px; padding: 14px; }
+.alert-list { gap: 10px; }
+.alert-item { border: 0; background: var(--row); border-radius: 14px; padding: 12px 8px 12px 14px; }
+.alert-item.state-triggered { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.alert-main a { font-weight: 600; }
+.alert-state { font-weight: 600; background: var(--fill); }
+.alert-state.state-triggered { font-weight: 600; }
+.ack-all { border-radius: 999px; }
+.sheet .empty { text-align: center; padding: 18px 8px; }
