@@ -5,6 +5,7 @@
 
 import Note from "../components/Note";
 import { useEffect, useMemo, useState } from "react";
+import FoldCard from "../components/FoldCard";
 import LabLineChart, { type LabLine } from "../components/lab/LabLineChart";
 import RegimeChart from "../components/lab/RegimeChart";
 import { loadMl } from "../lib/data";
@@ -88,8 +89,7 @@ export default function LabPage() {
       </div>
 
       {/* 方法 */}
-      <section className="card" aria-labelledby="lab-method">
-        <h3 id="lab-method" className="section-title">{t("怎麼驗證：滾動式驗證（walk-forward）")}</h3>
+      <FoldCard title={t("怎麼驗證：滾動式驗證（walk-forward）")} peek={<span className="small">{t("只用過去預測未來")}</span>}>
         <div className="wf" aria-hidden="true">
           {[0, 1, 2].map((i) => (
             <div key={i} className="wf-row">
@@ -105,7 +105,7 @@ export default function LabPage() {
           <li>{t("特徵只用當天收盤以前的資料；自動測試會竄改未來的價格，確認今天的特徵完全不變。")}</li>
           <li>{t("台股用美股大盤的資料時只用前一天的（台股收盤時，同一天的美股還沒開盤）。")}</li>
         </ul>
-      </section>
+      </FoldCard>
 
       {/* ① 波動 */}
       <section className="card" aria-labelledby="lab-vol">
@@ -134,6 +134,9 @@ export default function LabPage() {
           </table>
         </div>
 
+        {/* 圖表與明細平常收起來（畫面簡潔），結論與主要表格一直顯示 */}
+        <details className="lab-more">
+          <summary>{t("看詳細圖表")}</summary>
         <div className="lab-chart-head">
           <h4 className="sub-title">{t("預測 vs 實際（年化波動）")}</h4>
           <div className="segmented" role="radiogroup" aria-label={t("選擇股票")}>
@@ -155,6 +158,7 @@ export default function LabPage() {
             </li>
           ))}
         </ul>
+        </details>
         <Note>
           {t("觀察清單的股票合在一起訓練，大部分股票模型比較準；少數幾乎不波動或很特別的股票（例如短期國庫券 ETF）模型反而比較差，這些股票在看盤頁會改顯示基準的預測（灰色）。")}{" "}
           {t("用途：停損距離如果比「未來 5 天常見的波動範圍」還窄，很容易被正常波動洗出場。")}
@@ -197,6 +201,9 @@ export default function LabPage() {
           {t("「永遠猜漲」的策略就是買進持有。其他策略：每 5 天只持有模型預測會漲的股票，扣 {0}% 交易成本。AUC 0.5 = 和亂猜一樣；p 值 < 0.05 才算有證據比永遠猜漲好。", [(data.cost * 100).toFixed(1)])}
         </Note>
 
+        {/* 圖表與明細平常收起來（畫面簡潔），結論與主要表格一直顯示 */}
+        <details className="lab-more">
+          <summary>{t("看詳細圖表")}</summary>
         <h4 className="sub-title">{t("策略累積報酬（測試期）")}</h4>
         <LabLineChart lines={dirLines} format={fmtRet} zeroLine label={t("策略累積報酬（測試期）")} />
 
@@ -223,6 +230,7 @@ export default function LabPage() {
             </tbody>
           </table>
         </div>
+        </details>
       </section>
 
       {/* ③ 市場狀態 */}
@@ -256,6 +264,8 @@ export default function LabPage() {
                 <div><dt>{t("距離一年高點")}</dt><dd className="num">{m.current.dd}%</dd></div>
               </dl>
             </div>
+            <details className="lab-more">
+              <summary>{t("看詳細圖表")}</summary>
             <RegimeChart market={m} />
             <div className="table-scroll">
               <table className="data-table lab-table">
@@ -290,6 +300,7 @@ export default function LabPage() {
                 </tbody>
               </table>
             </div>
+            </details>
             <Note>
               {t("用 K-means 把每一天依「近 20 天報酬、近 20 天波動、距離一年高點」分成 4 群，名稱依各群的特性自動命名。這是描述現況，不是預測；「之後 20 天」是歷史上的平均，樣本不多（約 5 年），不代表這次一定會一樣。")}
             </Note>
@@ -297,8 +308,7 @@ export default function LabPage() {
         );
       })()}
 
-      <section className="card" aria-labelledby="lab-why">
-        <h3 id="lab-why" className="section-title">{t("為什麼波動預測得到，漲跌方向卻預測不了？")}</h3>
+      <FoldCard title={t("為什麼波動預測得到，漲跌方向卻預測不了？")}>
         <ul className="lab-points">
           <li>{t("波動有「群聚」現象：大波動之後常跟著大波動、平靜之後常跟著平靜，這個規律很穩定，所以預測得到。")}</li>
           <li>{t("方向不一樣：如果過去的價格能預測漲跌，交易者會馬上利用它，規律很快就被交易掉了，剩下的接近隨機。")}</li>
@@ -307,7 +317,7 @@ export default function LabPage() {
         </ul>
         <Note>{t("本頁是學習用的實驗，不是投資建議。模型和結果每天會隨新資料改變。")}</Note>
         <BiasChecklist context="ml" />
-      </section>
+      </FoldCard>
     </div>
   );
 }

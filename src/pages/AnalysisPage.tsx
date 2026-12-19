@@ -10,6 +10,7 @@
 import Note from "../components/Note";
 import { useEffect, useMemo, useState } from "react";
 import BacktestChart from "../components/analysis/BacktestChart";
+import FoldCard from "../components/FoldCard";
 import CorrelationHeatmap from "../components/analysis/CorrelationHeatmap";
 import WeightsCompare from "../components/analysis/WeightsCompare";
 import FrontierChart from "../components/analysis/FrontierChart";
@@ -239,6 +240,9 @@ export default function AnalysisPage({ index, redUp }: Props) {
             ))}
           </div>
         </div>
+        {/* 兩個假設平常用預設值就好，收進「進階設定」讓畫面簡潔 */}
+        <details className="lab-more">
+          <summary>{t("進階設定")}</summary>
         <div className="form-grid compact">
           <label className="field">
             <span>{t("無風險利率 %（空白 = {0}%{1}）", [(rfAuto * 100).toFixed(2), index.riskFree != null ? t("，美國 13 週國庫券") : t("，預設值")])}</span>
@@ -249,6 +253,7 @@ export default function AnalysisPage({ index, redUp }: Props) {
             <input className="text-input" type="number" inputMode="decimal" step="0.1" value={mktInput} placeholder={t("例如 8")} onChange={(e) => setMktInput(e.target.value)} />
           </label>
         </div>
+        </details>
 
         {prices.loading ? (
           <p className="muted empty">{t("讀取價格資料中…")}</p>
@@ -324,25 +329,24 @@ export default function AnalysisPage({ index, redUp }: Props) {
             </table>
           </div>
           <Note>
-            {t("CAPM 預期報酬 = 無風險利率 {0} + Beta × （市場預期報酬 {1} − 無風險利率）。", [fmtPct(rf * 100, 2), fmtPct(result.marketExpected * 100, 1)])}
-          </Note>
-          <Note>
+            {t("CAPM 預期報酬 = 無風險利率 {0} + Beta × （市場預期報酬 {1} − 無風險利率）。", [fmtPct(rf * 100, 2), fmtPct(result.marketExpected * 100, 1)])}{" "}
             {t("Beta、Alpha、相關係數用「所選期間的日報酬、所有持股共同交易日」計算。財經網站常見的 Beta 多半是「5 年月報酬」， 期間與頻率不同，數字可能差很多；例如 BRK-B 在 2026 年和大盤的日報酬幾乎不連動，近 1 年 Beta 會明顯低於長期值。 切換「近 5 年」可以看到較長期的數字。")}
           </Note>
         </div>
       )}
 
       {result && result.symbols.length >= 2 && (
-        <div className="card">
-          <h3 className="section-title">{t("相關係數熱力圖（日報酬）")}</h3>
+        <FoldCard title={t("相關係數熱力圖（日報酬）")}>
           <CorrelationHeatmap symbols={result.symbols} corr={result.corr} />
           <Note>{t("相關係數越接近 1，兩檔越常同漲同跌，分散風險的效果越小。台股和美股交易時間不同，同一天的報酬並非同時發生，相關係數會偏低。")}</Note>
-        </div>
+        </FoldCard>
       )}
 
       {result && (
-        <div className="card">
-          <h3 className="section-title">{t("夏普值最佳化（每檔權重 {0}%～{1}%）", [W_LO * 100, W_HI * 100])}</h3>
+        <FoldCard
+          title={t("夏普值最佳化（每檔權重 {0}%～{1}%）", [W_LO * 100, W_HI * 100])}
+          peek={opt && opt.ok && currentPerf ? <span className="num small">{t("夏普值 {0} → {1}", [fmtFixed(currentPerf.sharpe, 2), fmtFixed(opt.sharpe, 2)])}</span> : undefined}
+        >
           {opt && opt.ok && currentPerf ? (
             <>
               <WeightsCompare symbols={result.symbols} current={currentW} suggested={opt.weights} lo={W_LO} hi={W_HI} />
@@ -395,7 +399,7 @@ export default function AnalysisPage({ index, redUp }: Props) {
           ) : (
             <p className="muted empty">{opt?.reason ?? t("無法最佳化")}</p>
           )}
-        </div>
+        </FoldCard>
       )}
 
       {result && (

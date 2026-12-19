@@ -81,6 +81,7 @@ test("ML 實驗室：方法、兩個實驗的結果與自動產生的結論", as
   // ① 波動：結論由數字產生、最佳模型有標示
   await expect(page.locator(".lab-verdict").first()).toContainText("梯度提升樹（ML）」：預測誤差（QLIKE）比基準少 16.7%");
   await expect(page.locator("section[aria-labelledby=\"lab-vol\"] tr.best")).toContainText("最佳");
+  await page.locator("section[aria-labelledby=\"lab-vol\"] .lab-more summary").click(); // 圖表平常收起來
   await page.getByRole("radio", { name: "NVDA" }).click();
   await expect(page.locator(".bt-legend").first()).toContainText("70.0%");
   // 模型輸給基準的股票標成灰色
@@ -93,6 +94,7 @@ test("ML 實驗室：方法、兩個實驗的結果與自動產生的結論", as
   // ③ 市場狀態：現在的狀態、各狀態統計
   const regime = page.locator("#regime");
   await expect(regime.locator(".regime-now-name")).toHaveText("修正下跌");
+  await regime.locator(".lab-more summary").click();
   await expect(regime).toContainText("第 12 個交易日");
   await expect(regime.locator("tr.best")).toContainText("現在");
   await expect(regime.locator(".regime-legend")).toContainText("高波動（恐慌）");

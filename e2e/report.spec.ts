@@ -17,7 +17,8 @@ test("沒有自己的資料 → 範例報告：結論、數字卡片、圖、詳
   await expect(verdict.locator(".report-verdicts")).toContainText("VOO");
   await expect(verdict.locator(".report-tile")).toHaveCount(6);
   await expect(verdict.locator("canvas").first()).toBeVisible();
-  // 範例有賣出 NVDA → 期間賣出表格
+  // 範例有賣出 NVDA → 期間賣出表格（詳細數字平常收起來）
+  await page.locator(".report-details > summary").click();
   await expect(page.getByRole("heading", { name: "期間賣出（已實現）" })).toBeVisible();
   await expect(page.locator(".report-details")).toContainText("NVDA");
 

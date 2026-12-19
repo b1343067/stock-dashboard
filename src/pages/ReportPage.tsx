@@ -271,7 +271,8 @@ export default function ReportPage({ index, indexError, redUp }: Props) {
             </Note>
           </section>
 
-          <details className="card report-details" open>
+          {/* 詳細表格平常收起來（結論、數字卡與圖已經夠看）；列印時 CSS 會全部展開 */}
+          <details className="card report-details">
             <summary className="section-title">{t("看詳細數字")}</summary>
             <h3 className="report-h3">{t("錢的變化（USD）")}</h3>
             <div className="table-scroll">

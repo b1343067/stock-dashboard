@@ -36,7 +36,9 @@ test("效率前緣：隨機組合、前緣線、目前與建議組合", async ({
   await page.goto("/#/analysis");
   // 市場預期報酬固定填 10%：用歷史報酬的話，市場不好的年份（低於無風險利率）頁面會照設計隱藏最佳化與前緣，
   // 測試就會跟著每天的價格失敗（2026-12 實際發生：VOO 近 1 年 3.6% < 無風險利率 4.28%）
+  await page.locator("summary", { hasText: "進階設定" }).click(); // 假設平常收起來
   await page.getByLabel(/CAPM 市場預期報酬/).fill("10");
+  await page.locator("summary", { hasText: "夏普值最佳化" }).click();
   await expect(page.locator(".frontier-svg")).toBeVisible();
   expect(await page.locator(".fr-cloud circle").count()).toBe(2500);
   await expect(page.locator(".fr-line")).toHaveAttribute("d", /^M.+L/);

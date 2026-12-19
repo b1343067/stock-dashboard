@@ -1877,3 +1877,7 @@ a.btn-link-as-button { text-decoration: none; display: inline-flex; align-items:
 .pf-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 12px; font-size: 14px; font-weight: 600; }
 .pf-links a { text-decoration: none; }
 .pf-file { display: flex; gap: 8px; margin-top: 10px; }
+
+/* 卡片裡收起來的「看詳細圖表」（ML 實驗室等）：一行小連結樣式 */
+.lab-more { margin-top: 10px; }
+.lab-more > summary { cursor: pointer; color: var(--accent); font-weight: 700; font-size: 14px; padding: 4px 0; }
