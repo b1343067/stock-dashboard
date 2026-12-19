@@ -2042,3 +2042,34 @@ select, .text-input, .num-input, textarea { border-color: transparent; backgroun
   }
   .bottom-nav a { font-weight: 500; font-size: 10.5px; }
 }
+
+/* ===== 辦公室頁 iOS 設計語言（2026-12-19）=====
+   全站第三輪的延伸：報告面板改成 iOS 的「分組清單」：面板底色是頁面底色，每一段是一塊無框的白色（深色＝深灰）圓角列；
+   股票小標籤拿掉彩色外框，改淡灰底（漲跌顏色只留在數字上，代號用一般文字色）；面板上方加 iOS 的拖曳條 */
+.sheet-backdrop { background: rgba(0, 0, 0, 0.32); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.sheet { border-left-color: transparent; }
+.report-sheet { background: var(--bg); }
+:root[data-theme="dark"] .report-sheet { background: var(--surface); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .report-sheet { background: var(--surface); } }
+.sheet-head h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.report-summary { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45; margin: 4px 0 12px; text-wrap: balance; }
+.report-fold { border: 0; background: var(--surface); border-radius: 14px; padding: 0 14px; margin-top: 10px; }
+:root[data-theme="dark"] .report-fold { background: var(--surface-2); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .report-fold { background: var(--surface-2); } }
+.report-fold > summary { padding: 13px 0; }
+.report-fold-title { font-size: 15px; font-weight: 600; }
+.report-fold-head::after { content: "›"; font-size: 18px; line-height: 1; transform: rotate(90deg); }
+.report-fold:not([open]) .report-fold-head::after { transform: none; }
+.report-ref { border: 0; background: var(--fill); color: var(--text); font-weight: 600; padding: 2px 8px; border-radius: 8px; }
+.report-ref:hover { background: var(--fill-2); }
+.report-items { gap: 10px; }
+.report-items li { color: var(--text-2); }
+.report-disclaimer { border-top: 0; text-align: center; font-size: 11.5px; }
+.report-sample { font-weight: 600; }
+@media (max-width: 860px) {
+  .sheet { border-top: 0; border-radius: 22px 22px 0 0; padding-top: 22px; position: relative; }
+  /* iOS 的拖曳條：只是視覺提示，關閉還是點背景或 ✕ */
+  .sheet::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--fill-2); }
+}
+/* 主管重點、週報的「看完整報告」：iOS 的文字按鈕（主色、半粗） */
+.office-brief-go { font-weight: 600; font-size: 15px; }
