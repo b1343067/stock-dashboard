@@ -2158,3 +2158,7 @@ select, .text-input, .num-input, textarea { border-color: transparent; backgroun
   .bucket-rows li { grid-template-columns: 64px 56px minmax(0, 1fr); }
   .bucket-rows li .bucket-status { grid-column: 1 / -1; }
 }
+
+/* 再平衡：衛星股票被排除的提示＋一鍵從目標拿掉 */
+.reb-dropped { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.reb-dropped span { flex: 1 1 220px; }

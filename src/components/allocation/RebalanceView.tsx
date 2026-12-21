@@ -46,6 +46,8 @@ interface Props {
   target: TargetAllocation | null;
   /** 估計期（年）：預期報酬與波動用最近幾年的資料 */
   years: number;
+  /** 一鍵把衛星股票從目標拿掉並存起來（使用者覺得回配置頁重新走一遍「很多步驟、看不懂」） */
+  onSaveTarget?: (t: TargetAllocation) => void;
 }
 
 const usd = (v: number, d = 0) => `US$ ${v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
@@ -61,7 +63,7 @@ function usePersisted<T>(key: string, sanitize: (raw: unknown) => T) {
   return [value, set] as const;
 }
 
-export default function RebalanceView({ index, target: savedTarget, years }: Props) {
+export default function RebalanceView({ index, target: savedTarget, years, onSaveTarget }: Props) {
   // 先把第一版存在再平衡設定裡的避險現金搬走（要在讀再平衡設定之前，否則舊值會被寫回去）
   useState(() => loadBucketCashTwd(index?.fx?.USDTWD ?? 32));
   const [s, setS] = usePersisted<RebalanceSettings>(KEY_REBALANCE, sanitizeRebalanceSettings);
@@ -198,9 +200,17 @@ export default function RebalanceView({ index, target: savedTarget, years }: Pro
   return (
     <div className="alloc">
       {dropped.length > 0 && (
-        <div className="banner" role="status">
-          {t("{0} 是你的衛星（短線）持股，自己操盤，不列入再平衡；目標配置裡它的比重已按比例分給其他核心資產。", [dropped.join("、")])}{" "}
-          <a href={ALLOCATION_HREF}>{t("想從目標拿掉：回配置勾「核心只放 ETF」重新存 →")}</a>
+        <div className="banner reb-dropped" role="status">
+          <span>{t("{0} 是你自己操盤的衛星，再平衡不會叫你買賣它。", [dropped.join("、")])}</span>
+          {onSaveTarget && ct?.weights && (
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => onSaveTarget({ ...savedTarget!, weights: ct.weights!, source: "manual", savedAt: today() })}
+            >
+              {t("從目標拿掉 {0}", [dropped.join("、")])}
+            </button>
+          )}
         </div>
       )}
       {drift.emergency && (

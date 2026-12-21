@@ -60,10 +60,15 @@ test("再平衡只管核心：衛星持有的 NVDA 不會被叫你買", async ({
   const errs = trackErrors(page);
   await seed(page, { "allocation:target": { weights: { VOO: 0.5, TLT: 0.3, NVDA: 0.2 }, source: "bl", profile: "穩健型", savedAt: "2026-12-01" } });
   await page.goto("/#/allocation/rebalance");
-  await expect(page.getByRole("status").filter({ hasText: "NVDA 是你的衛星" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "NVDA 是你自己操盤的衛星" })).toBeVisible();
   // 偏離表只列核心目標的資產
   await expect(page.locator("td", { hasText: /^NVDA$/ })).toHaveCount(0);
   await expect(page.locator("td", { hasText: /^VOO$/ })).not.toHaveCount(0);
+  // 一鍵從目標拿掉 → 提示消失、存的目標不再有 NVDA
+  await page.getByRole("button", { name: "從目標拿掉 NVDA" }).click();
+  await expect(page.getByText("NVDA 是你自己操盤的衛星")).toHaveCount(0);
+  const w = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:allocation:target") ?? "{}").weights);
+  expect(Object.keys(w).sort()).toEqual(["TLT", "VOO"]);
   await errs.expectNoErrors();
 });
 

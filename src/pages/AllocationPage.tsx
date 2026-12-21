@@ -613,7 +613,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
         </div>
       )}
       {tab === "rebalance" ? (
-        <RebalanceView index={index} target={target} years={settings.years} />
+        <RebalanceView index={index} target={target} years={settings.years} onSaveTarget={setTarget} />
       ) : tab === "goal" ? (
         <GoalView index={index} target={target} />
       ) : tab === "journal" ? (

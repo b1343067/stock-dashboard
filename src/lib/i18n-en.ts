@@ -1830,4 +1830,6 @@ export const EN: Record<string, string> = {
   "目標配置裡的資產都是你的衛星持股（{0}），再平衡只管核心。": "Every asset in your target allocation is a satellite holding ({0}); Rebalance only manages the core.",
   "{0} 是你的衛星（短線）持股，自己操盤，不列入再平衡；目標配置裡它的比重已按比例分給其他核心資產。": "{0} is a satellite (short-term) holding you manage yourself, so it's left out of rebalancing; its target weight is spread proportionally across your other core assets.",
   "想從目標拿掉：回配置勾「核心只放 ETF」重新存 →": "To remove it from the target, tick \"Core holds ETFs only\" in Allocation and save again →",
+  "{0} 是你自己操盤的衛星，再平衡不會叫你買賣它。": "{0} is a satellite you manage yourself, so Rebalance won't ask you to trade it.",
+  "從目標拿掉 {0}": "Remove {0} from target",
 };
