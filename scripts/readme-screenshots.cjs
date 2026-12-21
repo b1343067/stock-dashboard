@@ -22,7 +22,10 @@ const SAMPLE = [["VOO",10,500,"core",null,null],["MSFT",5,400,"core",null,null],
   await shot({ ...D, colorScheme: 'dark' }, '#/screener', 'screener.png', async (p) => { await p.getByRole('button', { name: '多頭排列（站上 20／50／200 日線）' }).click(); await p.waitForTimeout(400); });
   await shot({ ...D, colorScheme: 'light' }, '#/portfolio', 'portfolio.png');
   await shot({ viewport: { width: 1280, height: 1400 }, deviceScaleFactor: 1.5, colorScheme: 'light' }, '#/analysis', 'analysis.png', async (p) => {
-    const box = await p.locator('.card', { hasText: '相關係數熱力圖' }).boundingBox(); await p.setViewportSize({ width: 1280, height: Math.ceil(box.y + box.height + 16) }); });
+    // 熱力圖是收起來的 FoldCard，先點開再量高度
+    const heat = p.locator('.card', { hasText: '相關係數熱力圖' });
+    await heat.locator('summary').first().click(); await p.waitForTimeout(400);
+    const box = await heat.boundingBox(); await p.setViewportSize({ width: 1280, height: Math.ceil(box.y + box.height + 16) }); });
   { const c = await ctx({ viewport: { width: 1280, height: 1400 }, deviceScaleFactor: 1.5, colorScheme: 'light' }); const p = await c.newPage();
     await p.goto(U + '#/analysis'); await p.waitForTimeout(3000); await p.locator('.card', { hasText: '回測：買進持有' }).screenshot({ path: `${out}/backtest.png` }); await c.close(); }
   await shot({ ...devices['iPhone 13'], colorScheme: 'dark' }, '#/today', 'mobile.png', async (p) => { await p.waitForSelector('.lv-row'); await p.waitForTimeout(1500); }, true);
