@@ -1,0 +1,696 @@
+{
+  "version": 1,
+  "sample": false,
+  "date": "2026-12-21",
+  "generatedAt": "2026-12-21T00:26:29Z",
+  "dataDates": {
+    "us": "2026-12-18",
+    "tw": "2026-12-18",
+    "news": "2026-12-20"
+  },
+  "staleNote": null,
+  "roles": {
+    "tech": {
+      "status": "done",
+      "dataDate": "2026-12-18",
+      "summary": {
+        "zh": "偏多訊號增加：TSLA、XLE、MSFT 突破 200 日線；債券 BND、TLT 動能轉弱",
+        "en": "Bullish signals broadened: TSLA, XLE and MSFT crossed above the 200-day line; bonds BND and TLT lost momentum"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "關注股票",
+            "en": "Watch list"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "TSLA、XLE 突破 200 日線；TSLA 均線多頭排列，XLE 均線盤整",
+                "en": "TSLA and XLE crossed above the 200-day line; TSLA's MAs are in bullish alignment, XLE's are flat"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 4.6
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 2.32
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN 爆量上漲，MACD 偏多、均線盤整",
+                "en": "AMZN rose on a volume surge; MACD bullish, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1.91
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST、LLY 動能偏弱、均線盤整",
+                "en": "COST and LLY: momentum weak, MAs flat"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 2.09
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.75
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "危險訊號",
+            "en": "Danger signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "BND、TLT 同時出現 MACD 死亡交叉與 RSI 急轉直下，債券動能轉弱",
+                "en": "BND and TLT both printed a MACD death cross and an RSI plunge; bond momentum weakened"
+              },
+              "refs": [
+                {
+                  "symbol": "BND",
+                  "changePct": 0.11
+                },
+                {
+                  "symbol": "TLT",
+                  "changePct": 0.11
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "VT 出現 50／200 日線死亡交叉",
+                "en": "VT printed a 50/200-day death cross"
+              },
+              "refs": [
+                {
+                  "symbol": "VT",
+                  "changePct": 0.14
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "偏多訊號",
+            "en": "Bullish signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "MSFT 突破 200 日線；NVDA 出現超賣反彈",
+                "en": "MSFT crossed above the 200-day line; NVDA flagged an oversold rebound"
+              },
+              "refs": [
+                {
+                  "symbol": "MSFT",
+                  "changePct": 2.95
+                },
+                {
+                  "symbol": "NVDA",
+                  "changePct": 2.5
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "爆量上漲：PLTR、BRK-B、PG、V、AVGO",
+                "en": "Rose on a volume surge: PLTR, BRK-B, PG, V, AVGO"
+              },
+              "refs": [
+                {
+                  "symbol": "PLTR",
+                  "changePct": 4.86
+                },
+                {
+                  "symbol": "BRK-B",
+                  "changePct": 1.69
+                },
+                {
+                  "symbol": "PG",
+                  "changePct": 1.38
+                },
+                {
+                  "symbol": "V",
+                  "changePct": 1.08
+                },
+                {
+                  "symbol": "AVGO",
+                  "changePct": 0.51
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "VNQ 出現 50／200 日線黃金交叉",
+                "en": "VNQ printed a 50/200-day golden cross"
+              },
+              "refs": [
+                {
+                  "symbol": "VNQ",
+                  "changePct": 0.05
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "規則歷史",
+            "en": "Rule history"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "過去 5 年，今天出現的危險與偏多規則之後 20 天表現都和平常差不多（平常平均 1.65%）",
+                "en": "Over the past 5 years, all of today's danger and bullish rules were followed by roughly normal 20-day returns (baseline avg 1.65%)"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "例：爆量上漲 894 次，之後 20 天平均 2.13%、上漲機率 61.89%",
+                "en": "E.g. volume-surge rallies: 894 events, avg 20-day return 2.13%, up 61.89% of the time"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "news": {
+      "status": "done",
+      "dataDate": "2026-12-20",
+      "summary": {
+        "zh": "參議院通過晶片出口管制法案送眾議院；本週為假期縮短交易週",
+        "en": "The Senate passed chip export-control bills and sent them to the House; this is a holiday-shortened trading week"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "重大財經新聞",
+            "en": "Major market news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "CNBC：參議院在 Nvidia 爭議中通過晶片出口管制法案，送交眾議院",
+                "en": "CNBC: the Senate approved chip export-control bills amid an Nvidia scandal and sent them to the House"
+              },
+              "refs": [
+                {
+                  "symbol": "NVDA",
+                  "changePct": 2.5
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "CNBC：本週為假期縮短的交易週，整理 3 件值得關注的事",
+                "en": "CNBC: three big things to watch in the holiday-shortened trading week"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：美國國防支出法案卡在參議院，留給民主黨主導的國會",
+                "en": "Reuters: the US defense spending bill stalled in the Senate, left for the Democratic-controlled Congress"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：葉門胡塞組織以無人機攻擊沙烏地天然氣公司",
+                "en": "Reuters: Yemen's Houthis hit a Saudi gas company with a drone"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "中東其他消息：貝魯特真主黨集會一人死亡、德黑蘭附近車輛爆炸兩人死亡",
+                "en": "Other Middle East news: one killed at a Hezbollah rally in Beirut; two killed in a vehicle explosion near Tehran"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "關注股票新聞",
+            "en": "Watch-list news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "素材中 COST、XLE、AMZN、TSLA、LLY 都沒有新聞",
+                "en": "No news in the materials for COST, XLE, AMZN, TSLA or LLY"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "7 天內財報",
+            "en": "Earnings in 7 days"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "素材中沒有觀察清單股票在 7 天內公布財報",
+                "en": "No watch-list earnings are scheduled within 7 days in the materials"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "fundamental": {
+      "status": "done",
+      "dataDate": "2026-12-18",
+      "summary": {
+        "zh": "TSLA 本益比 437.03 最高、VWO 4.47 最低；TLT 殖利率 5.28% 居首",
+        "en": "TSLA has the highest P/E at 437.03 and VWO the lowest at 4.47; TLT leads yield at 5.28%"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "本益比",
+            "en": "P/E"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TSLA 437.03、PLTR 134.38、AMD 109.58、聯發科 58.36、ABBV 49",
+                "en": "Highest: TSLA 437.03, PLTR 134.38, AMD 109.58, MediaTek 58.36, ABBV 49"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 4.6
+                },
+                {
+                  "symbol": "PLTR",
+                  "changePct": 4.86
+                },
+                {
+                  "symbol": "AMD"
+                },
+                {
+                  "symbol": "2454.TW"
+                },
+                {
+                  "symbol": "ABBV"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "最低：VWO 4.47、VXUS 8.94、GS 11.83、JPM 12.62、XLE 13.24",
+                "en": "Lowest: VWO 4.47, VXUS 8.94, GS 11.83, JPM 12.62, XLE 13.24"
+              },
+              "refs": [
+                {
+                  "symbol": "VWO",
+                  "changePct": -2.34
+                },
+                {
+                  "symbol": "VXUS"
+                },
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "JPM"
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 2.32
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股：COST 46.52、LLY 43、AMZN 21.37",
+                "en": "Watch list: COST 46.52, LLY 43, AMZN 21.37"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 2.09
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.75
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": 1.91
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "殖利率",
+            "en": "Dividend yield"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TLT 5.28%、VXUS 4.57%、富邦台50 4.26%、SGOV 3.98%、BND 3.84%",
+                "en": "Highest: TLT 5.28%, VXUS 4.57%, Fubon TW50 4.26%, SGOV 3.98%, BND 3.84%"
+              },
+              "refs": [
+                {
+                  "symbol": "TLT",
+                  "changePct": 0.11
+                },
+                {
+                  "symbol": "VXUS"
+                },
+                {
+                  "symbol": "006208.TW"
+                },
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "BND",
+                  "changePct": 0.11
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股 COST 殖利率 3.43%、XLE 2.54%",
+                "en": "Watch list: COST yields 3.43%, XLE 2.54%"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 2.09
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 2.32
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "52 週高低點",
+            "en": "52-week range"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "SGOV 距 52 週高點僅 -0.01%；PG 距高點 -2.22%",
+                "en": "SGOV is just -0.01% from its 52-week high; PG is -2.22% from its high"
+              },
+              "refs": [
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "PG",
+                  "changePct": 1.38
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "BND 距高點 -2.52%、距低點 +2.49%；VWO 距低點 +4.24%",
+                "en": "BND is -2.52% from its high and +2.49% from its low; VWO is +4.24% above its low"
+              },
+              "refs": [
+                {
+                  "symbol": "BND",
+                  "changePct": 0.11
+                },
+                {
+                  "symbol": "VWO",
+                  "changePct": -2.34
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股距高點：TSLA -21.15%、XLE -14.4%、LLY -10.86%",
+                "en": "Watch list from 52-week high: TSLA -21.15%, XLE -14.4%, LLY -10.86%"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 4.6
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 2.32
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.75
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "debate": {
+      "status": "done",
+      "dataDate": "2026-12-18",
+      "summary": {
+        "zh": "上漲家數 88%、美股轉為反彈回升；但台股仍在恐慌，債券動能轉弱",
+        "en": "88% of names rose and the US regime turned to rebound, but Taiwan stays in panic and bonds lost momentum"
+      },
+      "bull": [
+        {
+          "text": {
+            "zh": "漲跌家數 44 比 6，上漲比例 88%；VOO 漲 1.48%、QQQ 漲 1.57%",
+            "en": "Breadth was 44 up vs 6 down (88%); VOO rose 1.48% and QQQ 1.57%"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 1.48
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 1.57
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "美股市場狀態由 ML 分群轉為「反彈回升」；QQQ 近 30 天漲 3.32%",
+            "en": "The ML regime for US stocks turned to rebound; QQQ is up 3.32% over 30 days"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 1.48
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 1.57
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "偏多訊號 11 檔：TSLA、XLE、MSFT 突破 200 日線，NVDA 超賣反彈",
+            "en": "11 names flagged bullish signals: TSLA, XLE and MSFT crossed above the 200-day line, NVDA an oversold rebound"
+          },
+          "refs": [
+            {
+              "symbol": "TSLA",
+              "changePct": 4.6
+            },
+            {
+              "symbol": "XLE",
+              "changePct": 2.32
+            },
+            {
+              "symbol": "MSFT",
+              "changePct": 2.95
+            },
+            {
+              "symbol": "NVDA",
+              "changePct": 2.5
+            }
+          ]
+        }
+      ],
+      "bear": [
+        {
+          "text": {
+            "zh": "台股仍在「高波動（恐慌）」第 30 天，0050 20 日波動 58.6%、距高點 -22.7%",
+            "en": "Taiwan remains in a high-volatility (panic) regime for 30 days; 0050's 20-day vol is 58.6%, drawdown -22.7%"
+          },
+          "refs": [
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "VOO 近 30 天仍跌 0.78%、VT 跌 2.3%；VT 出現 50／200 日線死亡交叉",
+            "en": "VOO is still down 0.78% over 30 days and VT 2.3%; VT printed a 50/200-day death cross"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 1.48
+            },
+            {
+              "symbol": "VT",
+              "changePct": 0.14
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "BND、TLT 動能轉弱；VWO、GLD 逆勢下跌；中東衝突消息不斷",
+            "en": "BND and TLT lost momentum; VWO and GLD fell against the trend; Middle East conflict headlines continue"
+          },
+          "refs": [
+            {
+              "symbol": "BND",
+              "changePct": 0.11
+            },
+            {
+              "symbol": "TLT",
+              "changePct": 0.11
+            },
+            {
+              "symbol": "VWO",
+              "changePct": -2.34
+            },
+            {
+              "symbol": "GLD",
+              "changePct": -1.53
+            }
+          ]
+        }
+      ],
+      "sections": []
+    },
+    "lead": {
+      "status": "done",
+      "dataDate": "2026-12-18",
+      "summary": {
+        "zh": "美股普漲、狀態轉為反彈回升；台股仍在恐慌，債券動能轉弱",
+        "en": "US stocks rose broadly and the regime turned to rebound; Taiwan stays in panic and bonds weakened"
+      },
+      "points": [
+        {
+          "text": {
+            "zh": "美股普漲：VOO 漲 1.48%、QQQ 漲 1.57%，漲跌家數 44 比 6；美股狀態轉為「反彈回升」",
+            "en": "Broad US gains: VOO +1.48%, QQQ +1.57%, breadth 44 up vs 6 down; the US regime turned to rebound"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 1.48
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 1.57
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "台股仍在「高波動（恐慌）」第 30 天，0050 距高點 -22.7%",
+            "en": "Taiwan remains in a high-volatility (panic) regime for 30 days; 0050 is -22.7% from its peak"
+          },
+          "refs": [
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "偏多訊號增加：TSLA 漲 4.6%、MSFT、XLE 突破 200 日線，PLTR 漲 4.86% 爆量；過去這些規則之後 20 天和平常差不多",
+            "en": "More bullish signals: TSLA (+4.6%), MSFT and XLE crossed above the 200-day line, PLTR (+4.86%) rose on volume; historically these rules were followed by roughly normal 20-day returns"
+          },
+          "refs": [
+            {
+              "symbol": "TSLA",
+              "changePct": 4.6
+            },
+            {
+              "symbol": "MSFT",
+              "changePct": 2.95
+            },
+            {
+              "symbol": "XLE",
+              "changePct": 2.32
+            },
+            {
+              "symbol": "PLTR",
+              "changePct": 4.86
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "債券轉弱：BND、TLT 出現 MACD 死亡交叉與 RSI 急轉直下；VT 出現死亡交叉",
+            "en": "Bonds weakened: BND and TLT printed MACD death crosses and RSI plunges; VT printed a death cross"
+          },
+          "refs": [
+            {
+              "symbol": "BND",
+              "changePct": 0.11
+            },
+            {
+              "symbol": "TLT",
+              "changePct": 0.11
+            },
+            {
+              "symbol": "VT",
+              "changePct": 0.14
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "新聞：參議院通過晶片出口管制法案送眾議院；本週為假期縮短交易週",
+            "en": "News: the Senate passed chip export-control bills, now headed to the House; this is a holiday-shortened trading week"
+          },
+          "refs": [
+            {
+              "symbol": "NVDA",
+              "changePct": 2.5
+            }
+          ]
+        }
+      ],
+      "sections": []
+    }
+  }
+}

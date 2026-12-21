@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "sample": false,
+  "week": "2026-12-14",
+  "basedOn": [
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21"
+  ],
+  "generatedAt": "2026-12-21T00:26:49Z",
+  "summary": {
+    "zh": "美股從恐慌連續反彈、週末轉為反彈回升；台股恐慌延續，債券由穩轉弱",
+    "en": "US stocks rebounded from panic and the regime turned to rebound by week's end; Taiwan's panic persisted and bonds went from steady to weak"
+  },
+  "points": [
+    {
+      "text": {
+        "zh": "美股前兩天下跌（漲跌家數 12 比 38、9 比 41），之後連三天上漲，上漲家數升到 68%、86%、88%",
+        "en": "US stocks fell the first two days (breadth 12-38, 9-41), then rose three straight days with up-share climbing to 68%, 86% and 88%"
+      },
+      "refs": [
+        {
+          "symbol": "VOO"
+        },
+        {
+          "symbol": "QQQ"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "美股（VOO）市場狀態整週多在「高波動（恐慌）」，最後一份報告轉為「反彈回升」",
+        "en": "The US (VOO) regime was in high-volatility (panic) most of the week and turned to rebound in the latest report"
+      },
+      "refs": [
+        {
+          "symbol": "VOO"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "台股（0050）恐慌狀態從 26 天拉長到 30 天，距高點在 -22.7% 到 -27% 之間",
+        "en": "Taiwan's (0050) panic regime stretched from 26 to 30 days, with drawdown between -22.7% and -27%"
+      },
+      "refs": [
+        {
+          "symbol": "0050.TW"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "半導體由弱轉強：週初 NVDA 貼近 52 週低點，之後 AMD 突破 200 日線、NVDA 出現超賣反彈",
+        "en": "Chips turned from weak to strong: NVDA was near its 52-week low early on, then AMD crossed above the 200-day line and NVDA flagged an oversold rebound"
+      },
+      "refs": [
+        {
+          "symbol": "NVDA"
+        },
+        {
+          "symbol": "AMD"
+        },
+        {
+          "symbol": "SMH"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "死亡交叉反覆出現：TSM、QQQ、VT 先後出現 50／200 日線死亡交叉；歷史上之後 20 天多和平常差不多",
+        "en": "Death crosses kept appearing: TSM, QQQ and VT printed 50/200-day death crosses; historically these were followed by roughly normal 20-day returns"
+      },
+      "refs": [
+        {
+          "symbol": "TSM"
+        },
+        {
+          "symbol": "QQQ"
+        },
+        {
+          "symbol": "VT"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "債券由穩轉弱：週初 TLT 突破 200 日線，週末 BND、TLT 出現 MACD 死亡交叉",
+        "en": "Bonds went from steady to weak: TLT crossed above its 200-day line early, while BND and TLT printed MACD death crosses by week's end"
+      },
+      "refs": [
+        {
+          "symbol": "TLT"
+        },
+        {
+          "symbol": "BND"
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "heading": {
+        "zh": "本週新聞主題",
+        "en": "This week's news themes"
+      },
+      "items": [
+        {
+          "text": {
+            "zh": "中東航運風險：伊朗下令突破封鎖、巴斯拉與荷莫茲附近油輪遇襲，油價一度收漲 4%",
+            "en": "Middle East shipping risk: Iran ordered a blockade breach and tankers were hit near Basra and Hormuz; oil settled up 4% on one day"
+          },
+          "refs": [
+            {
+              "symbol": "XLE"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "油價先跌到四個月低點、後又急漲；金價受升息預期影響起伏",
+            "en": "Oil first fell to a four-month low and then spiked; gold swung with rate-hike expectations"
+          },
+          "refs": [
+            {
+              "symbol": "GLD"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "財報與晶片：ORCL、UNH 公布財報或展望，美光營收成長逾 4 倍；參議院通過晶片出口管制法案",
+            "en": "Earnings and chips: ORCL and UNH reported or gave outlooks, Micron's revenue more than quadrupled; the Senate passed chip export-control bills"
+          },
+          "refs": [
+            {
+              "symbol": "ORCL"
+            },
+            {
+              "symbol": "UNH"
+            },
+            {
+              "symbol": "NVDA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "下週觀察",
+        "en": "What to watch next week"
+      },
+      "items": [
+        {
+          "text": {
+            "zh": "美股「反彈回升」狀態能否延續，台股恐慌是否結束",
+            "en": "Whether the US rebound regime holds and whether Taiwan's panic regime ends"
+          },
+          "refs": [
+            {
+              "symbol": "VOO"
+            },
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "債券 BND、TLT 動能轉弱是否延續；本週為假期縮短交易週",
+            "en": "Whether the weaker momentum in BND and TLT persists; this is a holiday-shortened trading week"
+          },
+          "refs": [
+            {
+              "symbol": "BND"
+            },
+            {
+              "symbol": "TLT"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "中東衝突與油價消息，以及晶片出口管制法案在眾議院的進度",
+            "en": "Middle East conflict and oil headlines, plus progress of the chip export-control bills in the House"
+          },
+          "refs": []
+        }
+      ]
+    }
+  ]
+}
