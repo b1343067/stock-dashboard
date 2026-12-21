@@ -16,6 +16,7 @@ import { LAB_HREF } from "../lib/route";
 import { doneCount, pick, reportStale, ROLE_ORDER } from "../lib/aiReport";
 import { getLang, t } from "../lib/i18n";
 import type { AiReport, AiRoleKey, AiWeekly } from "../lib/types";
+import { startTour } from "../lib/tour";
 
 interface Props {
   redUp: boolean;
@@ -164,14 +165,18 @@ export default function OfficePage({ redUp, chartHref }: Props) {
           </div>
         )}
         {/* 左下角（房間外的空白處，不會擋到物件標籤）：今日氣氛的來源，點了到 ML 實驗室看說明 */}
-        {mood && (
-          <div className="office-hud office-hud-bottom">
+        <div className="office-hud office-hud-bottom">
+          {mood && (
             <a className="hud-chip hud-mood" href={LAB_HREF} title={t("市場狀態（看說明）")}>
               <i style={{ background: `var(${REGIME_COLOR[mood.key]})` }} aria-hidden="true" />
               {t(mood.label)} {t(mood.name)}
             </a>
-          </div>
-        )}
+          )}
+          {/* 上台 demo 用：網站自己一步一步介紹功能（講稿就在畫面上） */}
+          <button type="button" className="hud-chip hud-tour" onClick={startTour}>
+            {t("簡報模式")}
+          </button>
+        </div>
       </OfficeScene>
 
       {state === "loading" && !report && <div className="office-brief-skeleton" aria-hidden="true" />}

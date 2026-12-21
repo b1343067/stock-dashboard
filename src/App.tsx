@@ -32,6 +32,8 @@ const DcaPage = lazy(() => import("./pages/DcaPage"));
 const ReportPage = lazy(() => import("./pages/ReportPage"));
 // 提醒面板只有打開時才需要
 const AlertsPanel = lazy(() => import("./components/AlertsPanel"));
+// 簡報模式（上台 demo）只有打開時才需要
+const DemoTour = lazy(() => import("./components/DemoTour"));
 import { loadIndex } from "./lib/data";
 import { checkFreshness } from "./lib/freshness";
 import { alertState } from "./lib/alerts";
@@ -40,6 +42,7 @@ import { chartHref, useHashRoute } from "./lib/route";
 import { useStoredState } from "./lib/storage";
 import type { IndexData, Timeframe } from "./lib/types";
 import { t, useLang } from "./lib/i18n";
+import { isDemoUrl, TOUR_EVENT } from "./lib/tour";
 
 export default function App() {
   // 語言切換時，下面的畫面用 key 整個重新建立：每個元件都會用新語言重新顯示
@@ -69,6 +72,25 @@ export default function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [route.page]);
+
+  // 簡報模式：網址帶 ?demo 直接開始；辦公室、頁尾的「簡報模式」按鈕送 TOUR_EVENT 事件打開
+  const [touring, setTouring] = useState(() => isDemoUrl(window.location.search));
+  useEffect(() => {
+    const on = () => setTouring(true);
+    window.addEventListener(TOUR_EVENT, on);
+    return () => {
+      window.removeEventListener(TOUR_EVENT, on);
+    };
+  }, []);
+  const closeTour = useCallback(() => {
+    setTouring(false);
+    // 拿掉網址的 ?demo，重新整理才不會又跑進簡報模式
+    try {
+      if (isDemoUrl(window.location.search)) window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+    } catch {
+      // 忽略：最多就是重新整理時再開一次簡報模式
+    }
+  }, []);
 
   // 離線偵測：沒網路時顯示提示（Service Worker 會提供上次存下來的資料）
   const [online, setOnline] = useState(() => navigator.onLine);
@@ -178,6 +200,12 @@ export default function App() {
       {alertPanel && (
         <Suspense fallback={null}>
           <AlertsPanel tickers={index?.tickers ?? []} quotes={quotes} prefill={alertPanel.prefill} onClose={closeAlerts} />
+        </Suspense>
+      )}
+
+      {touring && (
+        <Suspense fallback={null}>
+          <DemoTour tickerCount={index?.tickers.length ?? 0} onClose={closeTour} />
         </Suspense>
       )}
     </div>

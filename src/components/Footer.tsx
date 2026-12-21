@@ -3,6 +3,7 @@
 
 import { getLang, t } from "../lib/i18n";
 import { dcaHref, HEALTH_HREF } from "../lib/route";
+import { startTour } from "../lib/tour";
 
 export default function Footer() {
   return (
@@ -18,6 +19,8 @@ export default function Footer() {
       <p className="small footer-links">
         <a href={HEALTH_HREF}>{t("資料健康")}</a>
         <a href={dcaHref()}>{t("定期定額回測")}</a>
+        {/* 上台 demo 用：網站自己一步一步介紹功能 */}
+        <button type="button" className="linkish" onClick={startTour}>{t("簡報模式")}</button>
       </p>
     </footer>
   );
