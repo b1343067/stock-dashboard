@@ -55,7 +55,7 @@ test("資產配置：從投資組合頁進入、填問卷、看結果、儲存�
   await expect(page.locator(".alloc-profile-name")).toHaveText("保守型");
   await expect(page.locator(".alloc-saved")).toContainText("VOO");
   const stored = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("stockdash:allocation:")).sort());
-  expect(stored).toEqual(["stockdash:allocation:kyc", "stockdash:allocation:mode", "stockdash:allocation:settings", "stockdash:allocation:target", "stockdash:allocation:views"]);
+  expect(stored).toEqual(["stockdash:allocation:bucketCash", "stockdash:allocation:kyc", "stockdash:allocation:mode", "stockdash:allocation:settings", "stockdash:allocation:target", "stockdash:allocation:views"]);
   await errs.expectNoErrors();
 });
 

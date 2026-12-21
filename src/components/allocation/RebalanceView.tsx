@@ -37,6 +37,8 @@ import type { IndexData } from "../../lib/types";
 import BacktestCard from "./BacktestCard";
 import HistoryCard from "./HistoryCard";
 import RebalanceSettingsForm, { DEST_LABEL, RULE_LABEL } from "./RebalanceSettingsForm";
+import { coreTarget } from "../../lib/buckets";
+import { loadBucketCashTwd } from "../../lib/bucketStore";
 import { useUsdPrices } from "./useUsdPrices";
 
 interface Props {
@@ -59,7 +61,9 @@ function usePersisted<T>(key: string, sanitize: (raw: unknown) => T) {
   return [value, set] as const;
 }
 
-export default function RebalanceView({ index, target, years }: Props) {
+export default function RebalanceView({ index, target: savedTarget, years }: Props) {
+  // 先把第一版存在再平衡設定裡的避險現金搬走（要在讀再平衡設定之前，否則舊值會被寫回去）
+  useState(() => loadBucketCashTwd(index?.fx?.USDTWD ?? 32));
   const [s, setS] = usePersisted<RebalanceSettings>(KEY_REBALANCE, sanitizeRebalanceSettings);
   const [history, setHistory] = usePersisted<RebalanceRecord[]>(KEY_HISTORY, sanitizeHistory);
   const [held, setHeld] = useState(() => loadHoldings(splitsOf(index)));
@@ -79,6 +83,13 @@ export default function RebalanceView({ index, target, years }: Props) {
     for (const h of held.holdings) if (h.type === "core") m.set(h.symbol, (m.get(h.symbol) ?? 0) + h.shares);
     return m;
   }, [held]);
+  // 再平衡只管核心：目標裡被你標成衛星（短線）的股票拿掉（不然衛星的 NVDA 會被當成 0 股，一直叫你買）
+  const ct = useMemo(() => (savedTarget && !held.isSample ? coreTarget(savedTarget.weights, held.holdings) : null), [savedTarget, held]);
+  const target = useMemo(
+    () => (savedTarget && ct ? (ct.weights ? { ...savedTarget, weights: ct.weights } : null) : savedTarget),
+    [savedTarget, ct],
+  );
+  const dropped = ct?.dropped ?? [];
   const targetSyms = useMemo(() => (target ? Object.keys(target.weights) : []), [target]);
   const noPrice = targetSyms.filter((k) => priceUsd(k) === null);
   const outside = [...core.entries()].filter(([k]) => !targetSyms.includes(k)).map(([k, sh]) => ({ symbol: k, value: sh * (priceUsd(k) ?? 0) }));
@@ -134,6 +145,7 @@ export default function RebalanceView({ index, target, years }: Props) {
   if (!target) {
     return (
       <section className="card">
+        {dropped.length > 0 && <p className="warn-text">{t("目標配置裡的資產都是你的衛星持股（{0}），再平衡只管核心。", [dropped.join("、")])}</p>}
         <p>{t("還沒有目標配置。請先到「配置」分頁算出配置並按「儲存為我的目標配置」。")}</p>
         <a className="btn-primary btn-link-as-button" href={ALLOCATION_HREF}>
           {t("去設定目標配置")}
@@ -185,6 +197,12 @@ export default function RebalanceView({ index, target, years }: Props) {
 
   return (
     <div className="alloc">
+      {dropped.length > 0 && (
+        <div className="banner" role="status">
+          {t("{0} 是你的衛星（短線）持股，自己操盤，不列入再平衡；目標配置裡它的比重已按比例分給其他核心資產。", [dropped.join("、")])}{" "}
+          <a href={ALLOCATION_HREF}>{t("想從目標拿掉：回配置勾「核心只放 ETF」重新存 →")}</a>
+        </div>
+      )}
       {drift.emergency && (
         <div className="banner reb-alert" role="alert">
           <b>{t("⚠️ 偏離超過緊急門檻（±{0} 個百分點）", [s.emergencyPct])}</b>

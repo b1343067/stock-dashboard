@@ -596,7 +596,8 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
       </div>
 
       {/* 整體的三層比例（核心／衛星／現金）放最上面：下面機器人算的只是「核心」裡怎麼分 */}
-      {tab === "plan" && <BucketCard index={index} holdings={held.holdings} isSample={held.isSample} />}
+      {/* 等匯率讀到才顯示：現金是台幣、持股要換美元 */}
+      {tab === "plan" && index && <BucketCard index={index} holdings={held.holdings} isSample={held.isSample} />}
       {tab === "plan" && (
         <div className="segmented alloc-mode" role="radiogroup" aria-label={t("顯示方式")}>
           {(

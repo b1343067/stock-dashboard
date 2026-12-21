@@ -38,17 +38,32 @@ test("三層比例：現在 vs 目標、衛星超過上限提醒、存目標會�
   await card.getByLabel("現金 %").fill("15");
   await card.getByRole("button", { name: "儲存目標比例" }).click();
   await expect(card.getByRole("status")).toContainText("短線上限 29.4%");
-  await expect(card.getByRole("status")).toContainText("現金目標 20%");
   const stored = await page.evaluate(() => ({
     p: JSON.parse(localStorage.getItem("stockdash:portfolio:settings") ?? "{}").shortCapPct,
-    r: JSON.parse(localStorage.getItem("stockdash:allocation:rebalance") ?? "{}").cashTargetPct,
+    r: JSON.parse(localStorage.getItem("stockdash:allocation:rebalance") ?? "{}"),
     b: JSON.parse(localStorage.getItem("stockdash:allocation:buckets") ?? "{}"),
+    c: JSON.parse(localStorage.getItem("stockdash:allocation:bucketCash") ?? "0"),
   }));
-  expect(stored).toEqual({ p: 29.4, r: 20, b: { core: 60, sat: 25, cash: 15 } });
+  expect(stored.p).toBe(29.4);
+  expect(stored.b).toEqual({ core: 60, sat: 25, cash: 15 });
+  // 第一版存在再平衡的現金搬到避險現金（台幣），再平衡的不會再被拿去買股票
+  expect(stored.c).toBeGreaterThan(800 * 20);
+  expect(stored.r.cashUsd).toBe(0);
 
   // 重新整理後目標還在
   await page.reload();
   await expect(page.locator(".bucket-rows li", { hasText: "衛星" })).toContainText("上限 25%");
+  await errs.expectNoErrors();
+});
+
+test("再平衡只管核心：衛星持有的 NVDA 不會被叫你買", async ({ page }) => {
+  const errs = trackErrors(page);
+  await seed(page, { "allocation:target": { weights: { VOO: 0.5, TLT: 0.3, NVDA: 0.2 }, source: "bl", profile: "穩健型", savedAt: "2026-12-01" } });
+  await page.goto("/#/allocation/rebalance");
+  await expect(page.getByRole("status").filter({ hasText: "NVDA 是你的衛星" })).toBeVisible();
+  // 偏離表只列核心目標的資產
+  await expect(page.locator("td", { hasText: /^NVDA$/ })).toHaveCount(0);
+  await expect(page.locator("td", { hasText: /^VOO$/ })).not.toHaveCount(0);
   await errs.expectNoErrors();
 });
 

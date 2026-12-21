@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bucketMix, bucketSync, bucketsValid, bucketValues, DEFAULT_BUCKETS, sanitizeBuckets, splitEtf } from "./buckets";
+import { coreTarget, sanitizeCash, bucketMix, bucketSync, bucketsValid, bucketValues, DEFAULT_BUCKETS, sanitizeBuckets, splitEtf } from "./buckets";
 import type { Holding } from "./portfolio";
 
 const h = (symbol: string, shares: number, type: "core" | "short"): Holding => ({ id: symbol, symbol, shares, cost: 1, type, tpPct: null, slPct: null });
@@ -57,5 +57,25 @@ describe("核心／衛星／現金", () => {
   it("ETF／個股／不知道", () => {
     const r = splitEtf(["VOO", "NVDA", "NEW"], { VOO: { quoteType: "ETF" }, NVDA: { quoteType: "EQUITY" }, NEW: null });
     expect(r).toEqual({ etfs: ["VOO"], stocks: ["NVDA"], unknown: ["NEW"] });
+  });
+
+  it("再平衡只管核心：衛星（短線）持有、沒有核心部位的股票從目標拿掉，其他調成 100%", () => {
+    const w = { VOO: 0.5, TLT: 0.3, NVDA: 0.2 };
+    const r = coreTarget(w, [h("VOO", 1, "core"), h("NVDA", 5, "short")]);
+    expect(r.dropped).toEqual(["NVDA"]);
+    expect(r.weights!.VOO).toBeCloseTo(0.625, 12);
+    expect(r.weights!.TLT).toBeCloseTo(0.375, 12);
+    // 同一檔也有核心部位 → 保留
+    expect(coreTarget(w, [h("NVDA", 1, "core"), h("NVDA", 5, "short")]).dropped).toEqual([]);
+    // 沒有衛星 → 原樣
+    expect(coreTarget(w, []).weights).toBe(w);
+    // 全部被拿掉
+    expect(coreTarget({ NVDA: 1 }, [h("NVDA", 5, "short")]).weights).toBeNull();
+  });
+
+  it("避險現金", () => {
+    expect(sanitizeCash(50000)).toBe(50000);
+    expect(sanitizeCash(-1)).toBe(0);
+    expect(sanitizeCash("x")).toBe(0);
   });
 });

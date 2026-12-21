@@ -152,3 +152,32 @@ export function splitEtf(symbols: string[], info: Record<string, { quoteType?: s
   }
   return { etfs, stocks, unknown };
 }
+
+// ---- 再平衡只管核心 ----
+
+/**
+ * 目標配置 → 再平衡用的「核心目標」：使用者標成短線（衛星）、而且沒有核心部位的股票拿掉，
+ * 剩下的權重依比例調成 100%。
+ * 為什麼？目標配置可能是在「核心只放 ETF」之前存的（例如裡面有 NVDA），
+ * 而再平衡只看核心持股 → 衛星裡的 NVDA 被當成 0 股 → 一直叫使用者「買進 NVDA」（使用者實際遇到）。
+ * 衛星是自己操盤的，不該被再平衡碰。全部都被拿掉 → weights 是 null。
+ */
+export function coreTarget(weights: Record<string, number>, holdings: Holding[]): { weights: Record<string, number> | null; dropped: string[] } {
+  const coreSyms = new Set(holdings.filter((h) => h.type === "core" && h.shares > 0).map((h) => h.symbol));
+  const satSyms = new Set(holdings.filter((h) => h.type === "short" && h.shares > 0).map((h) => h.symbol));
+  const dropped = Object.keys(weights).filter((s) => satSyms.has(s) && !coreSyms.has(s));
+  if (dropped.length === 0) return { weights, dropped };
+  const kept = Object.entries(weights).filter(([s, w]) => !dropped.includes(s) && w > 0);
+  const sum = kept.reduce((a, [, w]) => a + w, 0);
+  if (!(sum > 0)) return { weights: null, dropped };
+  return { weights: Object.fromEntries(kept.map(([s, w]) => [s, w / sum])), dropped };
+}
+
+// ---- 避險現金（自己管理，和再平衡的「累積現金」分開）----
+
+export const KEY_BUCKET_CASH = "allocation:bucketCash";
+
+/** 存的是台幣金額；格式不對 → 0 */
+export function sanitizeCash(raw: unknown): number {
+  return typeof raw === "number" && Number.isFinite(raw) && raw > 0 ? Math.min(raw, 1e12) : 0;
+}

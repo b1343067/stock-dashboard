@@ -1,15 +1,15 @@
 // 核心／衛星／現金：資產配置頁最上面的「整體比例」（使用者的架構：衛星自己操盤＋核心照目標比例＋現金避險）
 // 計算在 lib/buckets.ts；這裡只負責顯示與存設定。
-// 目標存在 allocation:buckets，存的時候同步換算到：
-//   投資組合的「短線比例上限」（portfolio:settings）、再平衡的「現金目標權重」（allocation:rebalance）
-// 現金金額也存在再平衡設定的 cashUsd（兩邊共用同一個數字）。
+// 使用者：「幫我看好核心的比例；衛星自己操盤、現金也大概自己操盤」→
+//   核心裡各檔的比例交給再平衡（只管核心）；這張卡片只是整體鳥瞰，只有衛星超過上限才警告。
+// 目標存在 allocation:buckets，衛星上限同步換算到投資組合的「短線比例上限」（portfolio:settings）。
+// 現金存在 allocation:bucketCash（lib/bucketStore.ts），和再平衡「等著投入的錢」分開，再平衡不會花掉它。
 // ⚠️ 金額與持股只在瀏覽器，不會送出。
 
 import { useMemo, useState } from "react";
 import Note from "../Note";
-import { BUCKET_BAND, BUCKET_KEYS, bucketMix, bucketSync, bucketsValid, bucketValues, sanitizeBuckets, type BucketKey, type BucketTargets } from "../../lib/buckets";
-import { KEY_REBALANCE } from "../../lib/allocationStore";
-import { sanitizeRebalanceSettings } from "../../lib/rebalance";
+import { BUCKET_KEYS, bucketMix, bucketSync, bucketsValid, bucketValues, sanitizeBuckets, type BucketKey, type BucketTargets } from "../../lib/buckets";
+import { KEY_BUCKETS, loadBucketCashTwd, saveBucketCashTwd } from "../../lib/bucketStore";
 import { sanitizeSettings as sanitizePortfolioSettings, type Holding } from "../../lib/portfolio";
 import { KEY_SETTINGS as KEY_PORTFOLIO_SETTINGS } from "../../lib/portfolioStore";
 import { readStorage, writeStorage } from "../../lib/storage";
@@ -17,8 +17,6 @@ import { fmtMoney } from "../../lib/format";
 import { t } from "../../lib/i18n";
 import { PORTFOLIO_HREF, REBALANCE_HREF } from "../../lib/route";
 import type { IndexData } from "../../lib/types";
-
-export const KEY_BUCKETS = "allocation:buckets";
 
 const NAME: Record<BucketKey, string> = { core: "核心", sat: "衛星", cash: "現金" };
 const ROLE: Record<BucketKey, string> = { core: "長期持有、照目標比例", sat: "自己操盤（短線持股）", cash: "避險、等機會" };
@@ -35,7 +33,8 @@ export default function BucketCard({ index, holdings, isSample }: Props) {
   const usdTwd = index?.fx?.USDTWD && index.fx.USDTWD > 0 ? index.fx.USDTWD : 32;
   const [targets, setTargets] = useState<BucketTargets>(() => sanitizeBuckets(readStorage<unknown>(KEY_BUCKETS, null)));
   const [draft, setDraft] = useState<BucketTargets>(targets);
-  const [cashUsd, setCashUsd] = useState(() => sanitizeRebalanceSettings(readStorage<unknown>(KEY_REBALANCE, null)).cashUsd);
+  const [cashTwd, setCashTwd] = useState(() => loadBucketCashTwd(usdTwd));
+  const cashUsd = cashTwd / usdTwd;
   const [saved, setSaved] = useState(false);
 
   const mix = useMemo(() => {
@@ -45,13 +44,8 @@ export default function BucketCard({ index, holdings, isSample }: Props) {
     return { v, m: bucketMix(v, targets) };
   }, [index, isSample, holdings, usdTwd, cashUsd, targets]);
 
-  // 現金用台幣輸入（台灣使用者比較直覺），存成美元（和再平衡設定共用）
-  const saveCash = (twd: number) => {
-    const usd = Number.isFinite(twd) && twd > 0 ? twd / usdTwd : 0;
-    setCashUsd(usd);
-    const reb = sanitizeRebalanceSettings(readStorage<unknown>(KEY_REBALANCE, null));
-    writeStorage(KEY_REBALANCE, { ...reb, cashUsd: usd });
-  };
+  // 現金用台幣輸入（台灣使用者比較直覺）
+  const saveCash = (twd: number) => setCashTwd(saveBucketCashTwd(twd));
 
   const draftOk = bucketsValid(draft);
   const sync = bucketSync(draft);
@@ -59,11 +53,9 @@ export default function BucketCard({ index, holdings, isSample }: Props) {
     if (!draftOk) return;
     setTargets(draft);
     writeStorage(KEY_BUCKETS, draft);
-    // 同步到投資組合與再平衡（分母不同，bucketSync 換算）
+    // 衛星上限同步到投資組合（分母不同，bucketSync 換算）
     const ps = sanitizePortfolioSettings(readStorage<unknown>(KEY_PORTFOLIO_SETTINGS, null));
     writeStorage(KEY_PORTFOLIO_SETTINGS, { ...ps, shortCapPct: sync.shortCapPct });
-    const reb = sanitizeRebalanceSettings(readStorage<unknown>(KEY_REBALANCE, null));
-    writeStorage(KEY_REBALANCE, { ...reb, cashTargetPct: sync.cashTargetPct });
     setSaved(true);
   };
 
@@ -100,23 +92,22 @@ export default function BucketCard({ index, holdings, isSample }: Props) {
       ) : (
         <ul className="bucket-rows">
           {m.rows.map((r) => (
-            <li key={r.key} className={r.status !== "ok" ? "is-warn" : ""}>
+            <li key={r.key} className={r.key === "sat" && r.status === "over" ? "is-warn" : ""}>
               <span className="bucket-name">
                 <i className="mini-swatch" style={{ background: COLOR[r.key] }} />
                 {t(NAME[r.key])}
               </span>
               <span className="num bucket-now">{r.pct.toFixed(1)}%</span>
-              <span className="muted small num">{r.key === "sat" ? t("上限 {0}%", [r.target]) : t("目標 {0}%", [r.target])}</span>
+              <span className="muted small num">{r.key === "sat" ? t("上限 {0}%", [r.target]) : t("參考 {0}%", [r.target])}</span>
               <span className="small bucket-status">
-                {r.status === "ok"
-                  ? r.key === "sat"
-                    ? t("在上限內")
-                    : t("在範圍內")
-                  : r.key === "sat"
+                {/* 只有衛星超過上限是警告；核心、現金的整體比例只是參考（使用者自己決定要放多少） */}
+                {r.key === "sat"
+                  ? r.status === "over"
                     ? t("⚠ 超過上限，約多 {0}", [usd(-r.moveUsd)])
-                    : r.status === "over"
-                      ? t("⚠ 偏多，約多 {0}", [usd(-r.moveUsd)])
-                      : t("⚠ 偏少，約少 {0}", [usd(r.moveUsd)])}
+                    : t("在上限內")
+                  : Math.abs(r.diff) < 0.5
+                    ? t("接近參考值")
+                    : t(r.diff > 0 ? "比參考多 {0} 個百分點" : "比參考少 {0} 個百分點", [Math.abs(r.diff).toFixed(1)])}
               </span>
             </li>
           ))}
@@ -126,11 +117,10 @@ export default function BucketCard({ index, holdings, isSample }: Props) {
       {m?.rows.find((r) => r.key === "sat" && r.status === "over") && (
         <p className="small">{t("衛星超過上限：先停利或停損一部分短線持股，把錢移回核心或現金。")}</p>
       )}
-      {m?.rows.find((r) => r.key === "core" && r.status !== "ok") && (
-        <p className="small">
-          {t("核心偏離目標：")} <a href={REBALANCE_HREF}>{t("去再平衡算要買賣多少 →")}</a>
-        </p>
-      )}
+      {/* 核心裡面各檔的比例才是網站幫你看的：交給再平衡（只算核心，衛星和避險現金不會被動到） */}
+      <p className="small">
+        {t("核心裡各檔的比例由再平衡幫你看：")} <a href={REBALANCE_HREF}>{t("去再平衡 →")}</a>
+      </p>
       {/* 現金要一直看得到（使用者找不到收起來的輸入框）；目標比例不常改才收起來 */}
       <label className="field bucket-cash">
         <span>{t("現金（台幣）")}</span>
@@ -140,9 +130,8 @@ export default function BucketCard({ index, holdings, isSample }: Props) {
           inputMode="decimal"
           min="0"
           step="1000"
-          key={usdTwd}
           aria-label={t("現金（台幣）")}
-          defaultValue={cashUsd > 0 ? Math.round(cashUsd * usdTwd) : ""}
+          defaultValue={cashTwd > 0 ? cashTwd : ""}
           placeholder={t("例如 100000")}
           onChange={(e) => saveCash(Number(e.target.value))}
         />
@@ -176,9 +165,9 @@ export default function BucketCard({ index, holdings, isSample }: Props) {
         <button type="button" className="btn-primary" disabled={!draftOk} onClick={saveTargets}>
           {t("儲存目標比例")}
         </button>
-        {saved && <p className="small" role="status">{t("已儲存，並同步到投資組合（短線上限 {0}%）與再平衡（現金目標 {1}%）。", [sync.shortCapPct, sync.cashTargetPct])}</p>}
+        {saved && <p className="small" role="status">{t("已儲存，並同步到投資組合（短線上限 {0}%）。", [sync.shortCapPct])}</p>}
         <Note>
-          {t("衛星是上限：超過才提醒，低於上限不用補。核心和現金偏離目標超過 ±{0} 個百分點才提醒。網站其他地方的分母不同，存的時候會自動換算：投資組合的「短線比例上限」＝衛星 ÷（核心＋衛星）；再平衡的「現金目標權重」＝現金 ÷（核心＋現金）。下面機器人算的建議配置只管「核心」裡面怎麼分。", [BUCKET_BAND])}
+          {t("衛星是上限：超過才提醒，低於上限不用補。核心和現金的整體比例只是參考，不會提醒；現金是你自己管理的避險資金，再平衡不會拿去買股票。投資組合的「短線比例上限」分母不含現金，存的時候會自動換算＝衛星 ÷（核心＋衛星）。核心裡各檔怎麼分，由下面的機器人建議和再平衡處理。")}
         </Note>
       </details>
     </section>
