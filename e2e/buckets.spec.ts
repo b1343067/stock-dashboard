@@ -30,7 +30,8 @@ test("三層比例：現在 vs 目標、衛星超過上限提醒、存目標會�
   // 30 股 NVDA 是短線（衛星），一定遠超過 20% 上限
   await expect(card.locator(".bucket-rows li", { hasText: "衛星" })).toContainText("超過上限");
 
-  await card.getByText("設定現金與目標比例").click();
+  await expect(card.getByLabel("現金（台幣）")).toBeVisible(); // 現金不用點開就能輸入
+  await card.getByText("調整目標比例").click();
   await card.getByLabel("核心 %").fill("60");
   await card.getByLabel("衛星上限 %").fill("25");
   await expect(card.getByRole("button", { name: "儲存目標比例" })).toBeDisabled(); // 60+25+10 ≠ 100

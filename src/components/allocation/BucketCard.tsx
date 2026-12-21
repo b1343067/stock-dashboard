@@ -131,25 +131,24 @@ export default function BucketCard({ index, holdings, isSample }: Props) {
           {t("核心偏離目標：")} <a href={REBALANCE_HREF}>{t("去再平衡算要買賣多少 →")}</a>
         </p>
       )}
-
-
+      {/* 現金要一直看得到（使用者找不到收起來的輸入框）；目標比例不常改才收起來 */}
+      <label className="field bucket-cash">
+        <span>{t("現金（台幣）")}</span>
+        <input
+          className="text-input num"
+          type="number"
+          inputMode="decimal"
+          min="0"
+          step="1000"
+          key={usdTwd}
+          aria-label={t("現金（台幣）")}
+          defaultValue={cashUsd > 0 ? Math.round(cashUsd * usdTwd) : ""}
+          placeholder={t("例如 100000")}
+          onChange={(e) => saveCash(Number(e.target.value))}
+        />
+      </label>
       <details className="alloc-details">
-        <summary>{t("設定現金與目標比例")}</summary>
-        <label className="field bucket-cash">
-          <span>{t("現金（台幣）")}</span>
-          <input
-            className="text-input num"
-            type="number"
-            inputMode="decimal"
-            min="0"
-            step="1000"
-            key={usdTwd}
-            aria-label={t("現金（台幣）")}
-            defaultValue={cashUsd > 0 ? Math.round(cashUsd * usdTwd) : ""}
-            placeholder="0"
-            onChange={(e) => saveCash(Number(e.target.value))}
-          />
-        </label>
+        <summary>{t("調整目標比例")}</summary>
         <div className="alloc-target-grid">
           {BUCKET_KEYS.map((k) => (
             <label key={k} className="field">
