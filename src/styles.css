@@ -2137,3 +2137,24 @@ select, .text-input, .num-input, textarea { border-color: transparent; backgroun
 @media (prefers-reduced-motion: reduce) {
   .tour-spot, .tour-dots i { transition: none; }
 }
+
+/* ===== 核心／衛星／現金（components/allocation/BucketCard.tsx）===== */
+.bucket-bars { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 10px; }
+.bucket-bar-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; align-items: center; }
+.bucket-bar { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: var(--fill); }
+.bucket-bar span { display: block; height: 100%; }
+.bucket-card .mini-legend small { margin-left: 2px; }
+.bucket-rows { list-style: none; margin: 4px 0 10px; padding: 0; display: flex; flex-direction: column; }
+.bucket-rows li { display: grid; grid-template-columns: 76px 64px 84px minmax(0, 1fr); gap: 8px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); }
+.bucket-rows li:first-child { border-top: 0; }
+.bucket-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.bucket-now { font-weight: 600; font-size: 16px; }
+.bucket-status { color: var(--text-2); }
+.bucket-rows li.is-warn .bucket-status { color: var(--warn-text); font-weight: 600; }
+.bucket-cash { max-width: 240px; margin: 6px 0 4px; }
+.alloc-etf-only { margin: 10px 0 4px; }
+.alloc-chip.is-off { opacity: 0.45; text-decoration: line-through; }
+@media (max-width: 480px) {
+  .bucket-rows li { grid-template-columns: 64px 56px minmax(0, 1fr); }
+  .bucket-rows li .bucket-status { grid-column: 1 / -1; }
+}

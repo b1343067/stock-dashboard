@@ -43,16 +43,18 @@ export interface AllocSettings {
   capSource: CapSource;
   /** 資產清單：default = 原本的 10 檔；holdings = 我的持股；auto（沒選過）= 有自己的持股就用持股（都會加上自己加的資產） */
   universe: "auto" | "default" | "holdings";
+  /** 核心只放 ETF：排除確定是個股的資產（個股屬於自己操盤的衛星，不放進長期核心） */
+  etfOnly: boolean;
 }
 
-export const DEFAULT_SETTINGS: AllocSettings = { extra: [], caps: {}, years: 5, capSource: "latest", universe: "auto" };
+export const DEFAULT_SETTINGS: AllocSettings = { extra: [], caps: {}, years: 5, capSource: "latest", universe: "auto", etfOnly: false };
 
 export function sanitizeSettings(raw: unknown, known?: Set<string>): AllocSettings {
   const o = (raw ?? {}) as Partial<AllocSettings>;
   const extra = Array.isArray(o.extra) ? [...new Set(o.extra.filter((s): s is string => typeof s === "string" && (!known || known.has(s))))] : [];
   const caps: Record<string, number> = {};
   for (const [k, v] of Object.entries(o.caps ?? {})) if (typeof v === "number" && Number.isFinite(v) && v > 0) caps[k] = v;
-  return { extra, caps, years: o.years === 3 || o.years === 10 ? o.years : 5, capSource: o.capSource === "2023" ? "2023" : "latest", universe: o.universe === "holdings" || o.universe === "default" ? o.universe : "auto" };
+  return { extra, caps, years: o.years === 3 || o.years === 10 ? o.years : 5, capSource: o.capSource === "2023" ? "2023" : "latest", universe: o.universe === "holdings" || o.universe === "default" ? o.universe : "auto", etfOnly: o.etfOnly === true };
 }
 
 export type TargetSource = "bl" | "mvo" | "market" | "equal" | "current" | "manual";

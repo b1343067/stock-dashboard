@@ -31,6 +31,8 @@ import RebalanceView from "../components/allocation/RebalanceView";
 import GoalView from "../components/allocation/GoalView";
 import JournalView from "../components/allocation/JournalView";
 import { useUsdPrices } from "../components/allocation/useUsdPrices";
+import BucketCard from "../components/allocation/BucketCard";
+import { splitEtf } from "../lib/buckets";
 import {
   DEFAULT_SETTINGS,
   KEY_KYC,
@@ -104,17 +106,29 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
 
   // 資產清單：原本 10 檔（或我的持股）＋自己加的（只留觀察清單裡有的）
   const base = useHoldings ? mySymbols : DEFAULT_TICKERS;
-  const tickers = useMemo(() => {
+  const allTickers = useMemo(() => {
     const extra = settings.extra.filter((s) => !base.includes(s) && (known.size === 0 || known.has(s)));
     return [...base, ...extra].slice(0, MAX_ASSETS);
   }, [settings.extra, known, base]);
+
+  // ---- 讀價格（每檔一個檔案，有快取；台股換美元）----
+  // 近 10 年：讀 public/data/long/ 的長歷史（沒有的資產改用 5 年日線）
+  const loadedAll = useUsdPrices(allTickers, index?.fx?.USDTWD, settings.years === 10);
+
+  // 核心只放 ETF：個股（基本面資料的 quoteType 不是 ETF）排除；不知道類型的保留並列出來
+  const etfSplit = useMemo(() => (loadedAll ? splitEtf(allTickers, loadedAll.info) : null), [allTickers, loadedAll]);
+  // 排除後少於 2 檔就沒辦法算配置 → 不排除，畫面提示
+  const etfTooFew = settings.etfOnly && !!etfSplit && etfSplit.etfs.length + etfSplit.unknown.length < 2;
+  const excluded = useMemo(() => (settings.etfOnly && etfSplit && !etfTooFew ? etfSplit.stocks : []), [settings.etfOnly, etfSplit, etfTooFew]);
+  const tickers = useMemo(() => allTickers.filter((s) => !excluded.includes(s)), [allTickers, excluded]);
+  const loaded = useMemo(
+    () => (loadedAll && excluded.length > 0 ? { ...loadedAll, series: loadedAll.series.filter((x) => !excluded.includes(x.symbol)) } : loadedAll),
+    [loadedAll, excluded],
+  );
   const [views, setViews] = usePersisted<View[]>(KEY_VIEWS, (r) => sanitizeViews(r ?? undefined, DEFAULT_TICKERS));
   // 資產被移除時，觀點裡用到它的要換掉
   const safeViews = useMemo(() => sanitizeViews(views, tickers), [views, tickers]);
 
-  // ---- 讀價格（每檔一個檔案，有快取；台股換美元）----
-  // 近 10 年：讀 public/data/long/ 的長歷史（沒有的資產改用 5 年日線）
-  const loaded = useUsdPrices(tickers, index?.fx?.USDTWD, settings.years === 10);
 
   const risk = kycComplete(kyc.answers) ? assessRisk(kyc.answers, kyc.texts) : null;
   const rf = typeof index?.riskFree === "number" ? index.riskFree : 0.02;
@@ -227,7 +241,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
         }
       : null;
 
-  const addable = (index?.tickers ?? []).filter((x) => !tickers.includes(x.symbol));
+  const addable = (index?.tickers ?? []).filter((x) => !allTickers.includes(x.symbol));
   const missingCaps = tickers.filter((s) => caps[s]?.source === "missing" || caps[s]?.source === "user");
 
   if (indexError)
@@ -280,8 +294,8 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
         <p className="muted small">{mine.coreOnly ? t("用你的核心持股（依市值排序，短線部位不算）。持股改了，這裡會跟著變。") : t("用你的持股（依市值排序）。持股改了，這裡會跟著變。")}</p>
       )}
       <div className="alloc-chips">
-        {tickers.map((s) => (
-          <span key={s} className="alloc-chip">
+        {allTickers.map((s) => (
+          <span key={s} className={`alloc-chip${excluded.includes(s) ? " is-off" : ""}`} title={excluded.includes(s) ? t("個股：核心只放 ETF，已排除") : undefined}>
             {s}
             {!base.includes(s) && (
               <button type="button" aria-label={t("移除 {0}", [s])} onClick={() => setSettings({ ...settings, extra: settings.extra.filter((x) => x !== s) })}>
@@ -290,7 +304,7 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
             )}
           </span>
         ))}
-        {tickers.length < MAX_ASSETS && addable.length > 0 && (
+        {allTickers.length < MAX_ASSETS && addable.length > 0 && (
           <select aria-label={t("加入資產")} value="" onChange={(e) => e.target.value && setSettings({ ...settings, extra: [...settings.extra, e.target.value] })}>
             <option value="">{t("＋ 加入資產")}</option>
             {addable.map((x) => (
@@ -301,6 +315,16 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
           </select>
         )}
       </div>
+      {/* 核心只放 ETF：個股屬於自己操盤的衛星（使用者的核心＋衛星＋現金架構） */}
+      <label className="check alloc-etf-only">
+        <input type="checkbox" checked={settings.etfOnly} onChange={(e) => setSettings({ ...settings, etfOnly: e.target.checked })} />
+        <span>{t("核心只放 ETF（個股留給衛星自己操盤）")}</span>
+      </label>
+      {settings.etfOnly && excluded.length > 0 && <p className="muted small">{t("已排除個股：{0}", [excluded.join("、")])}</p>}
+      {settings.etfOnly && etfSplit && etfSplit.unknown.length > 0 && !etfTooFew && (
+        <p className="muted small">{t("這些資產沒有基本面資料、不知道是不是 ETF，先保留：{0}", [etfSplit.unknown.join("、")])}</p>
+      )}
+      {etfTooFew && <p className="warn-text small">{t("ETF 少於 2 檔，無法只用 ETF 計算，先用全部資產。可以從下面「＋ 加入資產」加 ETF。")}</p>}
       {missingCaps.length > 0 && (
         <div className="alloc-caps">
           <p className="small">{t("下面的資產沒有市值資料（多半是 ETF），請填資產規模（十億美元），用來算市值權重：")}</p>
@@ -571,6 +595,8 @@ export default function AllocationPage({ index, indexError, redUp, tab }: Props)
         </nav>
       </div>
 
+      {/* 整體的三層比例（核心／衛星／現金）放最上面：下面機器人算的只是「核心」裡怎麼分 */}
+      {tab === "plan" && <BucketCard index={index} holdings={held.holdings} isSample={held.isSample} />}
       {tab === "plan" && (
         <div className="segmented alloc-mode" role="radiogroup" aria-label={t("顯示方式")}>
           {(
