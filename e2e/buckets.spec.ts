@@ -92,3 +92,18 @@ test("手機：三層比例不會橫向捲動 @mobile", async ({ page }) => {
   await expectNoHorizontalScroll(page);
   await errs.expectNoErrors();
 });
+test("再平衡：不想新買的股票一鍵從目標拿掉", async ({ page }) => {
+  const errs = trackErrors(page);
+  await seed(page, {
+    "allocation:target": { weights: { VOO: 0.5, TLT: 0.2, GLD: 0.3 }, source: "bl", profile: "穩健型", savedAt: "2026-12-01" },
+    "allocation:rebalance": { cashUsd: 0, contribution: 5000, contributionCurrency: "USD" },
+    "allocation:bucketCash": 0,
+  });
+  await page.goto("/#/allocation/rebalance");
+  // GLD 核心裡 0 股 → 會被建議買進，旁邊有「拿掉 GLD」
+  await page.getByRole("button", { name: "拿掉 GLD" }).click();
+  const w = await page.evaluate(() => JSON.parse(localStorage.getItem("stockdash:allocation:target") ?? "{}").weights);
+  expect(Object.keys(w).sort()).toEqual(["TLT", "VOO"]);
+  await expect(page.getByRole("button", { name: "拿掉 GLD" })).toHaveCount(0);
+  await errs.expectNoErrors();
+});

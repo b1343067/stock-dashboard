@@ -1832,4 +1832,6 @@ export const EN: Record<string, string> = {
   "想從目標拿掉：回配置勾「核心只放 ETF」重新存 →": "To remove it from the target, tick \"Core holds ETFs only\" in Allocation and save again →",
   "{0} 是你自己操盤的衛星，再平衡不會叫你買賣它。": "{0} is a satellite you manage yourself, so Rebalance won't ask you to trade it.",
   "從目標拿掉 {0}": "Remove {0} from target",
+  "不想買？一鍵從目標拿掉：": "Don't want to buy? Remove from target:",
+  "拿掉 {0}": "Remove {0}",
 };

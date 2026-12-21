@@ -167,10 +167,19 @@ export function coreTarget(weights: Record<string, number>, holdings: Holding[])
   const satSyms = new Set(holdings.filter((h) => h.type === "short" && h.shares > 0).map((h) => h.symbol));
   const dropped = Object.keys(weights).filter((s) => satSyms.has(s) && !coreSyms.has(s));
   if (dropped.length === 0) return { weights, dropped };
-  const kept = Object.entries(weights).filter(([s, w]) => !dropped.includes(s) && w > 0);
+  return { weights: dropFromTarget(weights, dropped), dropped };
+}
+
+/**
+ * 從目標配置拿掉幾檔、其他按比例調回 100%。
+ * 再平衡頁「不想買這檔」按鈕用：使用者不想新買某檔（例如 NVDA 不在持股裡、但目標有它），
+ * 一鍵拿掉比回配置頁重新調整簡單。全部拿掉就回傳 null（不能存空的目標）。
+ */
+export function dropFromTarget(weights: Record<string, number>, drop: string[]): Record<string, number> | null {
+  const kept = Object.entries(weights).filter(([s, w]) => !drop.includes(s) && w > 0);
   const sum = kept.reduce((a, [, w]) => a + w, 0);
-  if (!(sum > 0)) return { weights: null, dropped };
-  return { weights: Object.fromEntries(kept.map(([s, w]) => [s, w / sum])), dropped };
+  if (!(sum > 0)) return null;
+  return Object.fromEntries(kept.map(([s, w]) => [s, w / sum]));
 }
 
 // ---- 避險現金（自己管理，和再平衡的「累積現金」分開）----

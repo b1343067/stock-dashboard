@@ -37,7 +37,7 @@ import type { IndexData } from "../../lib/types";
 import BacktestCard from "./BacktestCard";
 import HistoryCard from "./HistoryCard";
 import RebalanceSettingsForm, { DEST_LABEL, RULE_LABEL } from "./RebalanceSettingsForm";
-import { coreTarget } from "../../lib/buckets";
+import { coreTarget, dropFromTarget } from "../../lib/buckets";
 import { loadBucketCashTwd } from "../../lib/bucketStore";
 import { useUsdPrices } from "./useUsdPrices";
 
@@ -160,6 +160,8 @@ export default function RebalanceView({ index, target: savedTarget, years, onSav
   const next = nextCheckDate(last, s.frequency, today());
   const due = next <= today();
   const maxDev = (w: number[]) => Math.max(0, ...assets.map((_, i) => Math.abs(w[i] - (plan?.targets[i] ?? 0)))) * 100;
+  // 建議「新買」的股票（核心裡現在 0 股）：使用者可能根本不想持有，給一鍵拿掉的按鈕
+  const newBuys = plan ? [...new Set(plan.trades.filter((x) => x.side === "buy" && !(core.get(x.symbol) ?? 0)).map((x) => x.symbol))] : [];
   const advice = plan && stats ? adviseRebalance({ totalFee: plan.totalCost, totalValue: stats.total, volBefore: stats.before.vol, volAfter: stats.after.vol, tradeCount: plan.trades.length, emergency: drift.emergency }, s) : null;
   // 混合式、日曆式只在檢查日交易（超過緊急門檻例外）；門檻式隨時檢查
   const notDue = s.rule !== "threshold" && !due && !drift.emergency;
@@ -412,6 +414,24 @@ export default function RebalanceView({ index, target: savedTarget, years, onSav
                   plan.costBps.toFixed(2),
                 ])}
               </p>
+            )}
+            {onSaveTarget && target && newBuys.length > 0 && (
+              <div className="reb-skip-buy">
+                <span className="small">{t("不想買？一鍵從目標拿掉：")}</span>
+                {newBuys.map((sym) => (
+                  <button
+                    key={sym}
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => {
+                      const w = dropFromTarget(target.weights, [sym]);
+                      if (w) onSaveTarget({ ...savedTarget!, weights: w, source: "manual", savedAt: today() });
+                    }}
+                  >
+                    {t("拿掉 {0}", [sym])}
+                  </button>
+                ))}
+              </div>
             )}
             {notDue && plan.trades.some((x) => x.side === "sell") && <p className="warn-text small">{t("還沒到檢查日：{0}只在檢查日（{1}）交易，除非超過緊急門檻。這次可以只投入新資金。", [t(RULE_LABEL[s.rule]), next])}</p>}
             <ul className="reb-notes small">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { coreTarget, sanitizeCash, bucketMix, bucketSync, bucketsValid, bucketValues, DEFAULT_BUCKETS, sanitizeBuckets, splitEtf } from "./buckets";
+import { coreTarget, dropFromTarget, sanitizeCash, bucketMix, bucketSync, bucketsValid, bucketValues, DEFAULT_BUCKETS, sanitizeBuckets, splitEtf } from "./buckets";
 import type { Holding } from "./portfolio";
 
 const h = (symbol: string, shares: number, type: "core" | "short"): Holding => ({ id: symbol, symbol, shares, cost: 1, type, tpPct: null, slPct: null });
@@ -77,5 +77,17 @@ describe("核心／衛星／現金", () => {
     expect(sanitizeCash(50000)).toBe(50000);
     expect(sanitizeCash(-1)).toBe(0);
     expect(sanitizeCash("x")).toBe(0);
+  });
+});
+
+describe("dropFromTarget", () => {
+  it("拿掉一檔後其他按比例調回 100%", () => {
+    const w = dropFromTarget({ VOO: 0.5, TLT: 0.3, NVDA: 0.2 }, ["NVDA"])!;
+    expect(w.VOO).toBeCloseTo(0.625);
+    expect(w.TLT).toBeCloseTo(0.375);
+    expect(w.NVDA).toBeUndefined();
+  });
+  it("全部拿掉回傳 null", () => {
+    expect(dropFromTarget({ NVDA: 1 }, ["NVDA"])).toBeNull();
   });
 });
