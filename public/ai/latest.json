@@ -1,21 +1,21 @@
 {
   "version": 1,
   "sample": false,
-  "date": "2026-12-23",
-  "generatedAt": "2026-12-23T00:26:17Z",
+  "date": "2026-12-24",
+  "generatedAt": "2026-12-24T00:26:23Z",
   "dataDates": {
-    "us": "2026-12-22",
-    "tw": "2026-12-22",
-    "news": "2026-12-22"
+    "us": "2026-12-23",
+    "tw": "2026-12-23",
+    "news": "2026-12-23"
   },
   "staleNote": null,
   "roles": {
     "tech": {
       "status": "done",
-      "dataDate": "2026-12-22",
+      "dataDate": "2026-12-23",
       "summary": {
-        "zh": "能源股領頭出現超賣反彈，共 6 檔；台積電仍有死亡交叉",
-        "en": "Six names flagged oversold rebounds, led by energy; TSMC still shows a death cross"
+        "zh": "VOO 站回 200 日線、能源股超賣反彈；台積電與聯發科出現危險訊號",
+        "en": "VOO is back above its 200-day line and energy rebounded from oversold; TSMC and MediaTek show danger signals"
       },
       "sections": [
         {
@@ -32,11 +32,11 @@
               "refs": [
                 {
                   "symbol": "AMZN",
-                  "changePct": 1.19
+                  "changePct": 1.34
                 },
                 {
                   "symbol": "TSLA",
-                  "changePct": 0.16
+                  "changePct": 0.63
                 }
               ]
             },
@@ -48,23 +48,23 @@
               "refs": [
                 {
                   "symbol": "XLE",
-                  "changePct": 1.49
+                  "changePct": 1.64
                 }
               ]
             },
             {
               "text": {
-                "zh": "COST、LLY 動能偏空、均線盤整，都還沒到超賣",
-                "en": "COST and LLY: bearish momentum, flat moving averages, neither oversold"
+                "zh": "COST、LLY 當天上漲，但動能仍偏空、均線盤整",
+                "en": "COST and LLY rose on the day, but momentum is still bearish and moving averages are flat"
               },
               "refs": [
                 {
                   "symbol": "COST",
-                  "changePct": 1.66
+                  "changePct": 1.55
                 },
                 {
                   "symbol": "LLY",
-                  "changePct": 0.55
+                  "changePct": 1.12
                 }
               ]
             }
@@ -78,13 +78,25 @@
           "items": [
             {
               "text": {
-                "zh": "台積電出現 50／200 日線死亡交叉，中期趨勢轉弱",
-                "en": "TSMC shows a 50/200-day death cross; its medium-term trend has weakened"
+                "zh": "聯發科跌破 200 日線，長期趨勢轉弱",
+                "en": "MediaTek fell below its 200-day line; its long-term trend has weakened"
+              },
+              "refs": [
+                {
+                  "symbol": "2454.TW",
+                  "changePct": -5.9
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "台積電出現 50／200 日線死亡交叉，中期趨勢偏弱",
+                "en": "TSMC shows a 50/200-day death cross; its medium-term trend is weak"
               },
               "refs": [
                 {
                   "symbol": "2330.TW",
-                  "changePct": -2.28
+                  "changePct": -3.73
                 }
               ]
             }
@@ -98,13 +110,25 @@
           "items": [
             {
               "text": {
+                "zh": "VOO 突破 200 日線",
+                "en": "VOO broke above its 200-day line"
+              },
+              "refs": [
+                {
+                  "symbol": "VOO",
+                  "changePct": 0.43
+                }
+              ]
+            },
+            {
+              "text": {
                 "zh": "XOM 超賣反彈，同時突破 200 日線",
                 "en": "XOM rebounded from oversold and also broke above its 200-day line"
               },
               "refs": [
                 {
                   "symbol": "XOM",
-                  "changePct": 1.78
+                  "changePct": 2.1
                 }
               ]
             },
@@ -116,27 +140,27 @@
               "refs": [
                 {
                   "symbol": "CVX",
-                  "changePct": 1.96
+                  "changePct": 2.06
                 },
                 {
                   "symbol": "JPM",
-                  "changePct": 0.51
+                  "changePct": 1
                 },
                 {
                   "symbol": "MSFT",
-                  "changePct": 0.03
+                  "changePct": 0.32
                 }
               ]
             },
             {
               "text": {
-                "zh": "NVDA 也列在超賣反彈，但當天股價明顯下跌，訊號和走勢不一致",
-                "en": "NVDA is also listed as an oversold rebound, but it fell sharply on the day, so signal and price disagree"
+                "zh": "NVDA 也列在超賣反彈，但當天股價小跌",
+                "en": "NVDA is also listed as an oversold rebound, though it slipped on the day"
               },
               "refs": [
                 {
                   "symbol": "NVDA",
-                  "changePct": -4.6
+                  "changePct": -0.45
                 }
               ]
             }
@@ -150,15 +174,15 @@
           "items": [
             {
               "text": {
-                "zh": "過去 5 年，今天出現的三種規則之後 20 天，表現都和平常差不多",
-                "en": "Over the past 5 years, all three rules seen today were followed by roughly normal 20-day performance"
+                "zh": "過去 5 年，今天出現的四種規則之後 20 天，表現都和平常差不多",
+                "en": "Over the past 5 years, all four rules seen today were followed by roughly normal 20-day performance"
               },
               "refs": []
             },
             {
               "text": {
-                "zh": "例：超賣反彈 294 次，之後 20 天平均 2.59%，平常是 1.66%",
-                "en": "E.g. oversold rebound: 294 events, average 20-day return 2.59% vs a 1.66% baseline"
+                "zh": "例：突破 200 日線 1017 次，之後 20 天平均 1.16%，平常是 1.66%",
+                "en": "E.g. break above the 200-day line: 1,017 events, average 20-day return 1.16% vs a 1.66% baseline"
               },
               "refs": []
             }
@@ -168,10 +192,10 @@
     },
     "news": {
       "status": "done",
-      "dataDate": "2026-12-22",
+      "dataDate": "2026-12-23",
       "summary": {
-        "zh": "中東攻擊升溫，油價漲逾 3%；CNBC 稱 Nvidia 再遇挫折",
-        "en": "Escalating Middle East attacks pushed oil up more than 3%; CNBC cites another setback for Nvidia"
+        "zh": "川普排除立即對伊朗動武，油價收跌 3%；美國通膨報告後華爾街走高",
+        "en": "Oil settled 3% lower after Trump ruled out immediate military action on Iran; Wall Street rose after US inflation data"
       },
       "sections": [
         {
@@ -182,39 +206,42 @@
           "items": [
             {
               "text": {
-                "zh": "路透：中東攻擊升溫，油價上漲超過 3%",
-                "en": "Reuters: oil prices rose more than 3% on escalating Middle East attacks"
+                "zh": "路透：川普排除立即對伊朗動武，油價收盤下跌 3%",
+                "en": "Reuters: oil settled 3% lower after Trump ruled out immediate military action against Iran"
               },
               "refs": []
             },
             {
               "text": {
-                "zh": "路透：伊朗表示，伊朗人在伊拉克遇襲身亡一事不會沒有回應",
-                "en": "Reuters: Iran says the attack that killed Iranians in Iraq will not go unanswered"
+                "zh": "路透：三艘油輪在伊拉克巴斯拉港外遇襲",
+                "en": "Reuters: three oil tankers were attacked off Iraq's Basra port"
               },
               "refs": []
             },
             {
               "text": {
-                "zh": "路透：川普將與以色列新領導人首次會談，談伊朗與加薩",
-                "en": "Reuters: Trump and Israel's new leader are to hold first talks on Iran and Gaza"
+                "zh": "路透：美國通膨報告公布後，華爾街與美元走高",
+                "en": "Reuters: Wall Street and the dollar rose after a US inflation report"
               },
               "refs": []
             },
             {
               "text": {
-                "zh": "CNBC：Nvidia 再遇挫折，並討論 Meta 在 AI 的最新動作",
-                "en": "CNBC: another setback for Nvidia, plus a look at Meta's latest move in AI"
+                "zh": "CNBC：高盛股價先前熱門、近期降溫，文章討論 2027 年的反彈條件",
+                "en": "CNBC: Goldman Sachs' once-hot stock has cooled; the article looks at what could drive a rebound in 2027"
               },
               "refs": [
                 {
-                  "symbol": "NVDA",
-                  "changePct": -4.6
-                },
-                {
-                  "symbol": "META"
+                  "symbol": "GS"
                 }
               ]
+            },
+            {
+              "text": {
+                "zh": "CNBC：Palo Alto 再次收購，強化 AI 時代的資安工具",
+                "en": "CNBC: Palo Alto makes another acquisition to strengthen its AI-era security tools"
+              },
+              "refs": []
             }
           ]
         },
@@ -226,61 +253,53 @@
           "items": [
             {
               "text": {
-                "zh": "COST：報導稱降價並擴大健康產品，另有展店計畫與高級會員福利",
-                "en": "COST: reports of price cuts and a wider wellness range, plus expansion plans and more Executive member benefits"
+                "zh": "COST：報導稱 2027 年將調降熱門商品價格；另有報導指全球續約率 90%",
+                "en": "COST: reported to be lowering prices on popular items in 2027; another report cites a 90% global renewal rate"
               },
               "refs": [
                 {
                   "symbol": "COST",
-                  "changePct": 1.66
+                  "changePct": 1.55
                 }
               ]
             },
             {
               "text": {
-                "zh": "AMZN：以長期核電協議支持賓州 12 座小型核反應爐",
-                "en": "AMZN: backs 12 small modular reactors in Pennsylvania in a long-term nuclear power deal"
-              },
-              "refs": [
-                {
-                  "symbol": "AMZN",
-                  "changePct": 1.19
-                }
-              ]
-            },
-            {
-              "text": {
-                "zh": "TSLA：申請在加州測試自駕車的許可，報導拿來和 Waymo、Zoox 比較",
-                "en": "TSLA: applied for a permit to test autonomous vehicles in California; the report compares it with Waymo and Zoox"
+                "zh": "TSLA：向私人車主交付第一輛 Cybercab",
+                "en": "TSLA: delivered its first Cybercab to a private owner"
               },
               "refs": [
                 {
                   "symbol": "TSLA",
-                  "changePct": 0.16
+                  "changePct": 0.63
                 }
               ]
             },
             {
               "text": {
-                "zh": "XLE：多為 2027 年類股展望的評論文章",
-                "en": "XLE: mostly commentary on the 2027 sector outlook"
+                "zh": "XLE：有文章討論類股輪動是否已經啟動",
+                "en": "XLE: one article asks whether a sector rotation has begun"
               },
               "refs": [
                 {
                   "symbol": "XLE",
-                  "changePct": 1.49
+                  "changePct": 1.64
                 }
               ]
             },
             {
               "text": {
-                "zh": "LLY：列出的標題主要在談其他公司或 ETF，沒有直接提到 LLY",
-                "en": "LLY: the listed headlines are mainly about other companies or ETFs and do not mention LLY directly"
+                "zh": "AMZN、LLY：多為評論或長期報酬文章，沒有明確的公司新消息",
+                "en": "AMZN and LLY: mostly commentary or long-run return pieces, with no clear new company developments"
               },
               "refs": [
                 {
+                  "symbol": "AMZN",
+                  "changePct": 1.34
+                },
+                {
                   "symbol": "LLY",
-                  "changePct": 0.55
+                  "changePct": 1.12
                 }
               ]
             }
@@ -305,10 +324,10 @@
     },
     "fundamental": {
       "status": "done",
-      "dataDate": "2026-12-22",
+      "dataDate": "2026-12-23",
       "summary": {
-        "zh": "TSLA 本益比 435.73 最高、VWO 4.44 最低；TLT 殖利率 4.88% 居首",
-        "en": "TSLA has the highest P/E at 435.73 and VWO the lowest at 4.44; TLT leads yield at 4.88%"
+        "zh": "TSLA 本益比 414.76 最高、VWO 4.44 最低；V、MA 貼近 52 週高點",
+        "en": "TSLA has the highest P/E at 414.76 and VWO the lowest at 4.44; V and MA sit near 52-week highs"
       },
       "sections": [
         {
@@ -319,23 +338,24 @@
           "items": [
             {
               "text": {
-                "zh": "最高：TSLA 435.73、PLTR 135.36、AMD 101.63、聯發科 59.97、ABBV 49.51",
-                "en": "Highest: TSLA 435.73, PLTR 135.36, AMD 101.63, MediaTek 59.97, ABBV 49.51"
+                "zh": "最高：TSLA 414.76、PLTR 139.48、AMD 104.19、聯發科 56.43、ABBV 49.96",
+                "en": "Highest: TSLA 414.76, PLTR 139.48, AMD 104.19, MediaTek 56.43, ABBV 49.96"
               },
               "refs": [
                 {
                   "symbol": "TSLA",
-                  "changePct": 0.16
+                  "changePct": 0.63
                 },
                 {
                   "symbol": "PLTR"
                 },
                 {
                   "symbol": "AMD",
-                  "changePct": -5.8
+                  "changePct": -3.43
                 },
                 {
-                  "symbol": "2454.TW"
+                  "symbol": "2454.TW",
+                  "changePct": -5.9
                 },
                 {
                   "symbol": "ABBV"
@@ -344,8 +364,8 @@
             },
             {
               "text": {
-                "zh": "最低：VWO 4.44、VXUS 9.01、GS 11.67、JPM 12.9、XLE 13.54",
-                "en": "Lowest: VWO 4.44, VXUS 9.01, GS 11.67, JPM 12.9, XLE 13.54"
+                "zh": "最低：VWO 4.44、VXUS 9.06、GS 11.73、JPM 12.9、鴻海 13.37",
+                "en": "Lowest: VWO 4.44, VXUS 9.06, GS 11.73, JPM 12.9, Hon Hai 13.37"
               },
               "refs": [
                 {
@@ -359,31 +379,34 @@
                 },
                 {
                   "symbol": "JPM",
-                  "changePct": 0.51
+                  "changePct": 1
                 },
                 {
-                  "symbol": "XLE",
-                  "changePct": 1.49
+                  "symbol": "2317.TW"
                 }
               ]
             },
             {
               "text": {
-                "zh": "關注股：COST 46.81、LLY 42.9、AMZN 22.06",
-                "en": "Watch list: COST 46.81, LLY 42.9, AMZN 22.06"
+                "zh": "關注股：COST 47.74、LLY 42.91、AMZN 22.09、XLE 13.56",
+                "en": "Watch list: COST 47.74, LLY 42.91, AMZN 22.09, XLE 13.56"
               },
               "refs": [
                 {
                   "symbol": "COST",
-                  "changePct": 1.66
+                  "changePct": 1.55
                 },
                 {
                   "symbol": "LLY",
-                  "changePct": 0.55
+                  "changePct": 1.12
                 },
                 {
                   "symbol": "AMZN",
-                  "changePct": 1.19
+                  "changePct": 1.34
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 1.64
                 }
               ]
             }
@@ -397,8 +420,8 @@
           "items": [
             {
               "text": {
-                "zh": "最高：TLT 4.88%、富邦台50 4.26%、BND 3.85%、SGOV 3.66%、VNQ 3.54%",
-                "en": "Highest: TLT 4.88%, Fubon TW50 4.26%, BND 3.85%, SGOV 3.66%, VNQ 3.54%"
+                "zh": "最高：TLT 4.88%、富邦台50 4.24%、BND 3.85%、SGOV 3.66%、VNQ 3.51%",
+                "en": "Highest: TLT 4.88%, Fubon TW50 4.24%, BND 3.85%, SGOV 3.66%, VNQ 3.51%"
               },
               "refs": [
                 {
@@ -426,15 +449,15 @@
               "refs": [
                 {
                   "symbol": "COST",
-                  "changePct": 1.66
+                  "changePct": 1.55
                 },
                 {
                   "symbol": "XLE",
-                  "changePct": 1.49
+                  "changePct": 1.64
                 },
                 {
                   "symbol": "LLY",
-                  "changePct": 0.55
+                  "changePct": 1.12
                 }
               ]
             }
@@ -448,8 +471,8 @@
           "items": [
             {
               "text": {
-                "zh": "距高點最近：SGOV -0.01%、V -0.63%、MA -1.8%、BRK-B -2.14%、PG -2.41%",
-                "en": "Closest to highs: SGOV -0.01%, V -0.63%, MA -1.8%, BRK-B -2.14%, PG -2.41%"
+                "zh": "距高點最近：SGOV 0%、V -0.23%、MA -1.29%、PG -1.74%、BRK-B -1.93%",
+                "en": "Closest to highs: SGOV 0%, V -0.23%, MA -1.29%, PG -1.74%, BRK-B -1.93%"
               },
               "refs": [
                 {
@@ -459,20 +482,21 @@
                   "symbol": "V"
                 },
                 {
-                  "symbol": "MA"
-                },
-                {
-                  "symbol": "BRK-B"
+                  "symbol": "MA",
+                  "changePct": 2.18
                 },
                 {
                   "symbol": "PG"
+                },
+                {
+                  "symbol": "BRK-B"
                 }
               ]
             },
             {
               "text": {
-                "zh": "VWO 只比 52 週低點高 3.66%；BND 離高低點都不到 3%",
-                "en": "VWO is only 3.66% above its 52-week low; BND is within 3% of both its high and low"
+                "zh": "VWO 只比 52 週低點高 3.68%；BND 離高低點都不到 3%",
+                "en": "VWO is only 3.68% above its 52-week low; BND is within 3% of both its high and low"
               },
               "refs": [
                 {
@@ -485,29 +509,29 @@
             },
             {
               "text": {
-                "zh": "關注股距高點：TSLA -20.29%、XLE -11.82%、LLY -10.41%、COST -6.33%、AMZN -5%",
-                "en": "Watch list from highs: TSLA -20.29%, XLE -11.82%, LLY -10.41%, COST -6.33%, AMZN -5%"
+                "zh": "關注股距高點：TSLA -19.74%、XLE -11.69%、LLY -9.9%、COST -6.43%、AMZN -4.86%",
+                "en": "Watch list from highs: TSLA -19.74%, XLE -11.69%, LLY -9.9%, COST -6.43%, AMZN -4.86%"
               },
               "refs": [
                 {
                   "symbol": "TSLA",
-                  "changePct": 0.16
+                  "changePct": 0.63
                 },
                 {
                   "symbol": "XLE",
-                  "changePct": 1.49
+                  "changePct": 1.64
                 },
                 {
                   "symbol": "LLY",
-                  "changePct": 0.55
+                  "changePct": 1.12
                 },
                 {
                   "symbol": "COST",
-                  "changePct": 1.66
+                  "changePct": 1.55
                 },
                 {
                   "symbol": "AMZN",
-                  "changePct": 1.19
+                  "changePct": 1.34
                 }
               ]
             }
@@ -517,66 +541,71 @@
     },
     "debate": {
       "status": "done",
-      "dataDate": "2026-12-22",
+      "dataDate": "2026-12-23",
       "summary": {
-        "zh": "能源與支付股撐盤，漲跌家數打平；但半導體重挫、美股狀態轉弱",
-        "en": "Energy and payment names held up and breadth was even, but chips slid and the US regime weakened"
+        "zh": "美股上漲面擴大、VOO 站回長期均線；但半導體與台股權值股仍弱",
+        "en": "US breadth improved and VOO regained its long-term average, but chips and Taiwan heavyweights stay weak"
       },
       "bull": [
         {
           "text": {
-            "zh": "指數下跌，但漲跌家數 24 比 24，跌勢沒有全面擴散",
-            "en": "Indexes fell, but breadth was even at 24 up and 24 down, so the drop was not across the board"
+            "zh": "觀察清單 34 檔上漲、16 檔下跌，上漲面明顯較廣",
+            "en": "34 names on the list rose and 16 fell, so gains were clearly broader"
           },
           "refs": []
         },
         {
           "text": {
-            "zh": "能源股走強，XLE、XOM、CVX 都出現超賣反彈",
-            "en": "Energy was strong; XLE, XOM and CVX all flagged oversold rebounds"
+            "zh": "VOO 站回 200 日線，美股狀態判定為「反彈回升」",
+            "en": "VOO is back above its 200-day line and the US regime reads as a rebound"
           },
           "refs": [
             {
-              "symbol": "XLE",
-              "changePct": 1.49
-            },
-            {
-              "symbol": "XOM",
-              "changePct": 1.78
-            },
-            {
-              "symbol": "CVX",
-              "changePct": 1.96
+              "symbol": "VOO",
+              "changePct": 0.43
             }
           ]
         },
         {
           "text": {
-            "zh": "AMZN、TSLA 動能偏多，均線維持多頭排列",
-            "en": "AMZN and TSLA have bullish momentum and bullishly aligned moving averages"
-          },
-          "refs": [
-            {
-              "symbol": "AMZN",
-              "changePct": 1.19
-            },
-            {
-              "symbol": "TSLA",
-              "changePct": 0.16
-            }
-          ]
-        },
-        {
-          "text": {
-            "zh": "V、MA 距 52 週高點不到 2%",
-            "en": "V and MA are within 2% of their 52-week highs"
+            "zh": "支付股強勢：V、MA 距 52 週高點不到 2%",
+            "en": "Payment names are strong: V and MA are within 2% of their 52-week highs"
           },
           "refs": [
             {
               "symbol": "V"
             },
             {
-              "symbol": "MA"
+              "symbol": "MA",
+              "changePct": 2.18
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "五檔關注股全數上漲，AMZN、TSLA 均線多頭排列",
+            "en": "All five watch-list names rose; AMZN and TSLA have bullishly aligned moving averages"
+          },
+          "refs": [
+            {
+              "symbol": "COST",
+              "changePct": 1.55
+            },
+            {
+              "symbol": "XLE",
+              "changePct": 1.64
+            },
+            {
+              "symbol": "AMZN",
+              "changePct": 1.34
+            },
+            {
+              "symbol": "TSLA",
+              "changePct": 0.63
+            },
+            {
+              "symbol": "LLY",
+              "changePct": 1.12
             }
           ]
         }
@@ -584,46 +613,54 @@
       "bear": [
         {
           "text": {
-            "zh": "美股市場狀態剛轉為「修正下跌」，VOO 距高點 -6.2%",
-            "en": "The US regime has just turned to correction; VOO is 6.2% below its peak"
+            "zh": "VOO 距高點仍有 -5.4%，近 30 天也還是下跌",
+            "en": "VOO is still 5.4% below its peak and remains down over the past 30 days"
           },
           "refs": [
             {
               "symbol": "VOO",
-              "changePct": -0.38
+              "changePct": 0.43
             }
           ]
         },
         {
           "text": {
-            "zh": "半導體領跌：AMD、SMH、NVDA 是跌幅前三名",
-            "en": "Chips led losses: AMD, SMH and NVDA were the three biggest decliners"
+            "zh": "那斯達克 100 沒有跟上：QQQ 小跌，AMD 是美股跌幅最大",
+            "en": "The Nasdaq 100 did not join in: QQQ slipped and AMD was the biggest US decliner"
           },
           "refs": [
+            {
+              "symbol": "QQQ",
+              "changePct": -0.11
+            },
             {
               "symbol": "AMD",
-              "changePct": -5.8
-            },
-            {
-              "symbol": "SMH",
-              "changePct": -4.74
-            },
-            {
-              "symbol": "NVDA",
-              "changePct": -4.6
+              "changePct": -3.43
             }
           ]
         },
         {
           "text": {
-            "zh": "台積電死亡交叉；0050 仍屬「高波動（恐慌）」，距高點 -22.7%（資料到 12/18）",
-            "en": "TSMC shows a death cross; 0050 is still in a high-volatility (panic) regime, -22.7% from its peak (data to 12/18)"
+            "zh": "聯發科跌破 200 日線、台積電死亡交叉，台股權值股轉弱",
+            "en": "MediaTek fell below its 200-day line and TSMC shows a death cross; Taiwan heavyweights have weakened"
           },
           "refs": [
             {
-              "symbol": "2330.TW",
-              "changePct": -2.28
+              "symbol": "2454.TW",
+              "changePct": -5.9
             },
+            {
+              "symbol": "2330.TW",
+              "changePct": -3.73
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "0050 仍屬「高波動（恐慌）」，距高點 -22.4%（資料到 12/22）",
+            "en": "0050 is still in a high-volatility (panic) regime, 22.4% below its peak (data to 12/22)"
+          },
+          "refs": [
             {
               "symbol": "0050.TW"
             }
@@ -631,118 +668,114 @@
         },
         {
           "text": {
-            "zh": "中東衝突升溫推升油價，地緣風險提高",
-            "en": "Escalating Middle East conflict pushed oil up and raised geopolitical risk"
+            "zh": "油價下跌、能源股卻上漲，兩者走勢不一致；油輪遇襲也讓地緣風險仍在",
+            "en": "Oil fell while energy stocks rose, so the two diverged; tanker attacks keep geopolitical risk alive"
           },
-          "refs": []
+          "refs": [
+            {
+              "symbol": "XLE",
+              "changePct": 1.64
+            },
+            {
+              "symbol": "XOM",
+              "changePct": 2.1
+            },
+            {
+              "symbol": "CVX",
+              "changePct": 2.06
+            }
+          ]
         }
       ],
       "sections": []
     },
     "lead": {
       "status": "done",
-      "dataDate": "2026-12-22",
+      "dataDate": "2026-12-23",
       "summary": {
-        "zh": "半導體重挫拖累美股，市場狀態轉為修正下跌；能源股隨油價走強",
-        "en": "A chip slide dragged US stocks and the regime turned to correction; energy rose alongside oil"
+        "zh": "美股上漲面擴大、VOO 站回長期均線；台積電與聯發科重挫，台股仍處高波動",
+        "en": "US gains broadened and VOO regained its long-term average; TSMC and MediaTek slid and Taiwan stays highly volatile"
       },
       "points": [
         {
           "text": {
-            "zh": "美股狀態剛轉為「修正下跌」：VOO 跌 0.38%、QQQ 跌 1.3%，但漲跌家數 24 比 24 打平",
-            "en": "The US regime has just turned to correction: VOO -0.38%, QQQ -1.3%, though breadth was even at 24 up and 24 down"
+            "zh": "VOO 漲 0.43% 並突破 200 日線，觀察清單 34 漲 16 跌；QQQ 則小跌 0.11%",
+            "en": "VOO rose 0.43% and broke above its 200-day line, with 34 names up and 16 down; QQQ slipped 0.11%"
           },
           "refs": [
             {
               "symbol": "VOO",
-              "changePct": -0.38
+              "changePct": 0.43
             },
             {
               "symbol": "QQQ",
-              "changePct": -1.3
+              "changePct": -0.11
             }
           ]
         },
         {
           "text": {
-            "zh": "半導體領跌：AMD 跌 5.8%、SMH 跌 4.74%、NVDA 跌 4.6%",
-            "en": "Chips led losses: AMD -5.8%, SMH -4.74%, NVDA -4.6%"
+            "zh": "台股權值股轉弱：聯發科跌 5.9% 並跌破 200 日線，台積電跌 3.73%、死亡交叉",
+            "en": "Taiwan heavyweights weakened: MediaTek -5.9% and below its 200-day line; TSMC -3.73% with a death cross"
           },
           "refs": [
             {
-              "symbol": "AMD",
-              "changePct": -5.8
+              "symbol": "2454.TW",
+              "changePct": -5.9
             },
-            {
-              "symbol": "SMH",
-              "changePct": -4.74
-            },
-            {
-              "symbol": "NVDA",
-              "changePct": -4.6
-            }
-          ]
-        },
-        {
-          "text": {
-            "zh": "能源股走強：CVX 漲 1.96%、XOM 漲 1.78%，同日油價因中東攻擊升溫漲逾 3%",
-            "en": "Energy was strong: CVX +1.96%, XOM +1.78%, on a day oil rose more than 3% on escalating Middle East attacks"
-          },
-          "refs": [
-            {
-              "symbol": "CVX",
-              "changePct": 1.96
-            },
-            {
-              "symbol": "XOM",
-              "changePct": 1.78
-            }
-          ]
-        },
-        {
-          "text": {
-            "zh": "台積電跌 2.28% 並出現死亡交叉；0050 仍屬「高波動（恐慌）」，資料只到 12/18",
-            "en": "TSMC fell 2.28% and shows a death cross; 0050 stays in a high-volatility (panic) regime, with data only to 12/18"
-          },
-          "refs": [
             {
               "symbol": "2330.TW",
-              "changePct": -2.28
+              "changePct": -3.73
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "能源股上漲（XOM 2.1%、CVX 2.06%），但油價當天收跌 3%，兩者走勢不一致",
+            "en": "Energy stocks rose (XOM +2.1%, CVX +2.06%) even though oil settled 3% lower, so the two diverged"
+          },
+          "refs": [
+            {
+              "symbol": "XOM",
+              "changePct": 2.1
+            },
+            {
+              "symbol": "CVX",
+              "changePct": 2.06
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "MA 漲 2.18% 居漲幅第一，V、MA 都貼近 52 週高點；AMD 跌 3.43%",
+            "en": "MA led gains at +2.18%, with V and MA both near 52-week highs; AMD fell 3.43%"
+          },
+          "refs": [
+            {
+              "symbol": "MA",
+              "changePct": 2.18
+            },
+            {
+              "symbol": "V"
+            },
+            {
+              "symbol": "AMD",
+              "changePct": -3.43
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "美股判定為「反彈回升」、0050 仍屬「高波動（恐慌）」；今天各項訊號過去之後表現都和平常差不多",
+            "en": "The US regime reads as a rebound while 0050 stays in high-volatility (panic); today's signals were historically followed by roughly normal returns"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.43
             },
             {
               "symbol": "0050.TW"
-            }
-          ]
-        },
-        {
-          "text": {
-            "zh": "6 檔出現超賣反彈，但這條規則過去之後 20 天的表現和平常差不多",
-            "en": "Six names flagged oversold rebounds, but historically this rule was followed by roughly normal 20-day performance"
-          },
-          "refs": [
-            {
-              "symbol": "XLE",
-              "changePct": 1.49
-            },
-            {
-              "symbol": "XOM",
-              "changePct": 1.78
-            },
-            {
-              "symbol": "CVX",
-              "changePct": 1.96
-            },
-            {
-              "symbol": "JPM",
-              "changePct": 0.51
-            },
-            {
-              "symbol": "MSFT",
-              "changePct": 0.03
-            },
-            {
-              "symbol": "NVDA",
-              "changePct": -4.6
             }
           ]
         }
