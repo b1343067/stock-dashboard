@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "sample": false,
+  "week": "2026-12-21",
+  "basedOn": [
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-25"
+  ],
+  "generatedAt": "2026-12-28T00:26:46.665Z",
+  "summary": {
+    "zh": "美股週中轉弱後回升，VOO 站回 200 日線；半導體震盪，台股持續高波動",
+    "en": "US stocks dipped then recovered, with VOO back above its 200-day line; chips swung and Taiwan stayed volatile"
+  },
+  "points": [
+    {
+      "text": {
+        "zh": "美股狀態一度轉為「修正下跌」，隔天又回到「反彈回升」；VOO 在 12/23 突破 200 日線",
+        "en": "The US regime briefly turned to a correction, then returned to a rebound the next day; VOO crossed above its 200-day line on 12/23"
+      },
+      "refs": [
+        {
+          "symbol": "VOO"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "漲跌家數先差後好：34 比 16、24 比 24、34 比 16，到 12/24 的 42 比 8",
+        "en": "Breadth dipped, then improved: 34 to 16, 24 to 24, 34 to 16, and 42 to 8 on 12/24"
+      },
+      "refs": []
+    },
+    {
+      "text": {
+        "zh": "半導體震盪最大：12/22 AMD 跌 5.8%、SMH 跌 4.74%、NVDA 跌 4.6%；12/24 AMD、INTC 仍收低",
+        "en": "Chips swung the most: on 12/22 AMD fell 5.8%, SMH 4.74% and NVDA 4.6%; AMD and INTC still fell on 12/24"
+      },
+      "refs": [
+        {
+          "symbol": "AMD"
+        },
+        {
+          "symbol": "SMH"
+        },
+        {
+          "symbol": "NVDA"
+        },
+        {
+          "symbol": "INTC"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "台積電先漲 3.29%，接著跌 2.28%、3.73%，最後回升 2.66%；期間多次出現死亡交叉",
+        "en": "TSMC rose 3.29%, fell 2.28% and 3.73%, then regained 2.66%, with a death cross flagged repeatedly"
+      },
+      "refs": [
+        {
+          "symbol": "2330.TW"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "0050 整週都屬「高波動（恐慌）」",
+        "en": "0050 was in a high-volatility (panic) regime all week"
+      },
+      "refs": [
+        {
+          "symbol": "0050.TW"
+        }
+      ]
+    },
+    {
+      "text": {
+        "zh": "能源股週中走強；支付股 MA、V 來到 52 週高點附近",
+        "en": "Energy names strengthened midweek; payment names MA and V reached the area of their 52-week highs"
+      },
+      "refs": [
+        {
+          "symbol": "XOM"
+        },
+        {
+          "symbol": "CVX"
+        },
+        {
+          "symbol": "MA"
+        },
+        {
+          "symbol": "V"
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "heading": {
+        "zh": "本週新聞主題",
+        "en": "News themes this week"
+      },
+      "items": [
+        {
+          "text": {
+            "zh": "油價隨中東局勢起伏：先因攻擊事件漲逾 3%，後因川普排除立即動武收跌 3%",
+            "en": "Oil moved with the Middle East: up over 3% on attacks, then down 3% after Trump ruled out immediate force against Iran"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "美國通膨報告後華爾街走高；聖誕節前由美中貿易休兵帶動股市",
+            "en": "Wall Street rose after a US inflation report, and a US-China trade truce lifted stocks before Christmas"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "美國國會通過戰爭、恐攻等預測市場合約的禁令",
+            "en": "The US Congress passed a ban on prediction-market contracts tied to events such as war and terror attacks"
+          },
+          "refs": []
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "下週觀察",
+        "en": "To watch next week"
+      },
+      "items": [
+        {
+          "text": {
+            "zh": "美股能否維持「反彈回升」，VOO 是否守在 200 日線之上",
+            "en": "Whether the US regime stays in rebound and VOO holds above its 200-day line"
+          },
+          "refs": [
+            {
+              "symbol": "VOO"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "台股高波動是否降溫，以及台積電的中期趨勢",
+            "en": "Whether Taiwan's volatility cools, and TSMC's medium-term trend"
+          },
+          "refs": [
+            {
+              "symbol": "0050.TW"
+            },
+            {
+              "symbol": "2330.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "中東局勢對油價與能源股的影響",
+            "en": "How the Middle East affects oil prices and energy names"
+          },
+          "refs": [
+            {
+              "symbol": "XLE"
+            },
+            {
+              "symbol": "XOM"
+            },
+            {
+              "symbol": "CVX"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

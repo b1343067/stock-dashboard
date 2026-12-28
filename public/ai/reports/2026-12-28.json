@@ -1,0 +1,719 @@
+{
+  "version": 1,
+  "sample": false,
+  "date": "2026-12-28",
+  "generatedAt": "2026-12-28T00:26:46.665Z",
+  "dataDates": {
+    "us": "2026-12-24",
+    "tw": "2026-12-24",
+    "news": "2026-12-27"
+  },
+  "staleNote": null,
+  "roles": {
+    "tech": {
+      "status": "done",
+      "dataDate": "2026-12-24",
+      "summary": {
+        "zh": "收盤資料仍是 12/24，訊號很少：GE 黃金交叉、富邦台50 死亡交叉",
+        "en": "Closing data is still from 12/24, with few signals: a golden cross at GE and a death cross at Fubon TW50"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "關注股票",
+            "en": "Watch list"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "AMZN、TSLA 動能偏多、均線多頭排列",
+                "en": "AMZN and TSLA: bullish momentum, moving averages in bullish alignment"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 0.35
+                },
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.13
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLE 動能偏多，均線仍在盤整",
+                "en": "XLE: bullish momentum, moving averages still flat"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.88
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST、LLY 當天上漲，但動能仍偏空、均線盤整",
+                "en": "COST and LLY rose on the day, but momentum is still bearish and moving averages are flat"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.5
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 1.55
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "五檔都不在超買或超賣區",
+                "en": "None of the five is overbought or oversold"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "危險訊號",
+            "en": "Danger signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "富邦台50 當天上漲，但仍有 50／200 日線死亡交叉，中期趨勢偏弱",
+                "en": "Fubon TW50 rose on the day but still shows a 50/200-day death cross; its medium-term trend is weak"
+              },
+              "refs": [
+                {
+                  "symbol": "006208.TW",
+                  "changePct": 2.45
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "偏多訊號",
+            "en": "Bullish signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "GE 出現 50／200 日線黃金交叉，中期趨勢轉強",
+                "en": "GE shows a 50/200-day golden cross; its medium-term trend has strengthened"
+              },
+              "refs": [
+                {
+                  "symbol": "GE",
+                  "changePct": 1.14
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "規則歷史",
+            "en": "Rule history"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "過去 5 年，黃金交叉與死亡交叉之後 20 天，表現都和平常差不多",
+                "en": "Over the past 5 years, both golden and death crosses were followed by roughly normal 20-day performance"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "news": {
+      "status": "done",
+      "dataDate": "2026-12-27",
+      "summary": {
+        "zh": "週末新聞以地緣政治為主：古巴、伊朗、葉門；特斯拉交車數字受關注",
+        "en": "Weekend headlines were mostly geopolitical: Cuba, Iran and Yemen; Tesla deliveries are also in focus"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "重大財經新聞",
+            "en": "Major market news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "路透：美國民主黨與部分共和黨人警告川普不要攻擊古巴",
+                "en": "Reuters: US Democrats and some Republicans warned Trump against attacking Cuba"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：伊朗高層官員稱，美國要求與伊朗直接對話",
+                "en": "Reuters: a senior Iranian official says the US asked Iran for direct talks"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：胡塞組織的電視台稱，沙烏地空襲葉門造成至少 18 人死亡",
+                "en": "Reuters: Houthi-run TV reports at least 18 killed in a Saudi strike in Yemen"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：川普表示會讓出口管制法案在他不簽署的情況下生效",
+                "en": "Reuters: Trump says he will let an export-control bill become law without his signature"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "CNBC 整理本週股市要留意的兩件大事（素材只有標題，沒有細節）",
+                "en": "CNBC lists two big things to watch in stocks this week (only the headline is in the materials)"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "關注股票新聞",
+            "en": "Watch-list news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "TSLA：報導關注 1/2 的交車數字能否超過 477,000 輛",
+                "en": "TSLA: a report focuses on whether the January 2 delivery figure can clear 477,000"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.13
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN：報導稱摩根大通估計大型科技股現金流有 5,950 億美元缺口，需靠債市補足",
+                "en": "AMZN: JPMorgan reportedly sees a $595 billion hole in Big Tech's cash flow that the bond market must help fill"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": 0.35
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY：同業 Novo Nordisk 的減重藥，1 月將有重要進展",
+                "en": "LLY: rival Novo Nordisk is said to have a key weight-loss drug catalyst in January"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": 1.55
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST：報導提醒會員留意 12/31 的期限",
+                "en": "COST: a report flags a Dec. 31 deadline for shoppers"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.5
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLE：評論文章談到古巴局勢，以及聖誕行情站回 200 日線",
+                "en": "XLE: commentaries discuss the Cuba situation and a Santa rally reclaiming the 200-day line"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.88
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "7 天內財報",
+            "en": "Earnings in 7 days"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "素材中沒有觀察清單股票在 7 天內公布財報",
+                "en": "No watch-list earnings are scheduled within 7 days in the materials"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "fundamental": {
+      "status": "done",
+      "dataDate": "2026-12-24",
+      "summary": {
+        "zh": "MA、V 在 52 週高點附近；TSLA 本益比 432.44 最高、VWO 4.46 最低",
+        "en": "MA and V are at or near 52-week highs; TSLA has the highest P/E at 432.44 and VWO the lowest at 4.46"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "本益比",
+            "en": "P/E"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TSLA 432.44、PLTR 139.7、AMD 102.8、聯發科 56.51、ABBV 50.71",
+                "en": "Highest: TSLA 432.44, PLTR 139.7, AMD 102.8, MediaTek 56.51, ABBV 50.71"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.13
+                },
+                {
+                  "symbol": "PLTR"
+                },
+                {
+                  "symbol": "AMD",
+                  "changePct": -1.34
+                },
+                {
+                  "symbol": "2454.TW"
+                },
+                {
+                  "symbol": "ABBV"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "最低：VWO 4.46、VXUS 9.12、GS 11.78、JPM 13.07、XLE 13.68",
+                "en": "Lowest: VWO 4.46, VXUS 9.12, GS 11.78, JPM 13.07, XLE 13.68"
+              },
+              "refs": [
+                {
+                  "symbol": "VWO"
+                },
+                {
+                  "symbol": "VXUS"
+                },
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "JPM"
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.88
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "其他關注股：COST 47.98、LLY 43.81、AMZN 22.17",
+                "en": "Other watch-list names: COST 47.98, LLY 43.81, AMZN 22.17"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.5
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 1.55
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": 0.35
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "殖利率",
+            "en": "Dividend yield"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TLT 4.89%、富邦台50 4.29%、BND 3.85%、SGOV 3.66%、VNQ 3.47%",
+                "en": "Highest: TLT 4.89%, Fubon TW50 4.29%, BND 3.85%, SGOV 3.66%, VNQ 3.47%"
+              },
+              "refs": [
+                {
+                  "symbol": "TLT"
+                },
+                {
+                  "symbol": "006208.TW",
+                  "changePct": 2.45
+                },
+                {
+                  "symbol": "BND"
+                },
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "VNQ"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股：COST 3.4%、XLE 2.49%、LLY 0.51%",
+                "en": "Watch list: COST 3.4%, XLE 2.49%, LLY 0.51%"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.5
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.88
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 1.55
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "52 週高低點",
+            "en": "52-week range"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "距高點最近：SGOV 0%、MA 0%、V -0.03%、PG -0.98%、BRK-B -1.52%",
+                "en": "Closest to highs: SGOV 0%, MA 0%, V -0.03%, PG -0.98%, BRK-B -1.52%"
+              },
+              "refs": [
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "MA"
+                },
+                {
+                  "symbol": "V"
+                },
+                {
+                  "symbol": "PG"
+                },
+                {
+                  "symbol": "BRK-B"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "VWO 只比 52 週低點高 4.02%；BND 離高低點都不到 3%",
+                "en": "VWO is only 4.02% above its 52-week low; BND is within 3% of both its high and low"
+              },
+              "refs": [
+                {
+                  "symbol": "VWO"
+                },
+                {
+                  "symbol": "BND"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股距高點：TSLA -19.54%、XLE -10.92%、LLY -8.5%、COST -5.96%、AMZN -4.52%",
+                "en": "Watch list from highs: TSLA -19.54%, XLE -10.92%, LLY -8.5%, COST -5.96%, AMZN -4.52%"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.13
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.88
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 1.55
+                },
+                {
+                  "symbol": "COST",
+                  "changePct": 0.5
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": 0.35
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "debate": {
+      "status": "done",
+      "dataDate": "2026-12-24",
+      "summary": {
+        "zh": "上漲面很廣、台股權值股反彈；但近 30 天仍下跌，地緣政治變數增加",
+        "en": "Gains were broad and Taiwan large caps rebounded, but 30-day returns are negative and geopolitical risks are rising"
+      },
+      "bull": [
+        {
+          "text": {
+            "zh": "觀察清單 43 檔上漲、7 檔下跌，上漲面很廣",
+            "en": "43 names on the list rose and 7 fell, so gains were broad"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "美股狀態為「反彈回升」，VOO、QQQ、VT 同步上漲",
+            "en": "The US regime reads as a rebound; VOO, QQQ and VT all rose"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.78
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 0.53
+            },
+            {
+              "symbol": "VT",
+              "changePct": 0.69
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "台積電、鴻海、富邦台50 是清單漲幅前三名",
+            "en": "TSMC, Hon Hai and Fubon TW50 were the list's top three gainers"
+          },
+          "refs": [
+            {
+              "symbol": "2330.TW",
+              "changePct": 2.66
+            },
+            {
+              "symbol": "2317.TW",
+              "changePct": 2.51
+            },
+            {
+              "symbol": "006208.TW",
+              "changePct": 2.45
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "支付股強勢：MA、V 都在 52 週高點附近",
+            "en": "Payment names are strong: MA and V are at or near 52-week highs"
+          },
+          "refs": [
+            {
+              "symbol": "MA"
+            },
+            {
+              "symbol": "V"
+            }
+          ]
+        }
+      ],
+      "bear": [
+        {
+          "text": {
+            "zh": "VOO、QQQ、VT 近 30 天都還是下跌，VOO 距高點 -4.7%",
+            "en": "VOO, QQQ and VT are all still down over 30 days; VOO is 4.7% below its peak"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.78
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 0.53
+            },
+            {
+              "symbol": "VT",
+              "changePct": 0.69
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "0050 仍屬「高波動（恐慌）」，已持續 33 天，距高點 -23.4%",
+            "en": "0050 has been in a high-volatility (panic) regime for 33 days and is 23.4% below its peak"
+          },
+          "refs": [
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "INTC、AMD、SMH 逆勢下跌，晶片股沒有跟上",
+            "en": "INTC, AMD and SMH fell against the market; chip names did not join in"
+          },
+          "refs": [
+            {
+              "symbol": "INTC",
+              "changePct": -1.6
+            },
+            {
+              "symbol": "AMD",
+              "changePct": -1.34
+            },
+            {
+              "symbol": "SMH",
+              "changePct": -0.67
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "週末古巴、伊朗、葉門消息不斷，12/24 的收盤價還沒反映",
+            "en": "Weekend news on Cuba, Iran and Yemen is not yet reflected in the 12/24 closing prices"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "COST、LLY 動能仍偏空；TSLA 本益比仍是清單最高",
+            "en": "COST and LLY momentum is still bearish; TSLA's P/E remains the highest on the list"
+          },
+          "refs": [
+            {
+              "symbol": "COST",
+              "changePct": 0.5
+            },
+            {
+              "symbol": "LLY",
+              "changePct": 1.55
+            },
+            {
+              "symbol": "TSLA",
+              "changePct": -0.13
+            }
+          ]
+        }
+      ],
+      "sections": []
+    },
+    "lead": {
+      "status": "done",
+      "dataDate": "2026-12-24",
+      "summary": {
+        "zh": "收盤資料仍停在 12/24：美股反彈、台股高波動；週末多了地緣政治變數",
+        "en": "Closing data is still from 12/24: US stocks rebounding, Taiwan volatile; the weekend added geopolitical uncertainty"
+      },
+      "points": [
+        {
+          "text": {
+            "zh": "股價資料和上一份報告同為 12/24：VOO 漲 0.78%、QQQ 漲 0.53%，觀察清單 43 漲 7 跌",
+            "en": "Price data is from 12/24, the same as the last report: VOO rose 0.78%, QQQ 0.53%, with 43 names up and 7 down"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": 0.78
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": 0.53
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "週末消息以古巴、伊朗、葉門局勢為主，都還沒反映在 12/24 的收盤價",
+            "en": "Weekend news centred on Cuba, Iran and Yemen, none of it yet reflected in 12/24 closing prices"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "0050 資料補到 12/24：仍屬「高波動（恐慌）」，距高點 -23.4%；富邦台50 漲 2.45% 但仍有死亡交叉",
+            "en": "0050 data now runs to 12/24: still in a panic regime, 23.4% below its peak; Fubon TW50 rose 2.45% but keeps its death cross"
+          },
+          "refs": [
+            {
+              "symbol": "0050.TW"
+            },
+            {
+              "symbol": "006208.TW",
+              "changePct": 2.45
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "晶片股分歧：台積電漲 2.66%，INTC 跌 1.6%、AMD 跌 1.34%",
+            "en": "Chip names were mixed: TSMC rose 2.66%, while INTC fell 1.6% and AMD 1.34%"
+          },
+          "refs": [
+            {
+              "symbol": "2330.TW",
+              "changePct": 2.66
+            },
+            {
+              "symbol": "INTC",
+              "changePct": -1.6
+            },
+            {
+              "symbol": "AMD",
+              "changePct": -1.34
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "TSLA 將在 1/2 迎來交車數字，報導以 477,000 輛為關注門檻；7 天內沒有清單股票的財報",
+            "en": "TSLA faces a January 2 delivery figure, with 477,000 the level cited in a report; no list earnings are due within 7 days"
+          },
+          "refs": [
+            {
+              "symbol": "TSLA",
+              "changePct": -0.13
+            }
+          ]
+        }
+      ],
+      "sections": []
+    }
+  }
+}
