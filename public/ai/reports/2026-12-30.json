@@ -1,0 +1,755 @@
+{
+  "version": 1,
+  "sample": false,
+  "date": "2026-12-30",
+  "generatedAt": "2026-12-30T00:26:26.000Z",
+  "dataDates": {
+    "us": "2026-12-29",
+    "tw": "2026-12-29",
+    "news": "2026-12-29"
+  },
+  "staleNote": null,
+  "roles": {
+    "tech": {
+      "status": "done",
+      "dataDate": "2026-12-29",
+      "summary": {
+        "zh": "聯發科站上 200 日線；GLD、JPM 死亡交叉，GE、MCD 黃金交叉",
+        "en": "MediaTek moved above its 200-day line; death crosses at GLD and JPM, golden crosses at GE and MCD"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "關注股票",
+            "en": "Watch list"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "AMZN 動能偏多、均線多頭排列，五檔中最強",
+                "en": "AMZN: bullish momentum with moving averages in bullish alignment, the strongest setup of the five"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": -0.02
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLE、TSLA 動能偏多，均線盤整；TSLA 前一天還是多頭排列",
+                "en": "XLE and TSLA: bullish momentum, flat moving averages; TSLA was still in bullish alignment a day earlier"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": 1.3
+                },
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.41
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST、LLY 動能偏空、均線盤整",
+                "en": "COST and LLY: bearish momentum, moving averages flat"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.36
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.31
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "五檔都不在超買或超賣區",
+                "en": "None of the five is overbought or oversold"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "危險訊號",
+            "en": "Danger signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "GLD 出現 MACD 死亡交叉，短線動能轉弱",
+                "en": "GLD shows a MACD death cross; short-term momentum has weakened"
+              },
+              "refs": [
+                {
+                  "symbol": "GLD",
+                  "changePct": -1.45
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "JPM 仍列 50／200 日線死亡交叉，中期趨勢偏弱",
+                "en": "JPM is still flagged for a 50/200-day death cross; its medium-term trend is weak"
+              },
+              "refs": [
+                {
+                  "symbol": "JPM",
+                  "changePct": -0.07
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "偏多訊號",
+            "en": "Bullish signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "聯發科突破 200 日線，重回長期均線之上",
+                "en": "MediaTek broke above its 200-day line, back over its long-term average"
+              },
+              "refs": [
+                {
+                  "symbol": "2454.TW",
+                  "changePct": 5.76
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "GE、MCD 仍列 50／200 日線黃金交叉，中期趨勢偏強",
+                "en": "GE and MCD are still flagged for 50/200-day golden crosses; their medium-term trends are firm"
+              },
+              "refs": [
+                {
+                  "symbol": "GE",
+                  "changePct": -1.33
+                },
+                {
+                  "symbol": "MCD",
+                  "changePct": 0.81
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "規則歷史",
+            "en": "Rule history"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "過去 5 年，今天出現的這四種訊號，之後 20 天的表現都和平常差不多",
+                "en": "Over the past 5 years, all four signals seen today were followed by roughly normal 20-day performance"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "news": {
+      "status": "done",
+      "dataDate": "2026-12-29",
+      "summary": {
+        "zh": "古巴局勢仍是焦點；波斯灣油輪遇襲，油價仍小跌",
+        "en": "Cuba stayed in focus; oil prices dipped despite tanker attacks in the Gulf"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "重大財經新聞",
+            "en": "Major market news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "路透：波斯灣油輪遇襲，油價仍小跌",
+                "en": "Reuters: oil prices dipped despite Gulf tanker attacks"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：川普因空襲古巴面對越來越多質疑，美國正考慮下一步",
+                "en": "Reuters: Trump faces mounting questions over the Cuba strikes as the US considers its next moves"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：美國議員與專家質疑川普所說的古巴「致命威脅」",
+                "en": "Reuters: US lawmakers and experts question Trump's claim of a 'deadly threat' from Cuba"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：馬斯克、奧特曼等 AI 業者負責人將面對美國國會，民主黨人尋求監管",
+                "en": "Reuters: Musk, Altman and other AI bosses are to face the US Congress as Democrats seek regulation"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：加拿大 New Stratus Energy 取得兩份委內瑞拉石油合約的多數權益",
+                "en": "Reuters: Canada's New Stratus Energy secured majority stakes in two Venezuela oil contracts"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "關注股票新聞",
+            "en": "Watch-list news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "COST：報導稱股價表現將自 2023 年以來首次勝過 Walmart；另有文章稱明年是關鍵一年",
+                "en": "COST: a report says the stock is about to beat Walmart for the first time since 2023; another calls the year ahead crucial"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.36
+                },
+                {
+                  "symbol": "WMT"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA：馬斯克等了 8 年的一項法院裁決出爐，標題未說明結果",
+                "en": "TSLA: Elon Musk got a major court decision after 8 years; the headline does not give the outcome"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.41
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA：同業福特押注 28,350 美元的電動皮卡，帶動 2027 年成長",
+                "en": "TSLA: rival Ford is betting on a $28,350 electric pickup to drive growth in 2027"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.41
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY：報導稱藥業專利到期潮，到 2032 年有 5,000 億美元營收面臨風險",
+                "en": "LLY: a report says pharma's patent cliff puts $500 billion of revenue at risk by 2032"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.31
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN 相關：報導稱 Azure 對 Google Cloud 的領先縮小到 25 億美元；XLE：週一能源股上漲",
+                "en": "AMZN-related: a report says Azure's lead over Google Cloud shrank to $2.5 billion; XLE: energy stocks rose on Monday"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": -0.02
+                },
+                {
+                  "symbol": "MSFT"
+                },
+                {
+                  "symbol": "GOOGL"
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 1.3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "7 天內財報",
+            "en": "Earnings in 7 days"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "素材中沒有關注股票在 7 天內公布財報",
+                "en": "The materials list no watch-list earnings within 7 days"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "fundamental": {
+      "status": "done",
+      "dataDate": "2026-12-29",
+      "summary": {
+        "zh": "V、MA 貼近 52 週高點；TSLA 本益比 422.24 最高、VWO 4.43 最低",
+        "en": "V and MA sit just below 52-week highs; TSLA has the highest P/E at 422.24 and VWO the lowest at 4.43"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "本益比",
+            "en": "P/E"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TSLA 422.24、PLTR 146.85、AMD 101.91、聯發科 59.08、ABBV 50.69",
+                "en": "Highest: TSLA 422.24, PLTR 146.85, AMD 101.91, MediaTek 59.08, ABBV 50.69"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.41
+                },
+                {
+                  "symbol": "PLTR"
+                },
+                {
+                  "symbol": "AMD"
+                },
+                {
+                  "symbol": "2454.TW",
+                  "changePct": 5.76
+                },
+                {
+                  "symbol": "ABBV"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "最低：VWO 4.43、VXUS 9.06、GS 11.7、JPM 13.05、XLE 13.91",
+                "en": "Lowest: VWO 4.43, VXUS 9.06, GS 11.7, JPM 13.05, XLE 13.91"
+              },
+              "refs": [
+                {
+                  "symbol": "VWO"
+                },
+                {
+                  "symbol": "VXUS"
+                },
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "JPM",
+                  "changePct": -0.07
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 1.3
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "其他關注股：COST 48.21、LLY 43.83、AMZN 22.15",
+                "en": "Other watch-list names: COST 48.21, LLY 43.83, AMZN 22.15"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.36
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.31
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": -0.02
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "殖利率",
+            "en": "Dividend yield"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TLT 4.91%、富邦台50 4.32%、BND 3.85%、SGOV 3.65%、VNQ 3.49%",
+                "en": "Highest: TLT 4.91%, Fubon TW50 4.32%, BND 3.85%, SGOV 3.65%, VNQ 3.49%"
+              },
+              "refs": [
+                {
+                  "symbol": "TLT"
+                },
+                {
+                  "symbol": "006208.TW"
+                },
+                {
+                  "symbol": "BND"
+                },
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "VNQ"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股：COST 3.38%、XLE 2.45%、LLY 0.51%",
+                "en": "Watch list: COST 3.38%, XLE 2.45%, LLY 0.51%"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": 0.36
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 1.3
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.31
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "52 週高低點",
+            "en": "52-week range"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "SGOV 位於高點；V -0.39%、MA -0.41%、BRK-B -1.01%、PG -1.64%",
+                "en": "SGOV is at its high; V -0.39%, MA -0.41%, BRK-B -1.01%, PG -1.64% from theirs"
+              },
+              "refs": [
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "V"
+                },
+                {
+                  "symbol": "MA"
+                },
+                {
+                  "symbol": "BRK-B"
+                },
+                {
+                  "symbol": "PG"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "GLD 只比 52 週低點高 3.27%，距高點 -36.39%；VWO 比低點高 3.43%",
+                "en": "GLD is only 3.27% above its 52-week low and 36.39% below its high; VWO is 3.43% above its low"
+              },
+              "refs": [
+                {
+                  "symbol": "GLD",
+                  "changePct": -1.45
+                },
+                {
+                  "symbol": "VWO"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股距高點：TSLA -17.03%、XLE -9.44%、LLY -8.46%、COST -5.51%、AMZN -4.6%",
+                "en": "Watch list from highs: TSLA -17.03%, XLE -9.44%, LLY -8.46%, COST -5.51%, AMZN -4.6%"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": -0.41
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 1.3
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": 0.31
+                },
+                {
+                  "symbol": "COST",
+                  "changePct": 0.36
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": -0.02
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "debate": {
+      "status": "done",
+      "dataDate": "2026-12-29",
+      "summary": {
+        "zh": "大盤跌幅仍小、聯發科轉強；但下跌家數約為上漲的兩倍，晶片股偏弱",
+        "en": "Index losses stayed small and MediaTek firmed, but decliners were about twice advancers and chips were weak"
+      },
+      "sections": [],
+      "bull": [
+        {
+          "text": {
+            "zh": "VOO、VT 跌幅都不到 0.4%，QQQ 不到 0.6%",
+            "en": "VOO and VT each fell less than 0.4%, and QQQ less than 0.6%"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": -0.35
+            },
+            {
+              "symbol": "VT",
+              "changePct": -0.29
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": -0.58
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "聯發科、鴻海是清單漲幅前兩名，聯發科站上 200 日線",
+            "en": "MediaTek and Hon Hai were the list's top two gainers, and MediaTek moved above its 200-day line"
+          },
+          "refs": [
+            {
+              "symbol": "2454.TW",
+              "changePct": 5.76
+            },
+            {
+              "symbol": "2317.TW",
+              "changePct": 2.69
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "XLE 在油價小跌時仍上漲，動能偏多",
+            "en": "XLE rose even as oil prices dipped, with bullish momentum"
+          },
+          "refs": [
+            {
+              "symbol": "XLE",
+              "changePct": 1.3
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "V、MA 距 52 週高點都不到 1%",
+            "en": "V and MA are both within 1% of their 52-week highs"
+          },
+          "refs": [
+            {
+              "symbol": "V"
+            },
+            {
+              "symbol": "MA"
+            }
+          ]
+        }
+      ],
+      "bear": [
+        {
+          "text": {
+            "zh": "觀察清單 17 檔上漲、33 檔下跌，下跌面較廣",
+            "en": "17 names on the list rose and 33 fell, so declines were broader"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "ORCL、SMH、INTC 是清單跌幅前三名，科技與晶片股偏弱",
+            "en": "ORCL, SMH and INTC were the list's three largest decliners; tech and chips were weak"
+          },
+          "refs": [
+            {
+              "symbol": "ORCL",
+              "changePct": -2.08
+            },
+            {
+              "symbol": "SMH",
+              "changePct": -1.74
+            },
+            {
+              "symbol": "INTC",
+              "changePct": -1.61
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "美股處於「修正下跌」第 2 天，VOO 距高點 -5.2%",
+            "en": "The US is on day 2 of a correction regime; VOO is 5.2% below its peak"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": -0.35
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "0050 截至 12/28 仍屬「高波動（恐慌）」，距高點 -23.7%",
+            "en": "As of Dec 28, 0050 was still in a high-volatility (panic) regime, 23.7% below its peak"
+          },
+          "refs": [
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "GLD 動能轉弱、接近 52 週低點；古巴局勢後續未定",
+            "en": "GLD's momentum has weakened near its 52-week low, and the Cuba situation is unresolved"
+          },
+          "refs": [
+            {
+              "symbol": "GLD",
+              "changePct": -1.45
+            }
+          ]
+        }
+      ]
+    },
+    "lead": {
+      "status": "done",
+      "dataDate": "2026-12-29",
+      "summary": {
+        "zh": "美股續跌、仍處修正狀態；聯發科大漲並站上 200 日線",
+        "en": "US stocks slipped again in a correction regime; MediaTek jumped above its 200-day line"
+      },
+      "sections": [],
+      "points": [
+        {
+          "text": {
+            "zh": "美股續跌：VOO 跌 0.35%、QQQ 跌 0.58%，觀察清單 17 漲 33 跌",
+            "en": "US stocks slipped again: VOO fell 0.35% and QQQ 0.58%, with 17 names up and 33 down"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": -0.35
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": -0.58
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "美股「修正下跌」第 2 天，VOO 距高點 -5.2%；0050 截至 12/28 仍屬「高波動（恐慌）」",
+            "en": "Day 2 of the US correction regime, with VOO 5.2% below its peak; as of Dec 28, 0050 was still in a panic regime"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": -0.35
+            },
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "聯發科漲 5.76%、站上 200 日線，鴻海漲 2.69%，是清單漲幅前兩名",
+            "en": "MediaTek rose 5.76% and moved above its 200-day line; Hon Hai rose 2.69%. They were the list's top two gainers"
+          },
+          "refs": [
+            {
+              "symbol": "2454.TW",
+              "changePct": 5.76
+            },
+            {
+              "symbol": "2317.TW",
+              "changePct": 2.69
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "科技與晶片偏弱：ORCL 跌 2.08%、SMH 跌 1.74%、INTC 跌 1.61%，是清單跌幅前三名",
+            "en": "Tech and chips were weak: ORCL fell 2.08%, SMH 1.74% and INTC 1.61%, the list's three largest drops"
+          },
+          "refs": [
+            {
+              "symbol": "ORCL",
+              "changePct": -2.08
+            },
+            {
+              "symbol": "SMH",
+              "changePct": -1.74
+            },
+            {
+              "symbol": "INTC",
+              "changePct": -1.61
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "GLD 跌 1.45%，動能轉弱、接近 52 週低點；波斯灣油輪遇襲，油價仍小跌",
+            "en": "GLD fell 1.45%, with weaker momentum near its 52-week low; oil dipped despite Gulf tanker attacks"
+          },
+          "refs": [
+            {
+              "symbol": "GLD",
+              "changePct": -1.45
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
