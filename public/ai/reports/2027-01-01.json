@@ -1,0 +1,758 @@
+{
+  "version": 1,
+  "sample": false,
+  "date": "2027-01-01",
+  "generatedAt": "2027-01-01T00:26:21.000Z",
+  "dataDates": {
+    "us": "2026-12-31",
+    "tw": "2026-12-31",
+    "news": "2026-12-31"
+  },
+  "staleNote": null,
+  "roles": {
+    "tech": {
+      "status": "done",
+      "dataDate": "2026-12-31",
+      "summary": {
+        "zh": "VOO 出現 50／200 日線死亡交叉，債券 ETF 跌破布林下軌；沒有偏多訊號",
+        "en": "VOO formed a 50/200-day death cross and bond ETFs fell below their lower Bollinger Bands; no bullish signals"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "關注股票",
+            "en": "Watch list"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "AMZN 均線多頭排列、動能偏多",
+                "en": "AMZN keeps a bullish moving-average alignment with positive momentum"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": -0.67
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA、XLE 動能偏多，均線仍在盤整",
+                "en": "TSLA and XLE have positive momentum while their moving averages are mixed"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.63
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.11
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "COST、LLY 動能偏空，均線盤整",
+                "en": "COST and LLY have negative momentum with mixed moving averages"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -0.23
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.93
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "危險訊號",
+            "en": "Warning signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "VOO、UNH 出現 50／200 日線死亡交叉，中長期趨勢轉弱",
+                "en": "VOO and UNH formed a 50/200-day death cross, a sign of a weakening longer-term trend"
+              },
+              "refs": [
+                {
+                  "symbol": "VOO",
+                  "changePct": -0.87
+                },
+                {
+                  "symbol": "UNH",
+                  "changePct": 0.17
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TLT、BND 跌破布林下軌，債券同步走弱",
+                "en": "TLT and BND fell below their lower Bollinger Bands as bonds weakened together"
+              },
+              "refs": [
+                {
+                  "symbol": "TLT",
+                  "changePct": -1.74
+                },
+                {
+                  "symbol": "BND",
+                  "changePct": -0.78
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "HD 跌破 200 日線",
+                "en": "HD broke below its 200-day line"
+              },
+              "refs": [
+                {
+                  "symbol": "HD",
+                  "changePct": -1.43
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "VNQ 短線動能急降；KO 出現 MACD 死亡交叉",
+                "en": "VNQ's short-term momentum dropped sharply; KO had a bearish MACD crossover"
+              },
+              "refs": [
+                {
+                  "symbol": "VNQ",
+                  "changePct": -1.34
+                },
+                {
+                  "symbol": "KO",
+                  "changePct": -0.92
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "偏多訊號",
+            "en": "Bullish signals"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "今天沒有股票出現偏多訊號",
+                "en": "No stock triggered a bullish signal today"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "這些訊號過去準不準",
+            "en": "How these signals have done"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "過去 5 年，今天出現的這幾種危險訊號，之後 20 天的表現都和平常差不多",
+                "en": "Over the past 5 years, 20-day performance after each of today's warning signals was roughly normal"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "news": {
+      "status": "done",
+      "dataDate": "2026-12-31",
+      "summary": {
+        "zh": "美股連四跌收官 2026 年；川普考慮恢復攻擊伊朗，油價大漲 7%",
+        "en": "US stocks ended 2026 with a fourth straight decline; oil surged 7% as Trump weighs resuming Iran strikes"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "重大財經新聞",
+            "en": "Major market news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "路透：美股 2026 年最後一天走低，連續第四天下跌",
+                "en": "Reuters: US stocks stumbled to end 2026, down for a fourth straight day"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：川普考慮恢復攻擊伊朗，油價大漲 7%；伊朗稱已準備好再度開戰",
+                "en": "Reuters: oil surged 7% as Trump weighs resuming Iran strikes; Iran says it is ready for renewed war"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：美元創下十年來最佳年度表現",
+                "en": "Reuters: the dollar posted its best year in a decade"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "路透：消息人士稱，美國情報未發現古巴在研發川普所說的飛彈",
+                "en": "Reuters: sources say US intelligence has not found that Cuba is developing the missiles cited by Trump"
+              },
+              "refs": []
+            },
+            {
+              "text": {
+                "zh": "美國 FAA 達成協議，可能入股 AI 公司 Air Space Intelligence",
+                "en": "The FAA struck a deal for a potential stake in AI firm Air Space Intelligence"
+              },
+              "refs": []
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "關注股票新聞",
+            "en": "Watch-list news"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "COST：將支付 1,500 萬美元，和解勞資集體訴訟",
+                "en": "COST: to pay $15 million in a class action labor settlement"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -0.23
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "TSLA：報導稱 Robotaxi 自駕里程突破 2,000 萬英里，並討論何時反映在營收",
+                "en": "TSLA: a report says its robotaxi fleet passed 20 million autonomous miles and asks when that shows up in revenue"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.63
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "LLY：週四醫療類股走軟",
+                "en": "LLY: healthcare stocks were softer on Thursday"
+              },
+              "refs": [
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.93
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "XLE：週三能源股走低（早於週四的油價大漲消息）",
+                "en": "XLE: energy stocks were lower on Wednesday, before Thursday's news of the oil surge"
+              },
+              "refs": [
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.11
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "AMZN：相關標題多在談同業與 AI 熱潮，沒有公司本身的重大消息",
+                "en": "AMZN: related headlines were mostly about peers and the AI boom, with no major company news"
+              },
+              "refs": [
+                {
+                  "symbol": "AMZN",
+                  "changePct": -0.67
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "7 天內財報",
+            "en": "Earnings in 7 days"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "素材中沒有關注股票在 7 天內公布財報",
+                "en": "The materials list no watch-list earnings within 7 days"
+              },
+              "refs": []
+            }
+          ]
+        }
+      ]
+    },
+    "fundamental": {
+      "status": "done",
+      "dataDate": "2026-12-31",
+      "summary": {
+        "zh": "債券 ETF 與 GS 接近 52 週低點；TSLA 本益比 433.32 最高、VWO 4.42 最低",
+        "en": "Bond ETFs and GS are near 52-week lows; TSLA has the highest P/E at 433.32 and VWO the lowest at 4.42"
+      },
+      "sections": [
+        {
+          "heading": {
+            "zh": "本益比",
+            "en": "P/E"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TSLA 433.32、PLTR 138.51、AMD 99.65、聯發科 60.13、ABBV 49.96",
+                "en": "Highest: TSLA 433.32, PLTR 138.51, AMD 99.65, MediaTek 60.13, ABBV 49.96"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.63
+                },
+                {
+                  "symbol": "PLTR"
+                },
+                {
+                  "symbol": "AMD"
+                },
+                {
+                  "symbol": "2454.TW"
+                },
+                {
+                  "symbol": "ABBV"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "最低：VWO 4.42、VXUS 8.98、GS 11.46、JPM 12.81、鴻海 13.67",
+                "en": "Lowest: VWO 4.42, VXUS 8.98, GS 11.46, JPM 12.81, Hon Hai 13.67"
+              },
+              "refs": [
+                {
+                  "symbol": "VWO"
+                },
+                {
+                  "symbol": "VXUS"
+                },
+                {
+                  "symbol": "GS"
+                },
+                {
+                  "symbol": "JPM"
+                },
+                {
+                  "symbol": "2317.TW"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "其他關注股：COST 46.98、LLY 43.06、AMZN 21.81、XLE 13.83",
+                "en": "Other watch-list names: COST 46.98, LLY 43.06, AMZN 21.81, XLE 13.83"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -0.23
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.93
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": -0.67
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.11
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "殖利率",
+            "en": "Dividend yield"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "最高：TLT 5.01%、富邦台50 4.19%、BND 3.88%、SGOV 3.65%、VNQ 3.59%",
+                "en": "Highest: TLT 5.01%, Fubon TW50 4.19%, BND 3.88%, SGOV 3.65%, VNQ 3.59%"
+              },
+              "refs": [
+                {
+                  "symbol": "TLT",
+                  "changePct": -1.74
+                },
+                {
+                  "symbol": "006208.TW"
+                },
+                {
+                  "symbol": "BND",
+                  "changePct": -0.78
+                },
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "VNQ",
+                  "changePct": -1.34
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股：COST 3.4%、XLE 2.47%、LLY 0.52%",
+                "en": "Watch list: COST 3.4%, XLE 2.47%, LLY 0.52%"
+              },
+              "refs": [
+                {
+                  "symbol": "COST",
+                  "changePct": -0.23
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.11
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.93
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": {
+            "zh": "52 週高低點",
+            "en": "52-week range"
+          },
+          "items": [
+            {
+              "text": {
+                "zh": "接近高點：SGOV 在高點、BRK-B -1.66%、PLTR -2.61%",
+                "en": "Near highs: SGOV at its high, BRK-B -1.66%, PLTR -2.61%"
+              },
+              "refs": [
+                {
+                  "symbol": "SGOV"
+                },
+                {
+                  "symbol": "BRK-B"
+                },
+                {
+                  "symbol": "PLTR"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "接近低點：BND 只高 1.37%、TLT 高 3.03%、VWO 高 3.11%、GS 高 3.75%",
+                "en": "Near lows: BND is only 1.37% above its low, TLT 3.03%, VWO 3.11% and GS 3.75%"
+              },
+              "refs": [
+                {
+                  "symbol": "BND",
+                  "changePct": -0.78
+                },
+                {
+                  "symbol": "TLT",
+                  "changePct": -1.74
+                },
+                {
+                  "symbol": "VWO"
+                },
+                {
+                  "symbol": "GS"
+                }
+              ]
+            },
+            {
+              "text": {
+                "zh": "關注股距高點：TSLA -14.91%、LLY -10.07%、XLE -9.97%、COST -6%、AMZN -5.98%",
+                "en": "Watch list from highs: TSLA -14.91%, LLY -10.07%, XLE -9.97%, COST -6%, AMZN -5.98%"
+              },
+              "refs": [
+                {
+                  "symbol": "TSLA",
+                  "changePct": 0.63
+                },
+                {
+                  "symbol": "LLY",
+                  "changePct": -0.93
+                },
+                {
+                  "symbol": "XLE",
+                  "changePct": 0.11
+                },
+                {
+                  "symbol": "COST",
+                  "changePct": -0.23
+                },
+                {
+                  "symbol": "AMZN",
+                  "changePct": -0.67
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "debate": {
+      "status": "done",
+      "dataDate": "2026-12-31",
+      "summary": {
+        "zh": "黃金、能源撐盤，AMZN 趨勢仍穩；但下跌面廣，股債同步走弱",
+        "en": "Gold and energy held up and AMZN's trend is intact, but declines were broad and stocks and bonds weakened together"
+      },
+      "sections": [],
+      "bull": [
+        {
+          "text": {
+            "zh": "黃金與能源股逆勢上漲，包辦清單漲幅前三名",
+            "en": "Gold and energy rose against the market, taking the list's top three gains"
+          },
+          "refs": [
+            {
+              "symbol": "GLD",
+              "changePct": 1.44
+            },
+            {
+              "symbol": "CVX",
+              "changePct": 1.29
+            },
+            {
+              "symbol": "XOM",
+              "changePct": 1.19
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "AMZN 均線多頭排列；TSLA、XLE 動能偏多且收漲",
+            "en": "AMZN keeps a bullish moving-average alignment; TSLA and XLE have positive momentum and closed higher"
+          },
+          "refs": [
+            {
+              "symbol": "AMZN",
+              "changePct": -0.67
+            },
+            {
+              "symbol": "TSLA",
+              "changePct": 0.63
+            },
+            {
+              "symbol": "XLE",
+              "changePct": 0.11
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "BRK-B、PLTR 距 52 週高點不到 3%",
+            "en": "BRK-B and PLTR are within 3% of their 52-week highs"
+          },
+          "refs": [
+            {
+              "symbol": "BRK-B"
+            },
+            {
+              "symbol": "PLTR"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "過去 5 年，死亡交叉之後 20 天的表現和平常差不多，不代表一定續跌",
+            "en": "Over the past 5 years, 20-day performance after a death cross was roughly normal, so it does not guarantee further declines"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": -0.87
+            }
+          ]
+        }
+      ],
+      "bear": [
+        {
+          "text": {
+            "zh": "觀察清單 10 檔上漲、40 檔下跌，下跌面很廣",
+            "en": "10 names on the list rose and 40 fell, a broad decline"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "VOO 出現死亡交叉，美股「修正下跌」第 4 天，距高點 -6.9%",
+            "en": "VOO formed a death cross on day 4 of the US correction regime, 6.9% below its peak"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": -0.87
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "TLT、BND 跌破布林下軌並接近 52 週低點，債券沒有發揮緩衝",
+            "en": "TLT and BND fell below their lower Bollinger Bands near 52-week lows, so bonds offered no cushion"
+          },
+          "refs": [
+            {
+              "symbol": "TLT",
+              "changePct": -1.74
+            },
+            {
+              "symbol": "BND",
+              "changePct": -0.78
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "中東局勢升溫、油價大漲 7%，增加不確定性",
+            "en": "Rising Middle East tension and a 7% oil surge add uncertainty"
+          },
+          "refs": []
+        },
+        {
+          "text": {
+            "zh": "0050 截至 12/30 仍屬「高波動（恐慌）」，距高點 -21.5%",
+            "en": "As of Dec 30, 0050 was still in a high-volatility (panic) regime, 21.5% below its peak"
+          },
+          "refs": [
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        }
+      ]
+    },
+    "lead": {
+      "status": "done",
+      "dataDate": "2026-12-31",
+      "summary": {
+        "zh": "美股收黑結束 2026 年，VOO 出現死亡交叉；油價大漲，股債同步走弱",
+        "en": "US stocks closed 2026 lower and VOO formed a death cross; oil surged while stocks and bonds both weakened"
+      },
+      "sections": [],
+      "points": [
+        {
+          "text": {
+            "zh": "VOO 跌 0.87%、出現 50／200 日線死亡交叉，QQQ 跌 1.06%；觀察清單 10 漲 40 跌",
+            "en": "VOO fell 0.87% and formed a 50/200-day death cross; QQQ fell 1.06%, with 10 names up and 40 down"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": -0.87
+            },
+            {
+              "symbol": "QQQ",
+              "changePct": -1.06
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "川普考慮恢復攻擊伊朗，油價大漲 7%；GLD 漲 1.44%、CVX 漲 1.29%、XOM 漲 1.19%，是清單漲幅前三名",
+            "en": "Oil surged 7% as Trump weighs resuming Iran strikes; GLD rose 1.44%, CVX 1.29% and XOM 1.19%, the list's top three gains"
+          },
+          "refs": [
+            {
+              "symbol": "GLD",
+              "changePct": 1.44
+            },
+            {
+              "symbol": "CVX",
+              "changePct": 1.29
+            },
+            {
+              "symbol": "XOM",
+              "changePct": 1.19
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "TLT 跌 1.74%、BND 跌 0.78%，都跌破布林下軌並接近 52 週低點",
+            "en": "TLT fell 1.74% and BND 0.78%, both below their lower Bollinger Bands and near 52-week lows"
+          },
+          "refs": [
+            {
+              "symbol": "TLT",
+              "changePct": -1.74
+            },
+            {
+              "symbol": "BND",
+              "changePct": -0.78
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "美股「修正下跌」第 4 天，VOO 距高點 -6.9%；0050 截至 12/30 仍屬「高波動（恐慌）」",
+            "en": "Day 4 of the US correction regime, with VOO 6.9% below its peak; as of Dec 30, 0050 was still in a panic regime"
+          },
+          "refs": [
+            {
+              "symbol": "VOO",
+              "changePct": -0.87
+            },
+            {
+              "symbol": "0050.TW"
+            }
+          ]
+        },
+        {
+          "text": {
+            "zh": "GE 跌 2.98%、ORCL 跌 2.1%、V 跌 2%，是清單跌幅前三名",
+            "en": "GE fell 2.98%, ORCL 2.1% and V 2%, the list's three largest drops"
+          },
+          "refs": [
+            {
+              "symbol": "GE",
+              "changePct": -2.98
+            },
+            {
+              "symbol": "ORCL",
+              "changePct": -2.1
+            },
+            {
+              "symbol": "V",
+              "changePct": -2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
